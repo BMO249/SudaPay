@@ -1,11 +1,9 @@
-﻿import os
-from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 
-load_dotenv()
-engine = create_engine(os.getenv("DATABASE_URL"))
+from app.core.database import engine
+from app.routers import auth
 
 app = FastAPI(title="SudaPay API")
 
@@ -15,6 +13,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(auth.router)
 
 
 @app.get("/health")
