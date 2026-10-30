@@ -1,0 +1,17 @@
+﻿# Python
+backend/.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+*.env
+
+# Node
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
