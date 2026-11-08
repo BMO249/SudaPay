@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { useAuth } from "../../auth/AuthProvider";
+import { InstallCard } from "../../components/AppBanners";
 import { Button } from "../../components/Button";
 import { Notice, Sheet } from "../../components/Feedback";
 import { Icon } from "../../components/Icon";
@@ -74,6 +75,8 @@ export default function Settings() {
             <div><div className="who">{t("settings.security")}</div><div className="when">{t("settings.securityText")}</div></div>
           </div>
         </div>
+
+        <InstallCard />
 
         <Notice>
           <b>{t("settings.about")}</b> · {t("settings.version", { v: "1.0.0" })}<br />

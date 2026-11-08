@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 
 import { AuthProvider } from "./auth/AuthProvider";
 import { AppLayout, GuestOnly, IdleWarning, LanguageSync, RequireAuth } from "./auth/guards";
+import { AppBanners } from "./components/AppBanners";
 import { PageLoading, ToastProvider } from "./components/Feedback";
 import { I18nProvider } from "./i18n/I18nProvider";
 import Activity from "./pages/app/Activity";
@@ -17,7 +18,6 @@ import Login from "./pages/Login";
 import Language from "./pages/onboarding/Language";
 import Privacy from "./pages/onboarding/Privacy";
 import Welcome from "./pages/onboarding/Welcome";
-import Placeholder from "./pages/Placeholder";
 import RegisterFlow from "./pages/register/RegisterFlow";
 import Admin from "./pages/roles/Admin";
 import Agent from "./pages/roles/Agent";
@@ -26,6 +26,7 @@ import Bills from "./pages/services/Bills";
 import Reload from "./pages/services/Reload";
 import Requests from "./pages/services/Requests";
 import SplitBill from "./pages/services/SplitBill";
+import SmsSimulator from "./pages/SmsSimulator";
 import Splash from "./pages/Splash";
 
 // The scanner loads the QR decoder, so it is loaded only when opened.
@@ -40,10 +41,11 @@ export default function App() {
             <LanguageSync />
             <IdleWarning />
             <div className="app-shell">
+              <AppBanners />
               <Suspense fallback={<PageLoading />}>
                 <Routes>
                   <Route path="/" element={<Splash />} />
-                  <Route path="/sms" element={<Placeholder title="SMS Simulator" />} />
+                  <Route path="/sms" element={<SmsSimulator />} />
 
                   {/* visitors only */}
                   <Route element={<GuestOnly />}>

@@ -423,6 +423,38 @@ export const en = {
   "admin.role.agent": "Agent",
   "admin.role.admin": "Admin",
 
+  // ----- SMS simulator
+  "sms.title": "SMS Simulator",
+  "sms.sub": "A basic phone with no internet. Send commands to SudaPay on {code}.",
+  "sms.phone": "This phone's number",
+  "sms.open": "Open inbox",
+  "sms.change": "Change",
+  "sms.to": "To: {code} (SudaPay)",
+  "sms.typePh": "Type a command...",
+  "sms.send": "Send",
+  "sms.empty": "No messages yet. Codes and replies from SudaPay appear here.",
+  "sms.cmdBal": "Balance",
+  "sms.cmdSend": "Send money",
+  "sms.cmdHelp": "Help",
+  "sms.commands": "Commands",
+  "sms.c1": "SEND <amount> <phone> <PIN>",
+  "sms.c1d": "Send money. Example: SEND 500 0922222222 246810",
+  "sms.c2": "BAL <PIN>",
+  "sms.c2d": "Check your balance.",
+  "sms.c3": "HELP",
+  "sms.c3d": "Show the commands.",
+  "sms.security": "Security note: the PIN travels inside the SMS text, which is not encrypted end to end. SudaPay never stores it (it is replaced with ******), but a real launch should use USSD sessions instead.",
+  "sms.otp": "Code",
+  "sms.live": "Live: new messages appear by themselves.",
+
+  // ----- PWA
+  "pwa.install": "Install SudaPay",
+  "pwa.installText": "Add SudaPay to your home screen and open it like an app.",
+  "pwa.iosHint": "On iPhone: tap Share, then 'Add to Home Screen'.",
+  "pwa.offline": "You are offline. Showing saved screens. Payments need a connection.",
+  "pwa.update": "A new version of SudaPay is ready.",
+  "pwa.reload": "Update",
+
   // ----- placeholder (removed when every page is built)
   "placeholder.soon": "This screen is being built.",
 

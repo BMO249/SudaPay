@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
+import { InstallCard } from "../../components/AppBanners";
 import { Button } from "../../components/Button";
 import { AppLogo } from "../../components/Screen";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -28,6 +29,7 @@ export default function Welcome() {
         <p className="sub" style={{ maxWidth: 320 }}>{t("welcome.sub")}</p>
       </div>
       <div style={{ width: "100%" }}>
+        <InstallCard light />
         <Button variant="light" onClick={() => navigate("/language")}>{t("welcome.start")}</Button>
         <Button variant="plain" style={{ color: "#fff" }} onClick={() => navigate("/login")}>
           {t("welcome.haveAccount")}
