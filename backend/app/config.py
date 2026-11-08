@@ -53,6 +53,16 @@ class Settings:
     WELCOME_BALANCE: Decimal = Decimal(os.getenv("WELCOME_BALANCE", "10000.00"))
     MIN_TRANSFER: Decimal = Decimal("1.00")
     MAX_TRANSFER: Decimal = Decimal("500000.00")
+    DAILY_SEND_LIMIT: Decimal = Decimal(os.getenv("DAILY_SEND_LIMIT", "1000000.00"))
+    NOTE_MAX_LENGTH: int = 140
+    # Fee in percent, paid by the merchant on QR payments. 0 in the demo.
+    # Example for a real launch: MERCHANT_FEE_PERCENT=1.0
+    MERCHANT_FEE_PERCENT: Decimal = Decimal(os.getenv("MERCHANT_FEE_PERCENT", "0"))
+    # Sudan time (UTC+2, no daylight saving). Used for the daily limit.
+    TIMEZONE_HOURS: int = 2
+
+    # --- API ---
+    API_PREFIX: str = "/api/v1"
 
     # --- QR and SMS ---
     QR_TTL_SECONDS: int = 60

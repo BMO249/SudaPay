@@ -20,6 +20,7 @@ class UserOut(BaseModel):
     language: str
     is_verified: bool
     is_merchant: bool
+    role: str
     created_at: datetime
 
     @computed_field

@@ -25,6 +25,43 @@ TEXTS: dict[str, dict[str, str]] = {
         "ar": "مرحباً بك في SudaPay يا {name}! تم توثيق هويتك وإضافة رصيد ترحيبي "
               "بقيمة {amount} جنيه إلى محفظتك.",
     },
+    # ----- money notifications: "<type>_sent" goes to the sender, "<type>_received" to the receiver
+    "phone_transfer_sent": {
+        "en": "You sent {amount} SDG to {name}.",
+        "ar": "قمت بتحويل {amount} جنيه إلى {name}.",
+    },
+    "phone_transfer_received": {
+        "en": "You received {amount} SDG from {name}.",
+        "ar": "استلمت {amount} جنيه من {name}.",
+    },
+    "sms_transfer_sent": {
+        "en": "You sent {amount} SDG to {name} by SMS.",
+        "ar": "قمت بتحويل {amount} جنيه إلى {name} عبر SMS.",
+    },
+    "sms_transfer_received": {
+        "en": "You received {amount} SDG from {name} (SMS transfer).",
+        "ar": "استلمت {amount} جنيه من {name} (تحويل عبر SMS).",
+    },
+    "qr_payment_sent": {
+        "en": "You paid {amount} SDG to {name}.",
+        "ar": "دفعت {amount} جنيه إلى {name}.",
+    },
+    "qr_payment_received": {
+        "en": "You received a QR payment of {amount} SDG from {name}.",
+        "ar": "استلمت دفعة QR بقيمة {amount} جنيه من {name}.",
+    },
+    "cash_reload_sent": {
+        "en": "Voucher redeemed: {amount} SDG reloaded to {name}.",
+        "ar": "تم استخدام قسيمة: شحن {amount} جنيه إلى {name}.",
+    },
+    "cash_reload_received": {
+        "en": "Cash Reload successful: {amount} SDG was added to your wallet.",
+        "ar": "تم الشحن النقدي بنجاح: أضيف {amount} جنيه إلى محفظتك.",
+    },
+    "fee_note": {
+        "en": " Fee: {fee} SDG.",
+        "ar": " الرسوم: {fee} جنيه.",
+    },
 }
 
 

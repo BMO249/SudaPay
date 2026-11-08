@@ -14,6 +14,9 @@ class User(Base):
     __table_args__ = (
         CheckConstraint("id_type IN ('passport', 'national_id')", name="users_id_type_check"),
         CheckConstraint("language IN ('ar', 'en')", name="users_language_check"),
+        CheckConstraint(
+            "role IN ('customer', 'agent', 'admin', 'system')", name="users_role_check"
+        ),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), **PK)
@@ -35,5 +38,8 @@ class User(Base):
     pin_locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     failed_login_attempts: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     login_locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    # customer | agent (cash reload) | admin (owner dashboard) | system (revenue wallet)
+    role: Mapped[str] = mapped_column(String(10), server_default="customer")  # migration 003
 
     wallet: Mapped["Wallet"] = relationship(back_populates="user", uselist=False)  # noqa: F821

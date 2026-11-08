@@ -52,6 +52,45 @@ def register(client, phone="0912345678", email="ahmed@example.com", **overrides)
     return r.json()
 
 
+def make_user(
+    phone: str, name: str = "Test User", balance: str = "10000.00", *, role: str = "customer",
+    is_merchant: bool = False, language: str = "en", pin: str = PIN, active: bool = True,
+):
+    """Create a user + wallet directly in the DB (fast, no OTP). Returns the user."""
+    from decimal import Decimal
+
+    from app.models import User, Wallet
+    from app.security import hash_secret
+
+    with SessionLocal() as s:
+        user = User(
+            phone_number=phone, full_name=name, email=f"{phone[1:]}@example.com",
+            date_of_birth=date(1995, 1, 1), nationality="Sudanese", id_type="national_id",
+            password_hash=hash_secret(PASSWORD), pin_hash=hash_secret(pin), language=language,
+            is_verified=True, is_merchant=is_merchant, role=role,
+        )
+        s.add(user)
+        s.flush()
+        s.add(Wallet(user_id=user.user_id, balance=Decimal(balance), is_active=active))
+        s.commit()
+        s.refresh(user)
+        s.expunge(user)
+        return user
+
+
+def login_header(client, phone: str) -> dict:
+    r = client.post("/auth/login", json={"phone": phone, "password": PASSWORD})
+    assert r.status_code == 200, r.text
+    return auth_header(r.json()["access_token"])
+
+
+def balance_of(phone: str):
+    from app.models import User, Wallet
+
+    with SessionLocal() as s:
+        return s.scalar(select(Wallet.balance).join(User).where(User.phone_number == phone))
+
+
 def auth_header(token: str) -> dict:
     return {"Authorization": f"Bearer {token}"}
 

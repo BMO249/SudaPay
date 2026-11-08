@@ -77,7 +77,7 @@ def test_root_redirects_to_docs():
 
 
 def test_validation_error_format():
-    r = client.post("/auth/otp/request", json={})
+    r = client.post("/api/v1/auth/otp/request", json={})
     assert r.status_code == 422
     body = r.json()["error"]
     assert body["code"] == "VALIDATION_ERROR"

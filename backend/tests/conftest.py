@@ -74,7 +74,8 @@ def client():
 
     from app.main import app
 
-    return TestClient(app)
+    # paths in tests are written without the /api/v1 prefix
+    return TestClient(app, base_url="http://testserver/api/v1")
 
 
 @pytest.fixture

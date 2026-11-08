@@ -3,6 +3,9 @@
 Run (from the backend folder):
     .venv\\Scripts\\python.exe -m uvicorn app.main:app --reload
 Docs: http://127.0.0.1:8000/docs
+
+All API routes are under /api/v1. A future mobile app keeps working
+when we add /api/v2, because old app versions still call /api/v1.
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,21 +15,25 @@ from sqlalchemy import text
 from app.config import settings
 from app.database import engine
 from app.errors import register_error_handlers
-from app.routers import auth, otp, users
+from app.routers import auth, notifications, otp, transactions, transfers, users, wallet
 
 TAGS = [
     {"name": "health", "description": "Check that the API and database are running."},
     {"name": "auth", "description": "OTP, registration, login, token refresh and PIN."},
-    {"name": "users", "description": "The logged-in user's profile and settings."},
+    {"name": "users", "description": "Profile, settings and recipient lookup."},
+    {"name": "wallet", "description": "Balance and dashboard data."},
+    {"name": "transfers", "description": "Send money by phone number."},
+    {"name": "transactions", "description": "History and receipts."},
+    {"name": "notifications", "description": "In-app notifications (bell)."},
 ]
 
 app = FastAPI(
     title="SudaPay API",
-    version="0.1.0",
+    version="1.0.0",
     description=(
-        "Digital wallet for Sudan (final year project). "
-        "Balances are demo units in SDG. Money moves between wallets for real "
-        "inside one database transaction."
+        "Digital wallet for Sudan. Balances are demo units in SDG. "
+        "Every payment moves money between wallets inside one database transaction. "
+        "Money values are decimal strings, e.g. \"1500.00\"."
     ),
     openapi_tags=TAGS,
 )
@@ -39,9 +46,9 @@ app.add_middleware(
 )
 
 register_error_handlers(app)
-app.include_router(otp.router)
-app.include_router(auth.router)
-app.include_router(users.router)
+
+for r in (otp, auth, users, wallet, transfers, transactions, notifications):
+    app.include_router(r.router, prefix=settings.API_PREFIX)
 
 
 @app.get("/", include_in_schema=False)
