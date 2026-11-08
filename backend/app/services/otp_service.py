@@ -4,8 +4,8 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
-from app.core.security import hash_secret, verify_secret
+from app.config import settings
+from app.security import hash_secret, verify_secret
 from app.models import OtpCode, SmsMessage
 
 

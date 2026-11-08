@@ -5,8 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
-from app.core.security import create_token, decode_token, hash_secret
+from app.config import settings
+from app.security import create_token, decode_token, hash_secret
 from app.models import User, Wallet
 from app.schemas.auth import RegisterIn
 from app.services import otp_service
