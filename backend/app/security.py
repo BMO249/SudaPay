@@ -15,7 +15,8 @@ BCRYPT_MAX_BYTES = 72
 
 # ---------- hashing ----------
 def hash_secret(plain: str) -> str:
-    return bcrypt.hashpw(plain.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+    salt = bcrypt.gensalt(rounds=settings.BCRYPT_ROUNDS)
+    return bcrypt.hashpw(plain.encode("utf-8"), salt).decode("utf-8")
 
 
 def verify_secret(plain: str, hashed: str) -> bool:

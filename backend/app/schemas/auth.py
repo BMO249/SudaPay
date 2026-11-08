@@ -2,72 +2,117 @@ import re
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
-PHONE_RE = re.compile(r"^\+\d{8,14}$")
-
-
-def _check_phone(v: str) -> str:
-    v = v.strip().replace(" ", "")
-    if not PHONE_RE.match(v):
-        raise ValueError("Phone must be in international format, e.g. +249912345678")
-    return v
+from app.schemas.common import Language, OtpCodeStr, Phone, Pin
+from app.schemas.user import UserOut
+from app.security import BCRYPT_MAX_BYTES
 
 
+# ---------- OTP ----------
 class OtpRequestIn(BaseModel):
-    phone: str
+    phone: Phone
+    language: Language = "ar"  # language of the SMS text
 
-    _phone = field_validator("phone")(_check_phone)
+
+class OtpRequestOut(BaseModel):
+    message: str
+    expires_in: int  # seconds until the code expires
+    resend_in: int   # seconds until a new code can be requested
 
 
 class OtpVerifyIn(BaseModel):
-    phone: str
-    code: str
-
-    _phone = field_validator("phone")(_check_phone)
-
-    @field_validator("code")
-    @classmethod
-    def code_six_digits(cls, v: str) -> str:
-        if not re.fullmatch(r"\d{6}", v):
-            raise ValueError("Code must be 6 digits")
-        return v
+    phone: Phone
+    code: OtpCodeStr
 
 
-class RegisterToken(BaseModel):
+class RegistrationTokenOut(BaseModel):
     registration_token: str
+    expires_in: int
+
+
+# ---------- register ----------
+def _age(born: date, today: date) -> int:
+    return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
 
 
 class RegisterIn(BaseModel):
     registration_token: str
-    full_name: str
-    email: EmailStr
+    full_name: str = Field(min_length=3, max_length=100)
+    email: EmailStr = Field(max_length=120)
     date_of_birth: date
     password: str
-    nationality: str
+    nationality: str = Field(min_length=2, max_length=60)
     id_type: Literal["passport", "national_id"]
-    pin: str
-    language: Literal["ar", "en"] = "ar"
+    pin: Pin
+    language: Language = "ar"
+
+    @field_validator("full_name")
+    @classmethod
+    def check_name(cls, v: str) -> str:
+        v = " ".join(v.split())  # remove extra spaces
+        parts = v.split(" ")
+        if len(parts) < 2:
+            raise ValueError("Enter your full name (first and last name)")
+        if not all(ch.isalpha() or ch in " '-." for ch in v):
+            raise ValueError("Name can only contain letters")
+        return v
+
+    @field_validator("email")
+    @classmethod
+    def lower_email(cls, v: str) -> str:
+        return v.lower()
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def check_age(cls, v: date) -> date:
+        age = _age(v, date.today())
+        if age < 18:
+            raise ValueError("You must be at least 18 years old")
+        if age > 120:
+            raise ValueError("Enter a valid date of birth")
+        return v
 
     @field_validator("password")
     @classmethod
-    def password_len(cls, v: str) -> str:
+    def check_password(cls, v: str) -> str:
         if len(v) < 8:
             raise ValueError("Password must be at least 8 characters")
+        if len(v.encode("utf-8")) > BCRYPT_MAX_BYTES:
+            raise ValueError("Password is too long")
+        if not re.search(r"[A-Za-z؀-ۿ]", v) or not re.search(r"\d", v):
+            raise ValueError("Password must contain letters and numbers")
         return v
+
+    @field_validator("nationality")
+    @classmethod
+    def clean_nationality(cls, v: str) -> str:
+        return " ".join(v.split())
 
     @field_validator("pin")
     @classmethod
-    def pin_six_digits(cls, v: str) -> str:
-        if not re.fullmatch(r"\d{6}", v):
-            raise ValueError("PIN must be 6 digits")
+    def check_weak_pin(cls, v: str) -> str:
+        if len(set(v)) == 1 or v in "0123456789" or v in "9876543210":
+            raise ValueError("PIN is too easy to guess. Avoid 111111 or 123456")
         return v
+
+
+# ---------- login / token ----------
+class LoginIn(BaseModel):
+    phone: Phone
+    password: str = Field(min_length=1, max_length=200)
 
 
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    expires_in: int  # seconds
+    user: UserOut
 
 
-class MessageOut(BaseModel):
-    message: str
+class PinIn(BaseModel):
+    pin: Pin
+
+
+class PinOkOut(BaseModel):
+    valid: bool = True

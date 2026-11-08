@@ -12,11 +12,12 @@ from sqlalchemy import text
 from app.config import settings
 from app.database import engine
 from app.errors import register_error_handlers
-from app.routers import auth
+from app.routers import auth, otp, users
 
 TAGS = [
     {"name": "health", "description": "Check that the API and database are running."},
-    {"name": "auth", "description": "OTP, registration, login and PIN."},
+    {"name": "auth", "description": "OTP, registration, login, token refresh and PIN."},
+    {"name": "users", "description": "The logged-in user's profile and settings."},
 ]
 
 app = FastAPI(
@@ -38,7 +39,9 @@ app.add_middleware(
 )
 
 register_error_handlers(app)
+app.include_router(otp.router)
 app.include_router(auth.router)
+app.include_router(users.router)
 
 
 @app.get("/", include_in_schema=False)

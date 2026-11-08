@@ -30,6 +30,10 @@ class Settings:
         if o.strip()
     ]
 
+    # --- hashing ---
+    # 12 is a good cost for production. Tests use 4 so they run fast.
+    BCRYPT_ROUNDS: int = _int("BCRYPT_ROUNDS", 12)
+
     # --- tokens ---
     # The client logs out after 10 minutes without activity.
     # The server token lives 15 minutes and the client renews it while the user is active.
@@ -39,6 +43,7 @@ class Settings:
     # --- OTP ---
     OTP_VALID_MINUTES: int = 5
     OTP_RESEND_SECONDS: int = 60
+    OTP_MAX_PER_HOUR: int = 5
 
     # --- lock after wrong tries (PIN, password, OTP) ---
     MAX_WRONG_ATTEMPTS: int = 5
