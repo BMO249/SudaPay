@@ -5,32 +5,34 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { AuthProvider } from "./auth/AuthProvider";
 import { AppLayout, GuestOnly, IdleWarning, LanguageSync, RequireAuth } from "./auth/guards";
 import { AppBanners } from "./components/AppBanners";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { PageLoading, ToastProvider } from "./components/Feedback";
 import { I18nProvider } from "./i18n/I18nProvider";
-import Activity from "./pages/app/Activity";
 import Home from "./pages/app/Home";
-import MyQr from "./pages/app/MyQr";
-import Notifications from "./pages/app/Notifications";
 import Send from "./pages/app/Send";
-import Settings from "./pages/app/Settings";
-import TxDetail from "./pages/app/TxDetail";
 import Login from "./pages/Login";
-import Language from "./pages/onboarding/Language";
-import Privacy from "./pages/onboarding/Privacy";
 import Welcome from "./pages/onboarding/Welcome";
-import RegisterFlow from "./pages/register/RegisterFlow";
-import Admin from "./pages/roles/Admin";
-import Agent from "./pages/roles/Agent";
-import Airtime from "./pages/services/Airtime";
-import Bills from "./pages/services/Bills";
-import Reload from "./pages/services/Reload";
-import Requests from "./pages/services/Requests";
-import SplitBill from "./pages/services/SplitBill";
-import SmsSimulator from "./pages/SmsSimulator";
 import Splash from "./pages/Splash";
 
-// The scanner loads the QR decoder, so it is loaded only when opened.
+// The first screens a user sees are in the main file (fast first load).
+// Every other screen is downloaded only when it is opened.
+const Activity = lazy(() => import("./pages/app/Activity"));
+const MyQr = lazy(() => import("./pages/app/MyQr"));
+const Notifications = lazy(() => import("./pages/app/Notifications"));
 const Scan = lazy(() => import("./pages/app/Scan"));
+const Settings = lazy(() => import("./pages/app/Settings"));
+const TxDetail = lazy(() => import("./pages/app/TxDetail"));
+const Language = lazy(() => import("./pages/onboarding/Language"));
+const Privacy = lazy(() => import("./pages/onboarding/Privacy"));
+const RegisterFlow = lazy(() => import("./pages/register/RegisterFlow"));
+const Admin = lazy(() => import("./pages/roles/Admin"));
+const Agent = lazy(() => import("./pages/roles/Agent"));
+const Airtime = lazy(() => import("./pages/services/Airtime"));
+const Bills = lazy(() => import("./pages/services/Bills"));
+const Reload = lazy(() => import("./pages/services/Reload"));
+const Requests = lazy(() => import("./pages/services/Requests"));
+const SplitBill = lazy(() => import("./pages/services/SplitBill"));
+const SmsSimulator = lazy(() => import("./pages/SmsSimulator"));
 
 export default function App() {
   return (
@@ -42,6 +44,7 @@ export default function App() {
             <IdleWarning />
             <div className="app-shell">
               <AppBanners />
+              <ErrorBoundary>
               <Suspense fallback={<PageLoading />}>
                 <Routes>
                   <Route path="/" element={<Splash />} />
@@ -89,6 +92,7 @@ export default function App() {
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Suspense>
+              </ErrorBoundary>
             </div>
           </BrowserRouter>
         </ToastProvider>

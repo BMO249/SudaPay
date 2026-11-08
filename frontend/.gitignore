@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# end-to-end screenshots
+e2e/screenshots/

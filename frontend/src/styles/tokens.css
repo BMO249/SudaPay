@@ -16,7 +16,7 @@
   --page: #E9EBF1;          /* around the app on wide screens */
   --card: #FFFFFF;
   --ink: #1C1C1E;
-  --mut: #8A8F98;
+  --mut: #646B75;          /* 4.9:1 on the page background (WCAG AA) */
   --line: #E8EAF0;
   --grey-soft: #EBEBEB;
 
