@@ -1,0 +1,177 @@
+# SudaPay API
+
+Base address: `/api/v1` (for example `http://127.0.0.1:8000/api/v1`).
+The live, clickable version is at `/docs` (Swagger UI) when the backend runs.
+
+- **Login needed**: send `Authorization: Bearer <access_token>` (from `POST /auth/login`).
+- **Money** values are strings with 2 decimals, for example `"1500.00"`.
+- **Errors** always look like `{"error": {"code": "INSUFFICIENT_BALANCE", "message": "..."}}`.
+  Some errors add more fields, for example `attempts_left` or `retry_after` (seconds).
+- **Payments** accept an optional `client_ref` (8 to 64 characters). Sending the same
+  `client_ref` again returns the first payment and moves no money.
+
+This file was made from the code (OpenAPI). Endpoint count: 44.
+
+## health
+
+Check that the API and database are running.
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| GET | `/health` | no | Health |
+
+## auth
+
+OTP, registration, login, token refresh and PIN.
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| POST | `/auth/otp/request` | no | Send a 6-digit code to a phone |
+| POST | `/auth/otp/verify` | no | Check the 6-digit code |
+| POST | `/auth/register` | no | Create the account and wallet (after OTP) |
+| POST | `/auth/login` | no | Log in with phone and password |
+| POST | `/auth/refresh` | yes | Get a new token while active |
+| POST | `/auth/pin/verify` | yes | Check the 6-digit PIN |
+
+## users
+
+Profile, settings and recipient lookup.
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| GET | `/users/me` | yes | My profile |
+| PATCH | `/users/me/language` | yes | Change my language |
+| GET | `/users/lookup` | yes | Find who owns a phone number |
+
+## wallet
+
+Balance and dashboard data.
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| GET | `/wallet` | yes | My wallet and balance |
+| GET | `/wallet/overview` | yes | Dashboard data in one call |
+
+## transfers
+
+Send money by phone number.
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| POST | `/transfers/phone` | yes | Send money to a phone number |
+| GET | `/transfers/recent-recipients` | yes | People I sent to recently |
+
+## transactions
+
+History and receipts.
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| GET | `/transactions` | yes | My transaction history |
+| GET | `/transactions/{transaction_id}` | yes | One transaction (receipt) |
+
+## notifications
+
+In-app notifications (bell).
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| GET | `/notifications` | yes | My notifications, newest first |
+| GET | `/notifications/unread-count` | yes | Number for the bell badge |
+| POST | `/notifications/{notification_id}/read` | yes | Mark one as read |
+| POST | `/notifications/read-all` | yes | Mark all as read |
+
+## qr
+
+My QR (refreshes every 60 s), scan and pay.
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| POST | `/qr/my` | yes | New personal QR (valid 60 seconds) |
+| GET | `/qr/merchant` | yes | My shop QR (merchants only) |
+| POST | `/qr/resolve` | yes | Check a scanned QR |
+| POST | `/qr/pay` | yes | Pay a scanned QR |
+
+## cash reload
+
+Add money with cash through an agent voucher.
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| POST | `/reload/redeem` | yes | Add money with a Cash Reload voucher |
+| POST | `/agent/vouchers` | yes | Agent: issue a voucher after taking cash |
+| GET | `/agent/summary` | yes | Agent: float and vouchers |
+
+## bills
+
+Pay bills and buy airtime.
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| GET | `/bills/billers` | yes | Billers and mobile operators |
+| POST | `/bills/pay` | yes | Pay a bill (electricity, water, internet ...) |
+| POST | `/bills/airtime` | yes | Buy airtime for any Sudan number |
+
+## requests
+
+Request money and split bills.
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| POST | `/requests` | yes | Request money |
+| GET | `/requests` | yes | My requests |
+| POST | `/requests/split` | yes | Split a bill between people |
+| POST | `/requests/{request_id}/pay` | yes | Pay a request |
+| POST | `/requests/{request_id}/decline` | yes | Decline a request |
+| POST | `/requests/{request_id}/cancel` | yes | Cancel my request |
+
+## sms
+
+SMS Transfer and the SMS Simulator.
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| POST | `/sms/inbound` | no | A phone sends an SMS to the SudaPay shortcode |
+| GET | `/sms/inbox` | no | SMS Simulator: all messages of one phone |
+| GET | `/sms/shortcode` | no | The SudaPay shortcode number |
+
+## admin
+
+Owner dashboard (admin role only).
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| GET | `/admin/stats` | yes | Business numbers |
+| GET | `/admin/users` | yes | Search users |
+| POST | `/admin/users/{user_id}/freeze` | yes | Freeze a wallet (stop all payments) |
+| POST | `/admin/users/{user_id}/unfreeze` | yes | Unfreeze a wallet |
+| GET | `/admin/transactions` | yes | Latest transactions (all users) |
+
+## Roles
+
+| Role | Who | Can use |
+|---|---|---|
+| customer | normal users and merchants (`is_merchant`) | all customer endpoints |
+| agent | Cash Reload agents | `/agent/...` and the shared endpoints |
+| admin | the owner | `/admin/...` and the shared endpoints |
+| system | the SudaPay revenue wallet | cannot log in |
+| biller | electricity, water, telecom accounts | cannot log in |
+
+## Main error codes
+
+| Code | HTTP | Meaning |
+|---|---|---|
+| VALIDATION_ERROR | 422 | A field is wrong. `fields` lists each problem. |
+| UNAUTHORIZED / SESSION_EXPIRED | 401 | No token, or the token ended (15 minutes). |
+| INVALID_CREDENTIALS | 401 | Wrong phone or password. Includes `attempts_left`. |
+| ACCOUNT_LOCKED / PIN_LOCKED | 429 | 5 wrong tries. Includes `retry_after`. |
+| PIN_INVALID | 400 | Wrong PIN. Includes `attempts_left`. |
+| OTP_INVALID / OTP_EXPIRED / OTP_LOCKED / OTP_TOO_SOON / OTP_LIMIT | 400 / 429 | Problems with the SMS code. |
+| INSUFFICIENT_BALANCE | 400 | Not enough money. Nothing was moved. |
+| CANNOT_SEND_TO_SELF | 400 | Sender and receiver are the same wallet. |
+| DAILY_LIMIT_EXCEEDED | 400 | Over 1,000,000 SDG today. Includes `remaining`. |
+| WALLET_FROZEN / RECIPIENT_UNAVAILABLE | 403 / 400 | A wallet is frozen by the owner. |
+| RECIPIENT_NOT_FOUND | 404 | No account uses this phone. |
+| QR_INVALID / QR_EXPIRED / QR_AMOUNT_MISMATCH | 400 / 404 | Problems with a scanned code. |
+| VOUCHER_INVALID / VOUCHER_USED / VOUCHER_EXPIRED | 400 / 404 | Problems with a Cash Reload code. |
+| BILL_REFERENCE_INVALID | 400 | The meter or account number has the wrong format. |
