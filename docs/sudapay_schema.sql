@@ -1,10 +1,11 @@
 -- ============================================================
--- SudaPay - PostgreSQL Schema (v4)
+-- SudaPay - PostgreSQL Schema (v5)
 -- Stack: FastAPI + PostgreSQL
--- 8 tables: users, wallets, transactions, qr_codes, notifications,
---           otp_codes, sms_messages, reload_vouchers
+-- 10 tables: users, wallets, transactions, qr_codes, notifications,
+--            otp_codes, sms_messages, reload_vouchers, billers, money_requests
 -- v4 = v2 + migrations/002_lockout_and_cash_reload.sql
 --           + migrations/003_roles_fees_ledger.sql
+--           + migrations/004_bills_requests.sql
 -- ============================================================
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
@@ -32,7 +33,7 @@ CREATE TABLE users (
     login_locked_until    TIMESTAMPTZ,
     role           VARCHAR(10)  NOT NULL DEFAULT 'customer'
                    CONSTRAINT users_role_check
-                   CHECK (role IN ('customer', 'agent', 'admin', 'system'))
+                   CHECK (role IN ('customer', 'agent', 'admin', 'system', 'biller'))
 );
 
 -- Table 2: wallets (one-to-one with users)
@@ -53,7 +54,8 @@ CREATE TABLE transactions (
     amount             NUMERIC(14,2) NOT NULL CHECK (amount > 0),
     type               VARCHAR(20) NOT NULL
                        CONSTRAINT transactions_type_check
-                       CHECK (type IN ('phone_transfer', 'qr_payment', 'sms_transfer', 'cash_reload')),
+                       CHECK (type IN ('phone_transfer', 'qr_payment', 'sms_transfer', 'cash_reload',
+                                       'bill_payment', 'airtime_topup', 'request_payment')),
     status             VARCHAR(10) NOT NULL DEFAULT 'pending'
                        CHECK (status IN ('completed', 'pending', 'failed')),
     note               TEXT,
@@ -62,6 +64,7 @@ CREATE TABLE transactions (
     sender_balance_after   NUMERIC(14,2),
     receiver_balance_after NUMERIC(14,2),
     client_ref             VARCHAR(64),
+    bill_reference         VARCHAR(40),
     CHECK (sender_wallet_id <> receiver_wallet_id),
     CONSTRAINT transactions_fee_check CHECK (fee >= 0 AND fee < amount)
 );
@@ -121,6 +124,41 @@ CREATE TABLE reload_vouchers (
     CHECK ((status = 'redeemed') = (redeemed_at IS NOT NULL))
 );
 
+-- Table 9: billers (each biller owns a wallet that receives the payments)
+CREATE TABLE billers (
+    biller_id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    wallet_id         UUID NOT NULL UNIQUE REFERENCES wallets(wallet_id),
+    code              VARCHAR(20)  NOT NULL UNIQUE,
+    name_en           VARCHAR(100) NOT NULL,
+    name_ar           VARCHAR(100) NOT NULL,
+    category          VARCHAR(20)  NOT NULL
+                      CHECK (category IN ('electricity', 'water', 'telecom', 'internet',
+                                          'tv', 'education', 'government')),
+    reference_label_en VARCHAR(60) NOT NULL,
+    reference_label_ar VARCHAR(60) NOT NULL,
+    reference_pattern  VARCHAR(60) NOT NULL,  -- regular expression, e.g. ^\d{11}$
+    is_active         BOOLEAN      NOT NULL DEFAULT TRUE,
+    created_at        TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
+-- Table 10: money_requests (request money / split bill)
+CREATE TABLE money_requests (
+    request_id     UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    requester_id   UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    payer_id       UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    amount         NUMERIC(14,2) NOT NULL CHECK (amount > 0),
+    note           TEXT,
+    status         VARCHAR(10) NOT NULL DEFAULT 'pending'
+                   CHECK (status IN ('pending', 'paid', 'declined', 'cancelled', 'expired')),
+    group_id       UUID,  -- same value for all parts of one split bill
+    transaction_id UUID REFERENCES transactions(transaction_id),
+    expires_at     TIMESTAMPTZ NOT NULL,
+    responded_at   TIMESTAMPTZ,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (requester_id <> payer_id),
+    CHECK ((status = 'paid') = (transaction_id IS NOT NULL))
+);
+
 -- Trigger: keep wallets.updated_at correct
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$
@@ -143,5 +181,8 @@ CREATE INDEX idx_notif_user_unread ON notifications(user_id, is_read);
 CREATE INDEX idx_otp_phone         ON otp_codes(phone, expires_at DESC);
 CREATE INDEX idx_sms_phone         ON sms_messages(phone, created_at DESC);
 CREATE INDEX idx_voucher_agent     ON reload_vouchers(agent_wallet_id, created_at DESC);
+CREATE INDEX idx_req_payer     ON money_requests(payer_id, status, created_at DESC);
+CREATE INDEX idx_req_requester ON money_requests(requester_id, status, created_at DESC);
+CREATE INDEX idx_req_group     ON money_requests(group_id);
 CREATE UNIQUE INDEX uq_tx_client_ref ON transactions(sender_wallet_id, client_ref)
     WHERE client_ref IS NOT NULL;
