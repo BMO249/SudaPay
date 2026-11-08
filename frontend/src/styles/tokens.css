@@ -1,0 +1,63 @@
+/* SudaPay design tokens (from docs/reference/sudapay_screens.html).
+   Sudan flag palette: red, green, black, white. */
+:root {
+  --red: #D21034;
+  --red-hi: #F04A66;
+  --red-deep: #8E0B23;
+  --black: #141414;
+  --green: #007229;
+  --green-hi: #00A03A;
+  --green-soft: #E2F2E8;
+  --red-soft: #FBE3E8;
+  --amber-soft: #FFF6E5;
+  --amber-ink: #7A5A00;
+
+  --bg: #F3F4F8;
+  --page: #E9EBF1;          /* around the app on wide screens */
+  --card: #FFFFFF;
+  --ink: #1C1C1E;
+  --mut: #8A8F98;
+  --line: #E8EAF0;
+  --grey-soft: #EBEBEB;
+
+  --grad:
+    radial-gradient(150% 130% at 100% 0%, rgba(0,160,58,.42) 0%, rgba(0,120,45,.18) 34%, transparent 58%),
+    radial-gradient(130% 110% at 0% 105%, rgba(12,12,12,.60) 0%, rgba(12,12,12,.22) 40%, transparent 65%),
+    linear-gradient(150deg, #E01238 0%, #B00E2C 46%, #5E1224 76%, #3A1216 100%);
+  --btn-grad: linear-gradient(135deg, #E01238, #A50D29);
+  --green-grad: linear-gradient(135deg, #00A03A, #00662A);
+  --tab-grad: linear-gradient(90deg, var(--red-hi), #FFFFFF 50%, var(--green-hi));
+  --full-grad:
+    radial-gradient(120% 60% at 50% -10%, rgba(240,74,102,.90) 0%, rgba(210,16,52,.40) 40%, transparent 68%),
+    radial-gradient(130% 70% at 50% 112%, rgba(0,190,72,.80) 0%, rgba(0,140,54,.35) 42%, transparent 70%),
+    linear-gradient(180deg, #C11031 0%, #8A0F2B 24%, #3A1220 46%, #14291B 66%, #0B5229 84%, #0E8C3F 100%);
+
+  --font: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --radius: 18px;
+  --shadow: 0 3px 14px rgba(20,20,20,.06);
+  --focus: 0 0 0 3px rgba(0,160,58,.18);
+  --app-width: 440px;
+  --nav-height: 66px;
+
+  color-scheme: light;
+}
+
+/* Dark mode: follows the phone setting unless the user picked a theme */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1A1A1E; --page: #111114; --card: #2D2D33; --ink: #FFFFFF; --mut: #A8AAAF; --line: #3D3D42;
+    --green-soft: #1B4D2E; --red-soft: #5C1D2F; --grey-soft: #3A3A40;
+    --amber-soft: #3D3320; --amber-ink: #F2D38A;
+    --shadow: 0 3px 14px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1A1A1E; --page: #111114; --card: #2D2D33; --ink: #FFFFFF; --mut: #A8AAAF; --line: #3D3D42;
+  --green-soft: #1B4D2E; --red-soft: #5C1D2F; --grey-soft: #3A3A40;
+  --amber-soft: #3D3320; --amber-ink: #F2D38A;
+  --shadow: 0 3px 14px rgba(0,0,0,.35);
+  color-scheme: dark;
+}

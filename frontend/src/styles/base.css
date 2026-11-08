@@ -1,0 +1,69 @@
+/* Reset and app shell. Logical properties (inline-start/end) so RTL works. */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--page);
+  font-family: var(--font);
+  color: var(--ink);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+img, svg, canvas, video { display: block; max-width: 100%; }
+
+:focus-visible { outline: 2px solid var(--green-hi); outline-offset: 2px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* The app is phone width. On a computer it is centered like a phone. */
+#root { min-height: 100dvh; display: flex; justify-content: center; }
+
+.app-shell {
+  width: 100%;
+  max-width: var(--app-width);
+  min-height: 100dvh;
+  background: var(--bg);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 600px) {
+  .app-shell { box-shadow: 0 0 60px rgba(20,20,20,.12); }
+}
+
+/* A page inside the app */
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 24px;
+  animation: fade .22s ease;
+}
+.screen.with-nav { padding-bottom: calc(var(--nav-height) + 24px + env(safe-area-inset-bottom)); }
+.pad-x { padding-inline: 20px; }
+.grow { flex: 1; display: flex; flex-direction: column; }
+.center { align-items: center; text-align: center; justify-content: center; }
+
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes sp { to { transform: rotate(360deg); } }
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); }
+  30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); }
+}
+
+/* Arrows point the other way in Arabic */
+[dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

@@ -1,0 +1,25 @@
+/* Styles used by only one or two pages. */
+
+/* ===== Splash and welcome (full flag gradient) ===== */
+.splash, .fullgrad { background: var(--full-grad); color: #fff; cursor: pointer; min-height: 100dvh; padding: 24px; }
+.fullgrad { cursor: default; }
+.splash-logo {
+  width: 150px; height: 150px; border: 5px solid #fff; border-radius: 32px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(10,10,14,.22); box-shadow: 0 16px 44px rgba(0,0,0,.40), inset 0 0 30px rgba(255,255,255,.06);
+  animation: pop .5s ease;
+}
+.splash-logo b { color: #fff; font-style: italic; font-weight: 700; font-size: 27px; line-height: 1; letter-spacing: .5px; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.splash-logo i {
+  color: #fff; font-style: italic; font-weight: 700; font-size: 19px; background: var(--green-grad);
+  padding: .10em .50em; border-radius: .22em; margin-top: 6px;
+  box-shadow: 0 3px 10px rgba(0,80,30,.5), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.splash-logo s {
+  text-decoration: none; color: #fff; font-size: 10.5px; font-weight: 600; letter-spacing: 3px; margin-top: 9px;
+  border-top: 2.5px solid var(--red-hi); padding-top: 5px;
+}
+.splash .tagline { color: #fff; font-size: 15.5px; font-weight: 700; margin-top: 30px; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+.fullgrad h1 { color: #fff; }
+.fullgrad .sub { color: #FFE0E7; }
