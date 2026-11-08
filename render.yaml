@@ -1,0 +1,29 @@
+# Render Blueprint for the SudaPay API (https://render.com/docs/blueprint-spec)
+# Render reads this file when you choose: New > Blueprint > this repository.
+services:
+  - type: web
+    name: sudapay-api            # the URL becomes https://sudapay-api.onrender.com (if the name is free)
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # 1) create the tables if the database is empty and add demo data (deletes nothing)
+    # 2) start the API
+    startCommand: python scripts/setup_db.py --seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true             # every git push to main deploys again
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.4
+      - key: DATABASE_URL        # paste the Neon connection string in the Render dashboard
+        sync: false
+      - key: SECRET_KEY          # Render makes a long random value
+        generateValue: true
+      - key: CORS_ORIGINS        # your Vercel address, e.g. https://sudapay.vercel.app
+        sync: false
+      - key: ENV
+        value: production
+      - key: SMS_SIMULATOR_ENABLED
+        value: "true"            # demo: keep the SMS Simulator. Set "false" for a real launch.
+      - key: MERCHANT_FEE_PERCENT
+        value: "0"

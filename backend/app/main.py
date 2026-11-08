@@ -56,6 +56,18 @@ app.add_middleware(
 
 register_error_handlers(app)
 
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    """Basic browser protections on every API answer."""
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    if request.url.path.startswith(settings.API_PREFIX):
+        response.headers["Cache-Control"] = "no-store"  # money data must never be cached
+    return response
+
 for r in (otp, auth, users, wallet, transfers, transactions, notifications,
           qr, reload, bills, requests, sms, admin):
     app.include_router(r.router, prefix=settings.API_PREFIX)

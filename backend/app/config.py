@@ -15,9 +15,19 @@ def _int(name: str, default: int) -> int:
     return int(os.getenv(name, default))
 
 
+def _database_url() -> str:
+    """Hosts like Neon give 'postgresql://...' or 'postgres://...'.
+    SQLAlchemy needs the driver name: 'postgresql+psycopg://...'."""
+    url = os.getenv("DATABASE_URL", "")
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 class Settings:
     # --- secrets (required) ---
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "")
+    DATABASE_URL: str = _database_url()
     SECRET_KEY: str = os.getenv("SECRET_KEY", "")
     ALGORITHM: str = "HS256"
 
