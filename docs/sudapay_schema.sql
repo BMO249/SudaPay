@@ -1,9 +1,10 @@
 -- ============================================================
--- SudaPay - PostgreSQL Schema (v3)
+-- SudaPay - PostgreSQL Schema (v4)
 -- Stack: FastAPI + PostgreSQL
 -- 8 tables: users, wallets, transactions, qr_codes, notifications,
 --           otp_codes, sms_messages, reload_vouchers
--- v3 = v2 + migrations/002_lockout_and_cash_reload.sql
+-- v4 = v2 + migrations/002_lockout_and_cash_reload.sql
+--           + migrations/003_roles_fees_ledger.sql
 -- ============================================================
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
@@ -28,7 +29,10 @@ CREATE TABLE users (
     failed_pin_attempts   SMALLINT NOT NULL DEFAULT 0,
     pin_locked_until      TIMESTAMPTZ,
     failed_login_attempts SMALLINT NOT NULL DEFAULT 0,
-    login_locked_until    TIMESTAMPTZ
+    login_locked_until    TIMESTAMPTZ,
+    role           VARCHAR(10)  NOT NULL DEFAULT 'customer'
+                   CONSTRAINT users_role_check
+                   CHECK (role IN ('customer', 'agent', 'admin', 'system'))
 );
 
 -- Table 2: wallets (one-to-one with users)
@@ -54,7 +58,12 @@ CREATE TABLE transactions (
                        CHECK (status IN ('completed', 'pending', 'failed')),
     note               TEXT,
     created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    CHECK (sender_wallet_id <> receiver_wallet_id)
+    fee                    NUMERIC(14,2) NOT NULL DEFAULT 0,
+    sender_balance_after   NUMERIC(14,2),
+    receiver_balance_after NUMERIC(14,2),
+    client_ref             VARCHAR(64),
+    CHECK (sender_wallet_id <> receiver_wallet_id),
+    CONSTRAINT transactions_fee_check CHECK (fee >= 0 AND fee < amount)
 );
 
 -- Table 4: qr_codes
@@ -134,3 +143,5 @@ CREATE INDEX idx_notif_user_unread ON notifications(user_id, is_read);
 CREATE INDEX idx_otp_phone         ON otp_codes(phone, expires_at DESC);
 CREATE INDEX idx_sms_phone         ON sms_messages(phone, created_at DESC);
 CREATE INDEX idx_voucher_agent     ON reload_vouchers(agent_wallet_id, created_at DESC);
+CREATE UNIQUE INDEX uq_tx_client_ref ON transactions(sender_wallet_id, client_ref)
+    WHERE client_ref IS NOT NULL;
