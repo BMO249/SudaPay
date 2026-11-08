@@ -19,6 +19,13 @@ import Privacy from "./pages/onboarding/Privacy";
 import Welcome from "./pages/onboarding/Welcome";
 import Placeholder from "./pages/Placeholder";
 import RegisterFlow from "./pages/register/RegisterFlow";
+import Admin from "./pages/roles/Admin";
+import Agent from "./pages/roles/Agent";
+import Airtime from "./pages/services/Airtime";
+import Bills from "./pages/services/Bills";
+import Reload from "./pages/services/Reload";
+import Requests from "./pages/services/Requests";
+import SplitBill from "./pages/services/SplitBill";
 import Splash from "./pages/Splash";
 
 // The scanner loads the QR decoder, so it is loaded only when opened.
@@ -56,11 +63,11 @@ export default function App() {
                       <Route path="/activity" element={<Activity />} />
                       <Route path="/receive" element={<MyQr />} />
                     </Route>
-                    <Route path="/reload" element={<Placeholder title="Reload" />} />
-                    <Route path="/bills" element={<Placeholder title="Bills" />} />
-                    <Route path="/airtime" element={<Placeholder title="Airtime" />} />
-                    <Route path="/requests" element={<Placeholder title="Requests" />} />
-                    <Route path="/requests/split" element={<Placeholder title="Split bill" />} />
+                    <Route path="/reload" element={<Reload />} />
+                    <Route path="/bills" element={<Bills />} />
+                    <Route path="/airtime" element={<Airtime />} />
+                    <Route path="/requests" element={<Requests />} />
+                    <Route path="/requests/split" element={<SplitBill />} />
                   </Route>
 
                   {/* every logged-in role */}
@@ -71,10 +78,10 @@ export default function App() {
                   </Route>
 
                   <Route element={<RequireAuth roles={["agent"]} />}>
-                    <Route path="/agent" element={<Placeholder title="Agent" />} />
+                    <Route path="/agent" element={<Agent />} />
                   </Route>
                   <Route element={<RequireAuth roles={["admin"]} />}>
-                    <Route path="/admin" element={<Placeholder title="Admin" />} />
+                    <Route path="/admin" element={<Admin />} />
                   </Route>
 
                   <Route path="*" element={<Navigate to="/" replace />} />

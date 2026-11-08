@@ -52,7 +52,7 @@ export default function TxDetail() {
   }
   rows.push([t("tx.date"), fullDate(tx.created_at, lang)]);
   rows.push([t("tx.status"), t(`tx.${tx.status}`)]);
-  if (tx.note) rows.push([t("tx.note"), tx.note]);
+  if (tx.note && !tx.note.startsWith("Token: ")) rows.push([t("tx.note"), tx.note]); // the token has its own box
   if (tx.balance_after) rows.push([t("tx.balanceAfter"), `${money(tx.balance_after)} ${t("common.sdg")}`]);
   rows.push([t("tx.reference"), tx.reference]);
 
@@ -98,6 +98,14 @@ export default function TxDetail() {
             </div>
           </div>
         </>
+      )}
+
+      {tx.note?.startsWith("Token: ") && (
+        <div className="token-box">
+          <span>{t("bills.token")}</span>
+          <b className="mono">{tx.note.slice(7)}</b>
+          <small>{t("bills.tokenHint")}</small>
+        </div>
       )}
 
       <div className="receipt">
