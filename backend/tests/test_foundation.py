@@ -70,6 +70,12 @@ def test_health():
     assert r.json() == {"status": "ok", "database": "connected"}
 
 
+def test_root_redirects_to_docs():
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code == 307
+    assert r.headers["location"] == "/docs"
+
+
 def test_validation_error_format():
     r = client.post("/auth/otp/request", json={})
     assert r.status_code == 422

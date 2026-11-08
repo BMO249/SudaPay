@@ -6,6 +6,7 @@ Docs: http://127.0.0.1:8000/docs
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from sqlalchemy import text
 
 from app.config import settings
@@ -38,6 +39,12 @@ app.add_middleware(
 
 register_error_handlers(app)
 app.include_router(auth.router)
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    """The API has no home page. Send visitors to the docs."""
+    return RedirectResponse("/docs")
 
 
 @app.get("/health", tags=["health"])
