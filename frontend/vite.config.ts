@@ -1,6 +1,10 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+// Content-Security-Policy: the browser runs only our own scripts.
+// The same value is in vercel.json for the deployed site.
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
@@ -19,6 +23,7 @@ export default defineConfig({
   preview: {
     host: true,
     port: 4173,
+    headers: { "Content-Security-Policy": CSP },
     proxy: {
       '/api': 'http://127.0.0.1:8000',
       '/health': 'http://127.0.0.1:8000',

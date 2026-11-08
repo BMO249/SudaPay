@@ -4,7 +4,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
-from jose import JWTError, jwt
+import jwt  # PyJWT
 
 from app.config import settings
 
@@ -63,8 +63,11 @@ def create_token(subject: str, purpose: str, minutes: int) -> str:
 def decode_token(token: str, purpose: str) -> str | None:
     """Return the subject if the token is valid, not expired and has the right purpose."""
     try:
-        data = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-    except JWTError:
+        data = jwt.decode(
+            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM],
+            options={"require": ["exp", "sub", "purpose"]},
+        )
+    except jwt.PyJWTError:  # bad signature, expired, wrong format ...
         return None
     if data.get("purpose") != purpose:
         return None

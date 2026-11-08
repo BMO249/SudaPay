@@ -34,7 +34,7 @@ where the finished system is different, so the report can match the code.
 |---|---|
 | API endpoints | 44 |
 | Database tables | 10 |
-| Backend tests | 131, all passing |
+| Backend tests | 147, all passing (16 of them are security tests) |
 | End-to-end test files | 4 (registration, app, services, PWA) |
 | Concurrency test | 10 payments of 300 SDG at the same moment from a wallet with 1,000 SDG: exactly 3 succeed, balance 100 SDG |
 | Deadlock test | 30 payments in opposite directions at the same moment: no deadlock, no money lost |

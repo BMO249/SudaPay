@@ -510,6 +510,7 @@ export const en = {
   "errors.BILL_REFERENCE_INVALID": "Enter a valid {label}.",
   "errors.USE_AIRTIME": "Use airtime top-up for this operator.",
   "errors.TOO_MANY_REQUESTS": "You have too many open requests. Wait for some to be answered.",
+  "errors.RATE_LIMITED": "Too many tries from this device. Please wait {minutes} min and try again.",
   "errors.REQUEST_NOT_FOUND": "Request not found.",
   "errors.REQUEST_EXPIRED": "This request has expired.",
   "errors.REQUEST_CLOSED": "This request is already closed.",

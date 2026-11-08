@@ -71,6 +71,9 @@ class Settings:
     # Sudan time (UTC+2, no daylight saving). Used for the daily limit.
     TIMEZONE_HOURS: int = 2
 
+    # --- rate limits (see app/rate_limit.py). Tests turn them off. ---
+    RATE_LIMIT_ENABLED: bool = os.getenv("RATE_LIMIT_ENABLED", "true").lower() == "true"
+
     # --- API ---
     API_PREFIX: str = "/api/v1"
 
@@ -99,3 +102,6 @@ settings = Settings()
 
 if not settings.DATABASE_URL or not settings.SECRET_KEY:
     raise RuntimeError("DATABASE_URL and SECRET_KEY must be set in backend/.env")
+# A short key can be guessed, and then anyone could make their own login tokens.
+if len(settings.SECRET_KEY) < 32 or settings.SECRET_KEY == "change-me":
+    raise RuntimeError("SECRET_KEY is too weak. Use at least 32 random characters (see .env.example).")

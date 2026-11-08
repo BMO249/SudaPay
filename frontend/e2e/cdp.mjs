@@ -34,6 +34,9 @@ export async function launch({ port = 9333, dark = false, width = 390, height = 
     if (msg.method === "Runtime.exceptionThrown") logs.push("EXCEPTION " + JSON.stringify(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text));
     if (msg.method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(msg.params.type))
       logs.push(msg.params.type.toUpperCase() + " " + msg.params.args.map((a) => a.value ?? a.description).join(" "));
+    // browser messages such as a blocked file (Content-Security-Policy)
+    if (msg.method === "Log.entryAdded" && ["error", "warning"].includes(msg.params.entry.level))
+      logs.push("BROWSER " + msg.params.entry.source + ": " + msg.params.entry.text);
   });
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     const mid = ++id;
@@ -42,6 +45,7 @@ export async function launch({ port = 9333, dark = false, width = 390, height = 
   });
   await send("Page.enable");
   await send("Runtime.enable");
+  await send("Log.enable");
   await send("DOM.enable");
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });

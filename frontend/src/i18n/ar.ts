@@ -508,6 +508,7 @@ export const ar: Dict = {
   "errors.BILL_REFERENCE_INVALID": "أدخل {label} صحيحاً.",
   "errors.USE_AIRTIME": "استخدم شحن الرصيد لهذه الشركة.",
   "errors.TOO_MANY_REQUESTS": "لديك طلبات مفتوحة كثيرة. انتظر الرد على بعضها.",
+  "errors.RATE_LIMITED": "محاولات كثيرة من هذا الجهاز. انتظر {minutes} دقيقة ثم حاول مرة أخرى.",
   "errors.REQUEST_NOT_FOUND": "الطلب غير موجود.",
   "errors.REQUEST_EXPIRED": "انتهت صلاحية هذا الطلب.",
   "errors.REQUEST_CLOSED": "هذا الطلب مغلق.",

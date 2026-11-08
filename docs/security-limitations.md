@@ -7,14 +7,18 @@
 | Passwords and PINs | Stored only as bcrypt hashes (cost 12). The real value is never saved or logged. |
 | SMS codes (OTP) | 6 random digits, bcrypt hash, valid 5 minutes, used once, 60 seconds between requests, at most 5 per hour, burned after 5 wrong tries. |
 | Wrong tries | Login and PIN lock for 15 minutes after 5 wrong tries. The counters are in the database, so a server restart does not reset them. |
-| Sessions | JWT signed with a secret key, valid 15 minutes, renewed only while the user is active. The app logs out after 10 minutes without activity, also after a page reload. Tokens are kept in `sessionStorage` (gone when the tab closes). |
+| Sessions | JWT (PyJWT, HS256) signed with a secret key of at least 32 characters (the server does not start with a weak key). Tokens must have an expiry and the right purpose. Valid 15 minutes, renewed only while the user is active. The app logs out after 10 minutes without activity, also after a page reload. Tokens are kept in `sessionStorage` (gone when the tab closes). |
 | Login timing | A wrong phone number takes the same time as a wrong password, so attackers cannot test numbers by timing. |
 | Money | One database transaction per payment, rows locked in a fixed order, balance checked after locking, database `CHECK` rules, daily limit, frozen wallets, retry protection with `client_ref`. |
 | QR codes | Contain only a random code, no name or amount. The server looks it up. Personal codes expire after 60 seconds; codes with an amount work once. |
 | Vouchers | 16 random digits, used once, row locked while redeeming, covered by the agent balance. |
 | Input | Every request is checked by pydantic on the server. The browser checks are only for quick feedback. |
+| Too many requests | Limits per IP address on login (20 per minute), SMS codes (10 per 10 minutes), registration, SMS endpoints and recipient lookup (also 60 per minute per user). More than 10 wrong voucher codes in 15 minutes stops voucher entry for that user. Answer: `429 RATE_LIMITED` with the wait time. |
 | Errors | One format with a code. No stack traces or database messages are sent to the browser. |
-| Headers | `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `no-store` for API answers, HSTS on the deployed site. |
+| Headers | `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `no-store` for API answers, HSTS and `Permissions-Policy` on the deployed site. |
+| Content-Security-Policy | The browser runs only scripts from the SudaPay site. Even if a bug let someone insert HTML, a foreign script would not run and could not send data to another server. Set in `vercel.json` and in the local preview server. |
+| Private data in the browser | The password is never saved in the browser. The login token and the registration steps are in `sessionStorage` (gone when the tab closes). ID photos and the selfie never leave the phone. The service worker never saves API answers. |
+| Libraries | `pip-audit` and `npm audit` show no known problems. `python-jose` was replaced by `PyJWT` because it had a known problem with no fix. |
 | Secrets | Only in `.env` (not in Git) or in the hosting dashboard. |
 | Roles | Customer, agent, admin, system, biller. Each endpoint checks the role on the server. System and biller accounts cannot log in. |
 
@@ -42,15 +46,17 @@ These are honest limits of a student project. Each one says what a real launch w
 
 5. **Phone numbers can be checked.** Registration says "this number already has an
    account", and sending money shows the name of the receiver. Real wallets do the same
-   for usability, but it lets someone learn who uses SudaPay. A real launch would add
-   rate limits per device and per IP address.
+   for usability, but it lets someone learn who uses SudaPay. The rate limits make
+   collecting many names slow, but they do not stop it fully.
 
-6. **Limits are per account, not per IP address.** Wrong tries lock the account, but there
-   is no limit on how many accounts one computer can try. A real launch would add an
-   API gateway or a rate limiter in front of the API.
+6. **Rate limits are kept in the server memory.** They work for one server (the free plan
+   runs one). A restart clears them, and with several servers each one counts alone.
+   An attacker with many IP addresses can also spread the tries. A real launch would add
+   an API gateway or a shared store (for example Redis) and a firewall in front of the API.
 
-7. **Voucher codes have no wrong try limit.** 16 random digits give 10^16 possible codes,
-   so guessing is not practical, but a real launch would still lock after many wrong codes.
+7. **Tokens cannot be cancelled early.** A login token stays valid until it ends (15 minutes),
+   even after logout, because the server does not keep a list of tokens. The app deletes it
+   on logout. A real launch could keep a token version in the users table.
 
 8. **Token in browser storage.** The token is in `sessionStorage`. A cross-site scripting
    bug could read it. React escapes all text, and the app has no HTML from users, but a

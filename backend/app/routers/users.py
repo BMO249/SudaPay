@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.deps import get_current_user
 from app.models import User
+from app.rate_limit import lookup_limit
 from app.schemas.money import RecipientOut
 from app.schemas.user import LanguageIn, UserOut
 from app.services import transfer_service
@@ -25,7 +26,8 @@ def set_language(data: LanguageIn, user: User = Depends(get_current_user), db: S
     return user
 
 
-@router.get("/lookup", response_model=RecipientOut, summary="Find who owns a phone number")
+@router.get("/lookup", response_model=RecipientOut, summary="Find who owns a phone number",
+            dependencies=[Depends(lookup_limit)])
 def lookup(
     phone: str = Query(..., description="e.g. 0912345678"),
     user: User = Depends(get_current_user),

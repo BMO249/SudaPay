@@ -73,7 +73,7 @@ to say.
 ## 7. Safety and quality (1 minute)
 
 - Stop touching the app: after 9 minutes a warning appears, after 10 minutes the user is logged out.
-- Show the backend tests: `pytest` gives 131 passed. Point out the test with 10 payments at the same moment.
+- Show the backend tests: `pytest` gives 147 passed. Point out the test with 10 payments at the same moment.
 - Show `/docs`: the API with 44 endpoints.
 - Show the app installed on a phone home screen and opening with no internet.
 

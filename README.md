@@ -39,7 +39,7 @@ Final year project, City University Malaysia.
 | Database | PostgreSQL 17 |
 | Security | bcrypt for passwords, PINs and SMS codes; JWT tokens (15 minutes) |
 | QR | `qrcode` (draw), `jsqr` (read from the camera) |
-| Tests | pytest (131 backend tests), end-to-end tests with headless Edge |
+| Tests | pytest (147 backend tests), end-to-end tests with headless Edge |
 
 ## Project folders
 

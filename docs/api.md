@@ -164,6 +164,7 @@ Owner dashboard (admin role only).
 | VALIDATION_ERROR | 422 | A field is wrong. `fields` lists each problem. |
 | UNAUTHORIZED / SESSION_EXPIRED | 401 | No token, or the token ended (15 minutes). |
 | INVALID_CREDENTIALS | 401 | Wrong phone or password. Includes `attempts_left`. |
+| RATE_LIMITED | 429 | Too many requests from one IP address (or wrong voucher codes from one user). Includes `retry_after`. |
 | ACCOUNT_LOCKED / PIN_LOCKED | 429 | 5 wrong tries. Includes `retry_after`. |
 | PIN_INVALID | 400 | Wrong PIN. Includes `attempts_left`. |
 | OTP_INVALID / OTP_EXPIRED / OTP_LOCKED / OTP_TOO_SOON / OTP_LIMIT | 400 / 429 | Problems with the SMS code. |

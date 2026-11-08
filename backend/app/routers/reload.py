@@ -3,7 +3,9 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import get_current_user, require_role
+from app.errors import AppError
 from app.models import User
+from app.rate_limit import VOUCHER_WRONG
 from app.schemas.features import AgentSummaryOut, RedeemIn, VoucherIssueIn, VoucherOut
 from app.schemas.money import TransactionDetail
 from app.services import reload_service, transaction_service
@@ -15,7 +17,14 @@ router = APIRouter(tags=["cash reload"])
              summary="Add money with a Cash Reload voucher")
 def redeem(data: RedeemIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Type the 16-digit serial from the agent's receipt. Each voucher works once."""
-    tx = reload_service.redeem(db, user, data.serial)
+    key = f"user:{user.user_id}"
+    VOUCHER_WRONG.check(key)  # many wrong codes = someone is guessing
+    try:
+        tx = reload_service.redeem(db, user, data.serial)
+    except AppError as e:
+        if e.code == "VOUCHER_INVALID":
+            VOUCHER_WRONG.hit(key)
+        raise
     return transaction_service.detail_for_wallet(db, user.wallet.wallet_id, tx.transaction_id)
 
 

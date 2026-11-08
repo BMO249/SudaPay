@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.deps import get_current_user
 from app.models import User
+from app.rate_limit import LOGIN, REGISTER, per_ip
 from app.schemas.auth import LoginIn, PinIn, PinOkOut, RegisterIn, TokenOut
 from app.schemas.user import UserOut
 from app.services import auth_service
@@ -18,7 +19,7 @@ def _token_out(user: User) -> TokenOut:
 
 @router.post(
     "/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED,
-    summary="Create the account and wallet (after OTP)",
+    summary="Create the account and wallet (after OTP)", dependencies=[Depends(per_ip(REGISTER))],
 )
 def register(data: RegisterIn, db: Session = Depends(get_db)):
     """Creates the user and the wallet with the welcome balance, then logs the user in."""
@@ -26,7 +27,8 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
     return _token_out(user)
 
 
-@router.post("/login", response_model=TokenOut, summary="Log in with phone and password")
+@router.post("/login", response_model=TokenOut, summary="Log in with phone and password",
+             dependencies=[Depends(per_ip(LOGIN))])
 def login(data: LoginIn, db: Session = Depends(get_db)):
     user = auth_service.login(db, data.phone, data.password)
     return _token_out(user)

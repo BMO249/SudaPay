@@ -13,7 +13,10 @@ from app.services import transaction_service
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
 
-TxType = Literal["phone_transfer", "qr_payment", "sms_transfer", "cash_reload"]
+TxType = Literal[
+    "phone_transfer", "qr_payment", "sms_transfer", "cash_reload",
+    "bill_payment", "airtime_topup", "request_payment",
+]
 
 
 @router.get("", response_model=TransactionPage, summary="My transaction history")
