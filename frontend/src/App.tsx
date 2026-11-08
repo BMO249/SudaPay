@@ -5,7 +5,12 @@ import { AuthProvider } from "./auth/AuthProvider";
 import { AppLayout, GuestOnly, IdleWarning, LanguageSync, RequireAuth } from "./auth/guards";
 import { ToastProvider } from "./components/Feedback";
 import { I18nProvider } from "./i18n/I18nProvider";
+import Login from "./pages/Login";
+import Language from "./pages/onboarding/Language";
+import Privacy from "./pages/onboarding/Privacy";
+import Welcome from "./pages/onboarding/Welcome";
 import Placeholder from "./pages/Placeholder";
+import RegisterFlow from "./pages/register/RegisterFlow";
 import Splash from "./pages/Splash";
 
 export default function App() {
@@ -23,9 +28,11 @@ export default function App() {
 
                 {/* visitors only */}
                 <Route element={<GuestOnly />}>
-                  <Route path="/welcome" element={<Placeholder title="Welcome" />} />
-                  <Route path="/login" element={<Placeholder title="Login" />} />
-                  <Route path="/register/*" element={<Placeholder title="Register" />} />
+                  <Route path="/welcome" element={<Welcome />} />
+                  <Route path="/language" element={<Language />} />
+                  <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/register/*" element={<RegisterFlow />} />
                 </Route>
 
                 {/* customers (with bottom navigation) */}

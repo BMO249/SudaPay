@@ -14,7 +14,7 @@ export function errorText(err: unknown, t: T, has: Has, lang: "ar" | "en" = "en"
 
   const x = err.extra;
   const seconds = Number(x.retry_after ?? 0);
-  return t(key, {
+  const text = t(key, {
     attempts_left: x.attempts_left as number | undefined,
     retry_after: seconds,
     minutes: Math.max(1, Math.ceil(seconds / 60)),
@@ -23,6 +23,11 @@ export function errorText(err: unknown, t: T, has: Has, lang: "ar" | "en" = "en"
     remaining: x.remaining ? money(x.remaining as string) : undefined,
     label: String((lang === "ar" ? x.label_ar : x.label_en) ?? ""),
   });
+  // e.g. wrong password: also tell how many tries are left before the lock
+  if (typeof x.attempts_left === "number" && !text.includes(String(x.attempts_left))) {
+    return text + " " + t("errors.attemptsLeft", { n: x.attempts_left });
+  }
+  return text;
 }
 
 /** Hook version: const errText = useErrorText(); errText(err) */

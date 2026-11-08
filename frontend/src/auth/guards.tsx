@@ -26,8 +26,14 @@ export function RequireAuth({ roles }: { roles?: Role[] }) {
 /** Only for visitors (welcome, register, login). Logged-in users go home. */
 export function GuestOnly() {
   const { status, user } = useAuth();
+  const location = useLocation();
   if (status === "loading") return <PageLoading />;
-  if (status === "authed") return <Navigate to={homeFor(user?.role)} replace />;
+  if (status === "authed") {
+    // after login: go back to the page the customer wanted, else to their home
+    const from = (location.state as { from?: string } | null)?.from;
+    const target = from && from !== "/" && user?.role === "customer" ? from : homeFor(user?.role);
+    return <Navigate to={target} replace />;
+  }
   return <Outlet />;
 }
 
