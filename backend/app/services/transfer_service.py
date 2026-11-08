@@ -34,7 +34,14 @@ from app.utils.phone import normalize_phone
 
 CENT = Decimal("0.01")
 # Types started by a customer (count toward the daily limit, need a PIN)
-CUSTOMER_TYPES = ("phone_transfer", "qr_payment", "sms_transfer")
+CUSTOMER_TYPES = (
+    "phone_transfer", "qr_payment", "sms_transfer",
+    "bill_payment", "airtime_topup", "request_payment",
+)
+# Types where a merchant or biller receives a payment and SudaPay may take a fee
+FEE_TYPES = ("qr_payment", "bill_payment", "airtime_topup")
+# Accounts that people cannot send money to by phone
+NOT_RECIPIENTS = ("system", "admin", "biller")
 
 
 # ---------- small helpers ----------
@@ -45,9 +52,10 @@ def _start_of_today_utc() -> datetime:
     return now.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
 
 
-def calculate_fee(amount: Decimal, tx_type: str) -> Decimal:
-    """SudaPay fee. Only merchants pay it, only on QR payments."""
-    if tx_type != "qr_payment" or settings.MERCHANT_FEE_PERCENT <= 0:
+def calculate_fee(amount: Decimal, tx_type: str, receiver_is_merchant: bool) -> Decimal:
+    """SudaPay fee. Only merchants and billers pay it, on payments made to them.
+    Person to person transfers are always free."""
+    if tx_type not in FEE_TYPES or not receiver_is_merchant or settings.MERCHANT_FEE_PERCENT <= 0:
         return Decimal("0.00")
     fee = (amount * settings.MERCHANT_FEE_PERCENT / 100).quantize(CENT, ROUND_HALF_UP)
     return fee if fee < amount else Decimal("0.00")
@@ -115,6 +123,7 @@ def transfer(
     tx_type: str,
     note: str | None = None,
     client_ref: str | None = None,
+    bill_reference: str | None = None,
     commit: bool = True,
 ) -> Transaction:
     """Move money from one wallet to another, all or nothing.
@@ -127,7 +136,10 @@ def transfer(
         if sender_wallet_id == receiver_wallet_id:
             raise AppError("CANNOT_SEND_TO_SELF", "You cannot send money to yourself.")
 
-        fee = calculate_fee(amount, tx_type)
+        receiver_is_merchant = bool(db.scalar(
+            select(User.is_merchant).join(Wallet).where(Wallet.wallet_id == receiver_wallet_id)
+        ))
+        fee = calculate_fee(amount, tx_type, receiver_is_merchant)
         revenue_id = _revenue_wallet_id(db) if fee > 0 else None
 
         # 1. lock all wallets we will change, always in wallet_id order
@@ -176,6 +188,7 @@ def transfer(
             status="completed",
             note=note,
             client_ref=client_ref,
+            bill_reference=bill_reference,
             sender_balance_after=sender.balance,
             receiver_balance_after=receiver.balance,
         )
@@ -212,30 +225,48 @@ def find_recipient(db: Session, sender: User, raw_phone: str) -> User:
     if phone == sender.phone_number:
         raise AppError("CANNOT_SEND_TO_SELF", "You cannot send money to yourself.")
     receiver = db.scalar(select(User).where(User.phone_number == phone))
-    if receiver is None or receiver.role in ("system", "admin") or receiver.wallet is None:
+    if receiver is None or receiver.role in NOT_RECIPIENTS or receiver.wallet is None:
         raise AppError("RECIPIENT_NOT_FOUND", "No SudaPay account uses this phone number.", 404)
     return receiver
 
 
-def send_to_phone(
-    db: Session, sender: User, *, phone: str, amount: Decimal, pin: str,
-    note: str | None = None, client_ref: str | None = None, tx_type: str = "phone_transfer",
+def pay_with_pin(
+    db: Session, sender: User, *, receiver_wallet_id: uuid.UUID, amount: Decimal, pin: str,
+    tx_type: str, note: str | None = None, client_ref: str | None = None,
+    bill_reference: str | None = None, commit: bool = True,
 ) -> Transaction:
+    """A payment started by a customer: retry check, amount check, PIN, then transfer().
+    Phone transfers, QR, bills, airtime and requests all use this."""
     # Same request again (bad network, double tap): return the first result, move nothing.
     existing = find_by_client_ref(db, sender.wallet.wallet_id, client_ref)
     if existing is not None:
         return existing
 
     check_amount(amount)
-    receiver = find_recipient(db, sender, phone)
     auth_service.check_pin(db, sender, pin)  # locks after 5 wrong tries
 
     return transfer(
         db,
         sender_wallet_id=sender.wallet.wallet_id,
-        receiver_wallet_id=receiver.wallet.wallet_id,
+        receiver_wallet_id=receiver_wallet_id,
         amount=amount,
         tx_type=tx_type,
         note=note,
         client_ref=client_ref,
+        bill_reference=bill_reference,
+        commit=commit,
+    )
+
+
+def send_to_phone(
+    db: Session, sender: User, *, phone: str, amount: Decimal, pin: str,
+    note: str | None = None, client_ref: str | None = None, tx_type: str = "phone_transfer",
+) -> Transaction:
+    existing = find_by_client_ref(db, sender.wallet.wallet_id, client_ref)
+    if existing is not None:
+        return existing
+    receiver = find_recipient(db, sender, phone)
+    return pay_with_pin(
+        db, sender, receiver_wallet_id=receiver.wallet.wallet_id, amount=amount, pin=pin,
+        tx_type=tx_type, note=note, client_ref=client_ref,
     )

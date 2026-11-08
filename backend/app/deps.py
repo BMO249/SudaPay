@@ -32,6 +32,17 @@ def get_current_user(
         raise AppError("SESSION_EXPIRED", "Your session has ended. Please log in again.", 401)
 
     user = db.get(User, user_id)
-    if user is None:
+    if user is None or user.role in ("system", "biller"):  # these accounts never log in
         raise AppError("SESSION_EXPIRED", "Your session has ended. Please log in again.", 401)
     return user
+
+
+def require_role(*roles: str):
+    """Dependency: only users with one of these roles may call the endpoint."""
+
+    def checker(user: User = Depends(get_current_user)) -> User:
+        if user.role not in roles:
+            raise AppError("FORBIDDEN", "You do not have access to this page.", 403)
+        return user
+
+    return checker

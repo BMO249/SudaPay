@@ -164,17 +164,28 @@ def test_double_request_pays_once(client, two_users):
 
 def test_fee_goes_to_revenue_wallet(monkeypatch, two_users):
     monkeypatch.setattr(settings, "MERCHANT_FEE_PERCENT", Decimal("1.0"))
+    M = "+249955555555"
+    make_user(M, "Al-Amal Market", "0", is_merchant=True)
     make_user(C, "SudaPay Revenue", "0", role="system")
     before = total_money()
     with SessionLocal() as s:
         ids = dict(s.execute(select(User.phone_number, Wallet.wallet_id).join(Wallet)).all())
-        tx = transfer_service.transfer(s, sender_wallet_id=ids[A], receiver_wallet_id=ids[B],
+        tx = transfer_service.transfer(s, sender_wallet_id=ids[A], receiver_wallet_id=ids[M],
                                        amount=Decimal("200.00"), tx_type="qr_payment")
         assert tx.fee == Decimal("2.00")
     assert balance_of(A) == Decimal("800.00")
-    assert balance_of(B) == Decimal("698.00")
+    assert balance_of(M) == Decimal("198.00")
     assert balance_of(C) == Decimal("2.00")
     assert total_money() == before  # money is never created or lost
+
+
+def test_qr_payment_to_a_person_has_no_fee(monkeypatch, two_users):
+    monkeypatch.setattr(settings, "MERCHANT_FEE_PERCENT", Decimal("1.0"))
+    with SessionLocal() as s:
+        ids = dict(s.execute(select(User.phone_number, Wallet.wallet_id).join(Wallet)).all())
+        tx = transfer_service.transfer(s, sender_wallet_id=ids[A], receiver_wallet_id=ids[B],
+                                       amount=Decimal("200.00"), tx_type="qr_payment")
+        assert tx.fee == Decimal("0.00")
 
 
 def test_phone_transfers_have_no_fee(monkeypatch, client, two_users):

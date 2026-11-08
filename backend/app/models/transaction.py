@@ -9,7 +9,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 from app.models._common import NOW, PK
 
-TX_TYPES = ("phone_transfer", "qr_payment", "sms_transfer", "cash_reload")
+TX_TYPES = (
+    "phone_transfer", "qr_payment", "sms_transfer", "cash_reload",
+    "bill_payment", "airtime_topup", "request_payment",
+)
 TX_STATUSES = ("completed", "pending", "failed")
 
 
@@ -47,6 +50,7 @@ class Transaction(Base):
     sender_balance_after: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     receiver_balance_after: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     client_ref: Mapped[str | None] = mapped_column(String(64))  # stops double payments
+    bill_reference: Mapped[str | None] = mapped_column(String(40))  # meter/account/phone (004)
 
     sender_wallet: Mapped["Wallet"] = relationship(foreign_keys=[sender_wallet_id])  # noqa: F821
     receiver_wallet: Mapped["Wallet"] = relationship(foreign_keys=[receiver_wallet_id])  # noqa: F821

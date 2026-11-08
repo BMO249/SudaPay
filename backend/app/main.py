@@ -15,7 +15,10 @@ from sqlalchemy import text
 from app.config import settings
 from app.database import engine
 from app.errors import register_error_handlers
-from app.routers import auth, notifications, otp, transactions, transfers, users, wallet
+from app.routers import (
+    admin, auth, bills, notifications, otp, qr, reload, requests, sms, transactions, transfers,
+    users, wallet,
+)
 
 TAGS = [
     {"name": "health", "description": "Check that the API and database are running."},
@@ -25,6 +28,12 @@ TAGS = [
     {"name": "transfers", "description": "Send money by phone number."},
     {"name": "transactions", "description": "History and receipts."},
     {"name": "notifications", "description": "In-app notifications (bell)."},
+    {"name": "qr", "description": "My QR (refreshes every 60 s), scan and pay."},
+    {"name": "cash reload", "description": "Add money with cash through an agent voucher."},
+    {"name": "bills", "description": "Pay bills and buy airtime."},
+    {"name": "requests", "description": "Request money and split bills."},
+    {"name": "sms", "description": "SMS Transfer and the SMS Simulator."},
+    {"name": "admin", "description": "Owner dashboard (admin role only)."},
 ]
 
 app = FastAPI(
@@ -47,7 +56,8 @@ app.add_middleware(
 
 register_error_handlers(app)
 
-for r in (otp, auth, users, wallet, transfers, transactions, notifications):
+for r in (otp, auth, users, wallet, transfers, transactions, notifications,
+          qr, reload, bills, requests, sms, admin):
     app.include_router(r.router, prefix=settings.API_PREFIX)
 
 

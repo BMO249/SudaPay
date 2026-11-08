@@ -1,0 +1,128 @@
+"""QR codes: receive money (My QR) and pay merchants (Scan).
+
+What is inside a QR image?  Only a random code, for example:
+    SUDAPAY:1:Xk3...random...
+It contains no name, no phone and no amount. The server looks the code up
+in qr_codes, so a QR cannot be changed or faked by editing the image.
+
+Two kinds:
+- Personal QR: expires after 60 seconds and works once if it has an amount.
+  The app asks for a new one every minute, so a photo of an old QR is useless.
+- Merchant QR: printed at the shop, valid for years, reusable.
+"""
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.errors import AppError
+from app.models import QRCode, Transaction, User, Wallet
+from app.security import random_token
+from app.services import auth_service, transfer_service
+
+PREFIX = "SUDAPAY:1:"
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _new_payload() -> str:
+    return PREFIX + random_token(24)
+
+
+def create_personal_qr(db: Session, user: User, amount: Decimal | None) -> QRCode:
+    if amount is not None:
+        transfer_service.check_amount(amount)
+    qr = QRCode(
+        wallet_id=user.wallet.wallet_id,
+        qr_code=_new_payload(),
+        amount=amount,
+        expires_at=_now() + timedelta(seconds=settings.QR_TTL_SECONDS),
+    )
+    db.add(qr)
+    db.commit()
+    db.refresh(qr)
+    return qr
+
+
+def get_or_create_merchant_qr(db: Session, merchant: User) -> QRCode:
+    """The merchant's printed (static) QR. Same code every time until it expires."""
+    if not merchant.is_merchant:
+        raise AppError("NOT_A_MERCHANT", "Only merchant accounts have a shop QR.", 403)
+    qr = db.scalar(
+        select(QRCode)
+        .where(QRCode.wallet_id == merchant.wallet.wallet_id,
+               QRCode.amount.is_(None),
+               QRCode.expires_at > _now() + timedelta(days=30))
+        .order_by(QRCode.expires_at.desc())
+        .limit(1)
+    )
+    if qr is None:
+        qr = QRCode(
+            wallet_id=merchant.wallet.wallet_id,
+            qr_code=_new_payload(),
+            amount=None,
+            expires_at=_now() + timedelta(days=settings.MERCHANT_QR_DAYS),
+        )
+        db.add(qr)
+        db.commit()
+        db.refresh(qr)
+    return qr
+
+
+def resolve(db: Session, payer: User, payload: str, lock: bool = False) -> tuple[QRCode, User]:
+    """Check a scanned QR. Returns (qr row, owner). Errors if fake, expired or my own."""
+    payload = (payload or "").strip()
+    if not payload.startswith(PREFIX):
+        raise AppError("QR_INVALID", "This is not a SudaPay QR code.")
+
+    q = select(QRCode).where(QRCode.qr_code == payload)
+    if lock:
+        q = q.with_for_update()
+    qr = db.scalar(q)
+    if qr is None:
+        raise AppError("QR_INVALID", "This QR code is not valid.", 404)
+    if qr.expires_at <= _now():
+        raise AppError("QR_EXPIRED", "This QR code has expired. Ask for a new one.")
+
+    owner = db.scalar(select(User).join(Wallet).where(Wallet.wallet_id == qr.wallet_id))
+    if owner.user_id == payer.user_id:
+        raise AppError("CANNOT_SEND_TO_SELF", "You cannot pay your own QR code.")
+    return qr, owner
+
+
+def pay(
+    db: Session, payer: User, *, payload: str, amount: Decimal | None, pin: str,
+    note: str | None = None, client_ref: str | None = None,
+) -> Transaction:
+    existing = transfer_service.find_by_client_ref(db, payer.wallet.wallet_id, client_ref)
+    if existing is not None:
+        return existing
+
+    # 1. check the QR and the amount (no lock yet)
+    qr, owner = resolve(db, payer, payload)
+    if qr.amount is not None:
+        if amount is not None and amount != qr.amount:
+            raise AppError("QR_AMOUNT_MISMATCH", "The amount must match the QR code.")
+        amount = qr.amount
+    elif amount is None:
+        raise AppError("AMOUNT_REQUIRED", "Enter the amount to pay.")
+    transfer_service.check_amount(amount)
+
+    # 2. PIN (this commits its own counter, so it must happen before we lock anything)
+    auth_service.check_pin(db, payer, pin)
+
+    # 3. lock the QR row and check again: a one-time QR cannot be paid twice
+    qr, owner = resolve(db, payer, payload, lock=True)
+    tx = transfer_service.transfer(
+        db, sender_wallet_id=payer.wallet.wallet_id, receiver_wallet_id=qr.wallet_id,
+        amount=amount, tx_type="qr_payment", note=note, client_ref=client_ref, commit=False,
+    )
+    # 4. a personal QR with an amount is single use: expire it in the same transaction
+    if qr.amount is not None and not owner.is_merchant:
+        qr.expires_at = _now()
+    db.commit()
+    return tx

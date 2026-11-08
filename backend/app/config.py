@@ -64,9 +64,25 @@ class Settings:
     # --- API ---
     API_PREFIX: str = "/api/v1"
 
-    # --- QR and SMS ---
-    QR_TTL_SECONDS: int = 60
+    # --- QR ---
+    QR_TTL_SECONDS: int = 60          # personal QR refreshes every minute
+    MERCHANT_QR_DAYS: int = 365 * 5   # printed merchant QR (static)
+
+    # --- Cash Reload ---
+    VOUCHER_VALID_DAYS: int = 30
+    VOUCHER_MIN: Decimal = Decimal("100.00")
+    VOUCHER_MAX: Decimal = Decimal("200000.00")
+
+    # --- money requests ---
+    REQUEST_VALID_DAYS: int = 7
+    MAX_PENDING_REQUESTS: int = 20
+    MAX_SPLIT_PEOPLE: int = 10
+
+    # --- SMS ---
     SMS_SHORTCODE: str = os.getenv("SMS_SHORTCODE", "7000")
+    # The simulator pages (/sms/inbound without a carrier secret, /sms/inbox).
+    # Turn this off for a real launch, where a real SMS gateway calls /sms/inbound.
+    SMS_SIMULATOR_ENABLED: bool = os.getenv("SMS_SIMULATOR_ENABLED", "true").lower() == "true"
 
 
 settings = Settings()
