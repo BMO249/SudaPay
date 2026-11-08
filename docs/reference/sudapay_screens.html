@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SudaPay — UI Screens Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Sudan flag palette */
+  --red:#D21034; --red-hi:#F04A66; --red-deep:#8E0B23;
+  --black:#141414; --green:#007229; --green-hi:#00A03A; --green-soft:#E2F2E8; --red-soft:#FBE3E8;
+  --bg:#F3F4F8; --card:#FFFFFF; --ink:#1C1C1E; --mut:#8A8F98; --line:#E8EAF0;
+  --grad:
+    radial-gradient(150% 130% at 100% 0%, rgba(0,160,58,.42) 0%, rgba(0,120,45,.18) 34%, transparent 58%),
+    radial-gradient(130% 110% at 0% 105%, rgba(12,12,12,.60) 0%, rgba(12,12,12,.22) 40%, transparent 65%),
+    linear-gradient(150deg,#E01238 0%,#B00E2C 46%,#5E1224 76%,#3A1216 100%);
+  --btn-grad:linear-gradient(135deg,#E01238,#A50D29);
+  --green-grad:linear-gradient(135deg,#00A03A,#00662A);
+  --tab-grad:linear-gradient(90deg,var(--red-hi),#FFFFFF 50%,var(--green-hi));
+  --font:'IBM Plex Sans Arabic',system-ui,sans-serif; --mono:'IBM Plex Mono',monospace;
+}
+html.dark-mode{
+  --bg:#1A1A1E; --card:#2D2D33; --ink:#FFFFFF; --mut:#A8AAAF; --line:#3D3D42;
+  --green-soft:#1B4D2E; --red-soft:#5C1D2F;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#E9EBF1;font-family:var(--font);color:var(--ink);min-height:100vh}
+svg.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+/* ===== Flag ribbon — signature element on every screen ===== */
+.ribbon{height:5px;flex-shrink:0;position:relative;z-index:6;
+  background:linear-gradient(90deg,var(--green-hi) 0%,var(--green) 14%,var(--red) 14.01%,var(--red) 46%,#FFFFFF 46.01%,#FFFFFF 58%,var(--black) 58.01%,var(--black) 100%)}
+
+/* ===== SudaPay app icon (enhanced — blended flag colors) ===== */
+.applogo{position:relative;border-radius:26%;overflow:hidden;
+  background:
+    radial-gradient(120% 110% at 90% 6%, #F04A66 0%, rgba(224,18,56,.78) 30%, rgba(224,18,56,.28) 52%, transparent 68%),
+    radial-gradient(145% 135% at 2% 100%, #00B542 0%, rgba(0,150,55,.70) 28%, rgba(0,110,45,.35) 50%, transparent 72%),
+    radial-gradient(95% 95% at 52% 55%, rgba(150,25,60,.55) 0%, rgba(90,30,45,.30) 45%, transparent 72%),
+    linear-gradient(152deg,#C11031 0%,#7A1028 38%,#2E2A18 68%,#123A1E 84%,#0B0B0B 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 14px 34px rgba(0,0,0,.5), inset 0 1px 1px rgba(255,255,255,.25)}
+.applogo::before{content:"";position:absolute;left:-6%;top:-4%;bottom:-4%;width:48%;
+  background:linear-gradient(115deg,rgba(0,190,70,.95) 0%,rgba(0,130,48,.60) 55%,rgba(0,100,40,.15) 85%,transparent 100%);
+  clip-path:polygon(0 0,100% 50%,0 100%);
+  filter:blur(1.5px) drop-shadow(0 0 20px rgba(0,170,62,.65));opacity:.95}
+.applogo::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.34) 46%,rgba(255,255,255,.10) 54%,transparent 66%)}
+.applogo b{position:relative;z-index:2;color:#fff;font-style:italic;font-weight:700;letter-spacing:.5px;line-height:1.05;
+  text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.applogo i{position:relative;z-index:2;color:#fff;font-style:italic;font-weight:700;line-height:1.05;
+  background:var(--green-grad);padding:.08em .42em;border-radius:.24em;margin-top:.18em;
+  box-shadow:0 3px 10px rgba(0,80,30,.5), inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* ===== Prototype chrome ===== */
+.proto-head{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.proto-head .mini{width:42px;height:42px}
+.proto-head .mini b{font-size:10px}.proto-head .mini i{font-size:8px}
+.proto-head .t1{font-weight:700;font-size:18px;color:var(--black)}
+.proto-head .t1 span{color:var(--red)}
+.proto-head .tag{font-size:12px;color:var(--mut)}
+.lang-btn{margin-inline-start:auto;border:1.5px solid var(--red);background:var(--card);color:var(--red);
+  font-family:var(--font);font-weight:600;font-size:13px;padding:7px 16px;border-radius:20px;cursor:pointer;transition:.15s}
+.lang-btn:hover{background:var(--red);color:#fff}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:12px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+.nav button{white-space:nowrap;border:1px solid var(--line);background:var(--bg);font-family:var(--font);
+  font-size:12.5px;padding:6px 13px;border-radius:16px;cursor:pointer;color:var(--ink)}
+.nav button.on{background:var(--btn-grad);color:#fff;border-color:var(--red)}
+.stage{display:flex;justify-content:center;padding:28px 16px 50px}
+
+/* ===== Phone frame ===== */
+.phone{width:380px;height:800px;background:var(--bg);border-radius:38px;border:1px solid #D6D9E2;
+  box-shadow:0 24px 60px rgba(20,20,20,.25);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.statusbar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;
+  font-size:11.5px;font-weight:600;color:var(--ink);flex-shrink:0;position:relative;z-index:6}
+.statusbar.lite{color:#fff}
+.screen{display:none;flex:1;flex-direction:column;overflow-y:auto;padding-bottom:20px}
+.screen.on{display:flex;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pad-x{padding-left:20px;padding-right:20px}
+
+/* ===== Gradient header ===== */
+.hero{background:var(--grad);color:#fff;padding:12px 20px 22px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset-inline-end:-56px;top:-56px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,180,66,.5) 0%,rgba(0,140,52,.22) 45%,transparent 70%)}
+.hero.tall{padding-bottom:64px}
+.hero h1{color:#fff}
+.hero .sub{color:#FFD9E0}
+
+/* ===== Steps (registration progress — red→green) ===== */
+.steps{display:flex;gap:5px;margin-top:14px}
+.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.steps i.f{background:linear-gradient(90deg,var(--red),var(--green-hi))}
+
+/* ===== Shared components ===== */
+h1{font-size:22px;font-weight:700;line-height:1.3}
+.h-acc{display:flex;align-items:center;gap:10px}
+.h-acc::before{content:"";width:5px;height:24px;border-radius:3px;background:linear-gradient(180deg,var(--red),var(--green))}
+.sub{font-size:13.5px;color:var(--mut);line-height:1.6;margin-top:6px}
+.btn{width:100%;padding:15px;border:none;border-radius:28px;background:var(--btn-grad);color:#fff;
+  font-family:var(--font);font-size:15.5px;font-weight:600;cursor:pointer;margin-top:auto;
+  box-shadow:0 6px 16px rgba(210,16,52,.26), 0 3px 10px rgba(0,114,41,.16);transition:.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--red);border:1.5px solid var(--red);margin-top:10px;box-shadow:none}
+.btn.green{background:var(--green-grad);box-shadow:0 6px 16px rgba(0,114,41,.3)}
+.btn .ic{width:18px;height:18px}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 3px 14px rgba(20,20,20,.06);margin-top:14px}
+.field{margin-top:16px}
+.field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--ink)}
+.field input,.field select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;
+  font-family:var(--font);font-size:15px;background:var(--card);color:var(--ink);transition:.15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(0,160,58,.18)}
+.back{align-self:flex-start;background:none;border:none;color:#fff;font-family:var(--font);
+  font-size:13px;font-weight:600;cursor:pointer;padding:6px 0;display:flex;align-items:center;gap:5px}
+.back .ic{width:16px;height:16px}
+.back.dark{color:var(--red)}
+.center{align-items:center;text-align:center;justify-content:center}
+.icon-circle{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:20px;
+  background:linear-gradient(140deg,var(--red-soft),var(--green-soft));color:var(--red)}
+.icon-circle .ic{width:38px;height:38px;stroke-width:1.6}
+.icon-circle.ok{color:var(--green)}
+.badge{display:inline-flex;align-items:center;gap:5px;background:var(--green-soft);color:var(--green);font-size:11px;font-weight:700;
+  padding:4px 12px;border-radius:12px;margin-bottom:12px}
+.badge .ic{width:13px;height:13px;stroke-width:2.2}
+.notice{background:#FFF6E5;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.6;margin-top:14px;color:#7A5A00}
+.err-txt{color:var(--red);font-size:12.5px;margin-top:8px;display:none}
+.policy{font-size:13px;line-height:1.8;margin-top:6px}
+.policy p{margin-bottom:10px;padding-inline-start:14px;position:relative}
+.policy p::before{content:"";position:absolute;inset-inline-start:0;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--green)}
+.policy p:nth-child(even)::before{background:var(--red)}
+.choice{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.choice button{padding:15px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-family:var(--font);
+  font-size:15px;font-weight:600;cursor:pointer;text-align:start;color:var(--ink);display:flex;align-items:center;gap:12px;transition:.15s}
+.choice button .ic{color:var(--red);flex-shrink:0}
+.choice button.sel,.choice button:hover{border-color:var(--green);background:var(--green-soft)}
+.choice button.sel .ic{color:var(--green)}
+.spin{width:56px;height:56px;border:5px solid var(--red-soft);border-top-color:var(--red);border-right-color:var(--green);border-radius:50%;
+  animation:sp 1s linear infinite;margin-bottom:20px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* Tabs — gradient red→white→green underline */
+.tabs{display:flex;gap:22px;padding:10px 0 0;color:#FFC9D3;font-size:14.5px;font-weight:600;position:relative;z-index:1}
+.tabs span{padding-bottom:9px;cursor:pointer;position:relative}
+.tabs span.on{color:#fff}
+.tabs span.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3.5px;border-radius:2px;background:var(--tab-grad)}
+
+/* OTP + PIN */
+.otp-row{display:flex;gap:10px;justify-content:center;margin:26px 0;direction:ltr}
+.otp-row input{width:46px;height:56px;text-align:center;font-family:var(--mono);font-size:22px;
+  border:1.5px solid var(--line);border-radius:12px;background:var(--card);transition:.15s}
+.otp-row input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(0,160,58,.18)}
+.pin-dots{display:flex;gap:16px;justify-content:center;margin:26px 0;direction:ltr}
+.pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--red);display:block;transition:.12s}
+.pin-dots i.full{background:linear-gradient(140deg,var(--red),var(--red-deep));border-color:var(--red-deep)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:auto;direction:ltr}
+.pad button{padding:15px;font-family:var(--mono);font-size:20px;font-weight:600;border:1px solid var(--line);
+  border-radius:14px;background:var(--card);cursor:pointer;color:var(--ink);transition:.12s}
+.pad button:hover{background:var(--green-soft);border-color:var(--green)}
+.pad button:active{transform:scale(.97)}
+
+/* Dashboard */
+.dash-hello{font-size:12.5px;color:#FFD9E0}
+.dash-top{display:flex;align-items:center;justify-content:space-between}
+.bell{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);border:none;cursor:pointer;color:#fff;
+  display:flex;align-items:center;justify-content:center;position:relative}
+.bell::after{content:"";position:absolute;top:8px;inset-inline-end:9px;width:7px;height:7px;border-radius:50%;background:var(--green-hi);border:1.5px solid #fff}
+.bell .ic{width:19px;height:19px}
+.asset-lbl{display:flex;align-items:center;gap:8px;font-size:13px;color:#FFD9E0;margin-top:14px}
+.asset-lbl button{background:none;border:none;color:#fff;cursor:pointer;display:flex}
+.asset-lbl .ic{width:17px;height:17px}
+.asset-amt{font-family:var(--mono);font-size:33px;font-weight:600;direction:ltr;display:inline-block;color:#fff;margin-top:4px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border-radius:18px;
+  padding:16px 8px;box-shadow:0 6px 20px rgba(20,20,20,.10);margin:-46px 20px 0;position:relative;z-index:2}
+.quick button{border:none;background:none;cursor:pointer;font-family:var(--font);font-size:11.5px;font-weight:600;color:var(--ink)}
+.quick button b{display:flex;width:52px;height:52px;margin:0 auto 8px;border-radius:16px;align-items:center;justify-content:center;transition:.15s}
+.quick button:hover b{transform:translateY(-2px)}
+.quick .q1 b{background:linear-gradient(140deg,#FBE3E8,#F6C9D3);color:var(--red)}
+.quick .q2 b{background:linear-gradient(140deg,#E2F2E8,#C6E8D3);color:var(--green)}
+.quick .q3 b{background:linear-gradient(140deg,#EFEFEF,#DCDCDC);color:var(--black)}
+.sec-title{display:flex;justify-content:space-between;align-items:center;margin:20px 20px 4px}
+.sec-title h2{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sec-title h2::before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,var(--red),var(--green))}
+.sec-title a{font-size:12.5px;color:var(--red);cursor:pointer;font-weight:600;text-decoration:none}
+
+/* Transactions + initial avatars */
+.tx{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.tx:last-child{border-bottom:none}
+.av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;flex-shrink:0;letter-spacing:.3px}
+.av.r{background:var(--red-soft);color:var(--red)}
+.av.g{background:var(--green-soft);color:var(--green)}
+.av.k{background:#EBEBEB;color:var(--black)}
+.av .ic{width:19px;height:19px}
+.tx .who{font-size:14px;font-weight:600}
+.tx .when{font-size:11.5px;color:var(--mut);margin-top:2px}
+.tx .val{margin-inline-start:auto;font-family:var(--mono);font-size:14px;font-weight:600;direction:ltr}
+.tx .val.in{color:var(--green)} .tx .val.out{color:var(--red)}
+.chev{margin-inline-start:auto;color:var(--red);display:flex}
+.chev .ic{width:17px;height:17px}
+
+/* Bottom nav */
+.bnav{position:absolute;left:0;right:0;bottom:0;height:66px;background:var(--card);border-top:1px solid var(--line);
+  display:none;align-items:flex-end;justify-content:space-around;padding:0 6px 8px;z-index:5}
+.bnav.show{display:flex}
+.bnav button{border:none;background:none;font-family:var(--font);font-size:10.5px;font-weight:600;color:var(--mut);cursor:pointer;width:64px;
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+.bnav button .ic{width:21px;height:21px}
+.bnav button.on{color:var(--red)}
+.bnav .scanfab{width:56px;height:56px;border-radius:50%;color:#fff;margin-bottom:14px;
+  background:conic-gradient(from 210deg,var(--red) 0 55%,var(--green) 55% 78%,var(--black) 78% 100%);
+  box-shadow:0 8px 18px rgba(210,16,52,.4);display:flex;align-items:center;justify-content:center;position:relative}
+.bnav .scanfab::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--btn-grad)}
+.bnav .scanfab .ic{position:relative;width:24px;height:24px}
+
+/* Transfer */
+.seg{display:flex;gap:10px;margin-top:16px}
+.seg button{flex:1;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);
+  font-family:var(--font);font-size:13.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.seg button.on{border-color:var(--red);color:var(--red);background:var(--red-soft)}
+.phone-row{display:flex;gap:8px;margin-top:14px}
+.phone-row .cc{width:86px;padding:13px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);
+  font-family:var(--mono);font-size:14px;text-align:center}
+.phone-row input{flex:1;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;
+  font-family:var(--font);font-size:14.5px;background:var(--card);transition:.15s}
+.phone-row input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(0,160,58,.18)}
+
+/* QR */
+.qr-card{background:var(--card);border-radius:20px;padding:22px 18px;margin:16px 20px 0;box-shadow:0 6px 20px rgba(20,20,20,.08);text-align:center}
+.qr-card .cap{font-size:13px;color:var(--mut)}
+.qr-card .nm{font-size:16.5px;font-weight:700;margin-top:4px}
+.qr-frame{margin:16px auto 0;padding:14px 14px 0;border-radius:18px;width:fit-content;
+  background:linear-gradient(160deg,var(--green-hi),var(--green) 55%,#004D1C)}
+.qr-inner{background:#fff;border-radius:12px;padding:10px}
+.qr{display:grid;grid-template-columns:repeat(17,9px);grid-template-rows:repeat(17,9px)}
+.qr i{background:#fff}.qr i.b{background:var(--red)}
+.qr-band{color:#fff;font-size:10.5px;font-weight:700;letter-spacing:1px;padding:8px 0 10px;text-align:center}
+.timer{font-family:var(--mono);font-size:12px;color:var(--mut);margin-top:10px}
+.row2{display:flex;gap:10px;margin-top:12px}
+.row2 .btn{margin-top:0}
+
+/* Receipt */
+.receipt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px;margin:18px 0;position:relative;overflow:hidden}
+.receipt::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--red),var(--green))}
+.receipt .r{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.receipt .r:last-child{border-bottom:none}
+.receipt .r b{font-family:var(--mono);direction:ltr}
+
+/* Scan */
+.scan-box{margin:26px auto;width:230px;height:230px;border-radius:20px;background:var(--black);position:relative;overflow:hidden;cursor:pointer}
+.scan-box::before{content:"";position:absolute;inset:20px;border:2px dashed var(--green-hi);border-radius:14px}
+.scan-line{position:absolute;left:24px;right:24px;height:3px;border-radius:2px;animation:scan 2.2s ease-in-out infinite;
+  background:linear-gradient(90deg,var(--red-hi),var(--green-hi))}
+@keyframes scan{0%,100%{top:28px}50%{top:200px}}
+
+/* Full-page flag gradient (TNG-style splash — whole page mixes red → dark → green) */
+.fullgrad{background:
+  radial-gradient(120% 60% at 50% -10%, rgba(240,74,102,.90) 0%, rgba(210,16,52,.40) 40%, transparent 68%),
+  radial-gradient(130% 70% at 50% 112%, rgba(0,190,72,.80) 0%, rgba(0,140,54,.35) 42%, transparent 70%),
+  linear-gradient(180deg,#C11031 0%,#8A0F2B 24%,#3A1220 46%,#14291B 66%,#0B5229 84%,#0E8C3F 100%)}
+#splash{cursor:pointer}
+.splash-logo{width:150px;height:150px;border:5px solid #fff;border-radius:32px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;background:rgba(10,10,14,.22);
+  box-shadow:0 16px 44px rgba(0,0,0,.40), inset 0 0 30px rgba(255,255,255,.06)}
+.splash-logo b{color:#fff;font-style:italic;font-weight:700;font-size:27px;line-height:1;letter-spacing:.5px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.splash-logo i{color:#fff;font-style:italic;font-weight:700;font-size:19px;background:var(--green-grad);
+  padding:.10em .50em;border-radius:.22em;margin-top:6px;box-shadow:0 3px 10px rgba(0,80,30,.5), inset 0 1px 0 rgba(255,255,255,.35)}
+.splash-logo s{text-decoration:none;color:#fff;font-size:10.5px;font-weight:600;letter-spacing:3px;margin-top:9px;
+  border-top:2.5px solid var(--red-hi);padding-top:5px}
+#splash .tagline{color:#fff;font-size:15.5px;font-weight:700;margin-top:30px;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+#splash .hint{color:rgba(255,255,255,.55);font-size:11.5px;margin-top:10px}
+#welcome h1{color:#fff}
+#welcome .sub{color:#FFE0E7}
+.btn.light{background:#fff;color:var(--red);box-shadow:0 8px 22px rgba(0,0,0,.30)}
+.btn.light:hover{filter:none;background:#FFEDF1}
+
+@media (prefers-reduced-motion:reduce){.scan-line,.spin{animation:none}.screen.on{animation:none}}
+html.dark-mode .statusbar{background:var(--card);color:var(--ink)}
+html.dark-mode .screen{background:var(--bg)}
+html.dark-mode .phone{background:var(--bg)}
+html.dark-mode .proto-head{background:var(--card);color:var(--ink)}
+@media (max-width:430px){.phone{width:100%;height:82vh;border-radius:24px}}
+</style>
+</head>
+<body>
+
+<!-- ===== SVG icon set (professional stroke icons — no emojis) ===== -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM17 17h3v3h-3z"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M7 7l-4 4 4 4M3 11h13M17 17l4-4-4-4M21 13H8"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16zM10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6c2 0 3.7.55 5.2 1.3M22 12s-3.5 6-10 6c-2 0-3.7-.55-5.2-1.3M4 4l16 16"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+  <symbol id="i-selfie" viewBox="0 0 24 24"><path d="M4 7V6a2 2 0 0 1 2-2h1M17 4h1a2 2 0 0 1 2 2v1M20 17v1a2 2 0 0 1-2 2h-1M7 20H6a2 2 0 0 1-2-2v-1"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c1-2.2 2.7-3 4.5-3s3.5.8 4.5 3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="11" width="13" height="9" rx="1.5"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></symbol>
+  <symbol id="i-finger" viewBox="0 0 24 24"><path d="M5 9a8 8 0 0 1 14 0M7.5 12a4.5 4.5 0 0 1 9 0c0 3.2-.8 6.2-1.9 8.5M12 12.5c0 3-.6 5.7-1.6 8M8.6 15.5c-.2 1.7-.6 3.3-1.2 4.7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 15V3M8 7l4-4 4 4"/></symbol>
+  <symbol id="i-idcard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.2" cy="11" r="2"/><path d="M13.5 9.5h5M13.5 13h5M5.3 16.2c.7-1.4 1.8-1.9 2.9-1.9s2.2.5 2.9 1.9"/></symbol>
+  <symbol id="i-passport" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16.5h6"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 4h16l1 4.5a3 3 0 0 1-3 3.5 3 3 0 0 1-3-3 3 3 0 0 1-6 0 3 3 0 0 1-3 3 3 3 0 0 1-3-3.5zM5.5 12v8h13v-8"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c1.4-3.8 4.3-5.3 7.5-5.3s6.1 1.5 7.5 5.3"/></symbol>
+  <symbol id="i-chevr" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-arrl" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+</svg>
+
+<div class="proto-head">
+  <div class="applogo mini"><b>S</b><i style="font-size:7px">P</i></div>
+  <div>
+    <div class="t1">Suda<span>Pay</span></div>
+    <div class="tag" data-en="UI Prototype — Simulation project (not for real deployment)" data-ar="نموذج واجهات — مشروع محاكاة (غير مخصص للنشر الفعلي)">UI Prototype — Simulation project (not for real deployment)</div>
+  </div>
+  <button class="lang-btn" id="themBtn" title="Toggle dark/light mode" onclick="toggleTheme()" style="background:var(--card);border-color:var(--red);color:var(--red);width:44px;padding:7px;">🌙</button>
+  <button class="lang-btn" id="langBtn" onclick="toggleLang()">العربية</button>
+</div>
+
+<div class="nav" id="nav"></div>
+
+<div class="stage">
+  <div class="phone" id="phone" dir="ltr">
+    <div class="statusbar" id="sbar"><span>5:56</span><span>SDN · 4G</span></div>
+    <div class="ribbon" id="ribbon"></div>
+
+    <!-- 0. Splash (TNG-style full-page gradient) -->
+    <section class="screen center fullgrad" id="splash" onclick="go('welcome')">
+      <div class="applogo" style="width:150px;height:150px"><b style="font-size:27px">Suda</b><i style="font-size:19px">Pay</i></div>
+      <div class="tagline" data-en="One wallet, for all Sudan" data-ar="محفظة واحدة لكل السودان">One wallet, for all Sudan</div>
+      <div class="hint" data-en="Tap to continue" data-ar="اضغط للمتابعة">Tap to continue</div>
+    </section>
+
+    <!-- FR1.1 Welcome -->
+    <section class="screen center pad-x fullgrad" id="welcome">
+      <div class="applogo" style="width:116px;height:116px;margin-bottom:26px">
+        <b style="font-size:20px">Suda</b><i style="font-size:14px">Pay</i></div>
+      <h1 data-en="Welcome to SudaPay" data-ar="مرحباً بك في سوداباي">Welcome to SudaPay</h1>
+      <p class="sub" data-en="Send, receive and pay — simple and secure digital wallet for Sudan." data-ar="أرسل، استقبل وادفع — محفظة رقمية بسيطة وآمنة للسودان.">Send, receive and pay — simple and secure digital wallet for Sudan.</p>
+      <button class="btn light" onclick="go('language')" data-en="Get started" data-ar="ابدأ الآن">Get started</button>
+    </section>
+
+    <!-- FR1.2 Language -->
+    <section class="screen pad-x" id="language">
+      <h1 class="h-acc" style="margin-top:14px" data-en="Choose your language" data-ar="اختر لغتك">Choose your language</h1>
+      <p class="sub" data-en="You can change it later in settings." data-ar="يمكنك تغييرها لاحقاً من الإعدادات.">You can change it later in settings.</p>
+      <div class="choice">
+        <button onclick="setLang('ar');go('privacy')">العربية</button>
+        <button onclick="setLang('en');go('privacy')">English</button>
+      </div>
+    </section>
+
+    <!-- FR1.3 Privacy -->
+    <section class="screen pad-x" id="privacy">
+      <span class="badge" style="margin-top:14px"><svg class="ic"><use href="#i-lock"/></svg><span data-en="Before you register" data-ar="قبل التسجيل">Before you register</span></span>
+      <h1 class="h-acc" data-en="Security &amp; privacy" data-ar="الأمان والخصوصية">Security &amp; privacy</h1>
+      <div class="card policy">
+        <p data-en="Your password and PIN are stored in encrypted form and never shared." data-ar="كلمة المرور والرقم السري يُحفظان بشكل مشفّر ولا تتم مشاركتهما.">Your password and PIN are stored in encrypted form and never shared.</p>
+        <p data-en="Your ID photos are used only to verify your identity." data-ar="صور الهوية تُستخدم فقط للتحقق من هويتك.">Your ID photos are used only to verify your identity.</p>
+        <p data-en="Your session closes automatically after 10 minutes of no activity." data-ar="تُغلق الجلسة تلقائياً بعد 10 دقائق من عدم النشاط.">Your session closes automatically after 10 minutes of no activity.</p>
+        <p data-en="This app is a simulation for academic purposes." data-ar="هذا التطبيق محاكاة لأغراض أكاديمية.">This app is a simulation for academic purposes.</p>
+      </div>
+      <button class="btn" onclick="go('phone-entry')" data-en="I agree, continue" data-ar="أوافق، متابعة">I agree, continue</button>
+    </section>
+
+    <!-- FR1.4 Phone -->
+    <section class="screen pad-x" id="phone-entry">
+      <div class="steps"><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1 class="h-acc" style="margin-top:16px" data-en="Enter your phone number" data-ar="أدخل رقم هاتفك">Enter your phone number</h1>
+      <p class="sub" data-en="We will send you a verification code by SMS." data-ar="سنرسل لك رمز التحقق عبر رسالة نصية.">We will send you a verification code by SMS.</p>
+      <div class="phone-row">
+        <div class="cc">+249 ▾</div>
+        <input type="tel" data-ph-en="Enter phone number" data-ph-ar="أدخل رقم الهاتف" placeholder="Enter phone number" style="direction:ltr">
+      </div>
+      <button class="btn" onclick="go('otp')" data-en="Send code" data-ar="إرسال الرمز">Send code</button>
+    </section>
+
+    <!-- FR1.5 OTP -->
+    <section class="screen pad-x" id="otp">
+      <div class="steps"><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1 class="h-acc" style="margin-top:16px" data-en="Verify your number" data-ar="تحقق من رقمك">Verify your number</h1>
+      <p class="sub" data-en="Enter the 6-digit code sent to +249 9• ••• ••34. The code expires in 5 minutes." data-ar="أدخل الرمز المكوّن من 6 أرقام المرسل إلى +249 9• ••• ••34. تنتهي صلاحية الرمز خلال 5 دقائق.">Enter the 6-digit code sent to +249 9• ••• ••34. The code expires in 5 minutes.</p>
+      <div class="otp-row">
+        <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+        <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+      </div>
+      <button class="btn" onclick="go('personal')" data-en="Verify" data-ar="تحقق">Verify</button>
+      <button class="btn ghost" data-en="Resend code" data-ar="إعادة إرسال الرمز">Resend code</button>
+    </section>
+
+    <!-- FR1.6 Personal info -->
+    <section class="screen pad-x" id="personal">
+      <div class="steps"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1 class="h-acc" style="margin-top:16px" data-en="Personal information" data-ar="المعلومات الشخصية">Personal information</h1>
+      <div class="field"><label data-en="Full name" data-ar="الاسم الكامل">Full name</label><input type="text" placeholder="Ahmed Hassan Ali"></div>
+      <div class="field"><label data-en="Email address" data-ar="البريد الإلكتروني">Email address</label><input type="email" placeholder="ahmed@example.com" style="direction:ltr"></div>
+      <div class="field"><label data-en="Date of birth" data-ar="تاريخ الميلاد">Date of birth</label><input type="date"></div>
+      <div class="field"><label data-en="Password" data-ar="كلمة المرور">Password</label><input type="password" placeholder="••••••••"></div>
+      <button class="btn" onclick="go('identity')" data-en="Continue" data-ar="متابعة">Continue</button>
+    </section>
+
+    <!-- FR1.7 + FR1.8 Identity -->
+    <section class="screen pad-x" id="identity">
+      <div class="steps"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></div>
+      <h1 class="h-acc" style="margin-top:16px" data-en="Identity details" data-ar="بيانات الهوية">Identity details</h1>
+      <div class="field">
+        <label data-en="Nationality" data-ar="الجنسية">Nationality</label>
+        <select><option data-en="Sudanese" data-ar="سوداني">Sudanese</option><option data-en="Other" data-ar="أخرى">Other</option></select>
+      </div>
+      <div class="field"><label data-en="ID type" data-ar="نوع الهوية">ID type</label></div>
+      <div class="choice" style="margin-top:4px">
+        <button onclick="selectOnly(this)"><svg class="ic"><use href="#i-idcard"/></svg><span data-en="National ID card (front + back)" data-ar="البطاقة الوطنية (وجه + خلف)">National ID card (front + back)</span></button>
+        <button onclick="selectOnly(this)"><svg class="ic"><use href="#i-passport"/></svg><span data-en="Passport (front only)" data-ar="جواز السفر (الوجه فقط)">Passport (front only)</span></button>
+      </div>
+      <button class="btn" onclick="go('idphoto')" data-en="Continue" data-ar="متابعة">Continue</button>
+    </section>
+
+    <!-- FR1.9 ID photo -->
+    <section class="screen center pad-x" id="idphoto">
+      <div class="steps" style="width:100%"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div>
+      <div class="icon-circle" style="margin-top:26px"><svg class="ic"><use href="#i-camera"/></svg></div>
+      <h1 data-en="Photograph your ID" data-ar="التقط صورة الهوية">Photograph your ID</h1>
+      <p class="sub" data-en="Place your ID inside the frame. Make sure the text is clear and there is no glare." data-ar="ضع الهوية داخل الإطار وتأكد من وضوح النص وعدم وجود انعكاس ضوئي.">Place your ID inside the frame. Make sure the text is clear and there is no glare.</p>
+      <div class="scan-box" onclick="go('selfie')"><div class="scan-line"></div></div>
+      <button class="btn" onclick="go('selfie')" data-en="Capture" data-ar="التقاط">Capture</button>
+    </section>
+
+    <!-- FR1.10 Selfie -->
+    <section class="screen center pad-x" id="selfie">
+      <div class="steps" style="width:100%"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>
+      <div class="icon-circle" style="margin-top:26px"><svg class="ic"><use href="#i-selfie"/></svg></div>
+      <h1 data-en="Take a selfie" data-ar="التقط صورة شخصية">Take a selfie</h1>
+      <p class="sub" data-en="We compare your face with your ID photo to confirm your identity." data-ar="نقارن وجهك بصورة الهوية للتأكد من هويتك.">We compare your face with your ID photo to confirm your identity.</p>
+      <div class="scan-box" style="border-radius:50%" onclick="startVerify()"><div class="scan-line"></div></div>
+      <button class="btn" onclick="startVerify()" data-en="Capture selfie" data-ar="التقاط الصورة">Capture selfie</button>
+    </section>
+
+    <!-- FR1.11 Verification -->
+    <section class="screen center pad-x" id="verifying">
+      <div class="spin"></div>
+      <h1 data-en="Verification in progress…" data-ar="جارٍ التحقق…">Verification in progress…</h1>
+      <p class="sub" data-en="This usually takes a few seconds (simulated)." data-ar="عادةً تستغرق هذه الخطوة ثوانٍ قليلة (محاكاة).">This usually takes a few seconds (simulated).</p>
+    </section>
+
+    <section class="screen center pad-x" id="verified">
+      <div class="icon-circle ok"><svg class="ic"><use href="#i-check"/></svg></div>
+      <h1 data-en="Identity verified" data-ar="تم التحقق من هويتك">Identity verified</h1>
+      <p class="sub" data-en="Your account is ready. Now set your transaction PIN." data-ar="حسابك جاهز. الآن قم بتعيين الرقم السري للمعاملات.">Your account is ready. Now set your transaction PIN.</p>
+      <button class="btn green" onclick="go('pin')" data-en="Set my PIN" data-ar="تعيين الرقم السري">Set my PIN</button>
+    </section>
+
+    <!-- FR1.12 PIN -->
+    <section class="screen pad-x" id="pin">
+      <div class="steps"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
+      <h1 class="h-acc" style="margin-top:16px" data-en="Create a 6-digit PIN" data-ar="أنشئ رقماً سرياً من 6 أرقام">Create a 6-digit PIN</h1>
+      <p class="sub" data-en="You will use this PIN to confirm every transaction." data-ar="ستستخدم هذا الرقم لتأكيد كل معاملة.">You will use this PIN to confirm every transaction.</p>
+      <div class="pin-dots" id="pinDots1"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pad" id="pad1"></div>
+    </section>
+
+    <!-- FR1.13 Biometric -->
+    <section class="screen center pad-x" id="biometric">
+      <div class="steps" style="width:100%"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
+      <div class="icon-circle" style="margin-top:26px"><svg class="ic"><use href="#i-finger"/></svg></div>
+      <h1 data-en="Enable Face ID / Touch ID?" data-ar="تفعيل بصمة الوجه / الإصبع؟">Enable Face ID / Touch ID?</h1>
+      <p class="sub" data-en="Log in and confirm payments faster using your fingerprint or face." data-ar="سجّل الدخول وأكّد المدفوعات بشكل أسرع باستخدام بصمتك أو وجهك.">Log in and confirm payments faster using your fingerprint or face.</p>
+      <button class="btn" onclick="go('dashboard')" data-en="Enable" data-ar="تفعيل">Enable</button>
+      <button class="btn ghost" onclick="go('dashboard')" data-en="Skip for now" data-ar="تخطي الآن">Skip for now</button>
+    </section>
+
+    <!-- FR2 Dashboard -->
+    <section class="screen" id="dashboard">
+      <div class="hero tall">
+        <div class="dash-top" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div><div class="dash-hello" data-en="Good morning" data-ar="صباح الخير">Good morning</div>
+            <div style="font-size:16px;font-weight:700">Ahmed Hassan</div></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+            <button class="bell" style="width:44px;height:44px"><svg class="ic"><use href="#i-bell"/></svg></button>
+            <button class="btn" id="addMoneyBtn" style="width:auto;padding:10px 14px;border-radius:20px;margin:0;font-size:13px;gap:4px;white-space:nowrap;flex-shrink:0"><span data-en="Add money" data-ar="إضافة أموال">Add money</span><svg class="ic" style="width:13px;height:13px"><use href="#i-chevr"/></svg></button>
+          </div>
+        </div>
+        <div class="asset-lbl"><span data-en="Total asset" data-ar="إجمالي الرصيد">Total asset</span>
+          <button onclick="toggleBal()" id="eyeBtn"><svg class="ic"><use href="#i-eye" id="eyeUse"/></svg></button></div>
+        <div><span class="asset-amt" id="balAmt">SDG 45,750.00</span></div>
+      </div>
+      <div class="quick">
+        <button class="q1" onclick="go('send-phone')"><b><svg class="ic"><use href="#i-send"/></svg></b><span data-en="Send by phone" data-ar="إرسال برقم الهاتف">Send by phone</span></button>
+        <button class="q2" onclick="go('scan')"><b><svg class="ic"><use href="#i-scan"/></svg></b><span data-en="Scan QR to pay" data-ar="مسح QR للدفع">Scan QR to pay</span></button>
+        <button class="q3" onclick="go('myqr')"><b><svg class="ic"><use href="#i-qr"/></svg></b><span data-en="My QR code" data-ar="رمز QR الخاص بي">My QR code</span></button>
+      </div>
+      <div class="sec-title">
+        <h2 data-en="Recent transactions" data-ar="آخر المعاملات">Recent transactions</h2>
+        <a onclick="go('history')" data-en="View All" data-ar="عرض الكل">View All</a>
+      </div>
+      <div class="card" style="margin:6px 20px 0;padding:4px 16px">
+        <div class="tx" onclick="go('txdetail')"><div class="av g">FO</div><div><div class="who">Fatima Osman</div><div class="when" data-en="Today, 10:24 AM · Phone transfer" data-ar="اليوم 10:24 ص · تحويل برقم الهاتف">Today, 10:24 AM · Phone transfer</div></div><div class="val in">+500.00</div></div>
+        <div class="tx" onclick="go('txdetail')"><div class="av k"><svg class="ic"><use href="#i-store"/></svg></div><div><div class="who" data-en="Al-Amal Market" data-ar="بقالة الأمل">Al-Amal Market</div><div class="when" data-en="Yesterday, 6:02 PM · QR payment" data-ar="أمس 6:02 م · دفع QR">Yesterday, 6:02 PM · QR payment</div></div><div class="val out">-1,200.00</div></div>
+        <div class="tx" onclick="go('txdetail')"><div class="av r">MI</div><div><div class="who">Mohammed Idris</div><div class="when" data-en="Jul 10, 3:40 PM · Phone transfer" data-ar="10 يوليو 3:40 م · تحويل برقم الهاتف">Jul 10, 3:40 PM · Phone transfer</div></div><div class="val out">-2,000.00</div></div>
+      </div>
+      <div style="height:70px"></div>
+    </section>
+
+    <!-- FR7 Add Money / Reload -->
+
+
+    <!-- FR3.1 Transfer -->
+    <section class="screen" id="send-phone">
+      <div class="hero">
+        <button class="back" onclick="go('dashboard')"><svg class="ic"><use href="#i-arrl"/></svg><span data-en="Back" data-ar="رجوع">Back</span></button>
+        <h1 data-en="Transfer" data-ar="تحويل">Transfer</h1>
+        <div class="tabs"><span class="on" data-en="Send" data-ar="إرسال">Send</span><span onclick="go('myqr')" data-en="Receive" data-ar="استقبال">Receive</span></div>
+      </div>
+      <div class="pad-x" style="display:flex;flex-direction:column;flex:1">
+        <div class="seg"><button class="on" data-en="eWallet" data-ar="محفظة">eWallet</button><button disabled data-en="Bank" data-ar="بنك">Bank</button></div>
+        <div class="phone-row">
+          <div class="cc">+249 ▾</div>
+          <input type="tel" data-ph-en="Enter name or phone number" data-ph-ar="أدخل الاسم أو رقم الهاتف" placeholder="Enter name or phone number" style="direction:ltr">
+        </div>
+        <div class="err-txt" data-en="No SudaPay account found for this number. Please check it." data-ar="لا يوجد حساب سوداباي بهذا الرقم. الرجاء التأكد منه.">No SudaPay account found for this number.</div>
+        <div class="sec-title" style="margin:20px 0 4px"><h2 data-en="Recent" data-ar="الأخيرة">Recent</h2></div>
+        <div class="card" style="margin-top:2px;padding:4px 16px">
+          <div class="tx" onclick="go('send-amount')"><div class="av g">FO</div><div class="who">FATIMA OSMAN AHMED</div><span class="chev"><svg class="ic"><use href="#i-chevr"/></svg></span></div>
+          <div class="tx" onclick="go('send-amount')"><div class="av r">MI</div><div class="who">MOHAMMED IDRIS OSMAN</div><span class="chev"><svg class="ic"><use href="#i-chevr"/></svg></span></div>
+          <div class="tx" onclick="go('send-amount')"><div class="av g">SB</div><div class="who">SARA BABIKER HAMID</div><span class="chev"><svg class="ic"><use href="#i-chevr"/></svg></span></div>
+        </div>
+        <button class="btn" style="margin-bottom:76px" onclick="go('send-amount')" data-en="Continue" data-ar="متابعة">Continue</button>
+      </div>
+    </section>
+
+    <!-- FR3.2–3.4 Amount -->
+    <section class="screen pad-x" id="send-amount">
+      <button class="back dark" style="margin-top:10px" onclick="go('send-phone')"><svg class="ic"><use href="#i-arrl"/></svg><span data-en="Back" data-ar="رجوع">Back</span></button>
+      <span class="badge"><svg class="ic"><use href="#i-check"/></svg><span data-en="Recipient found" data-ar="تم العثور على المستلم">Recipient found</span></span>
+      <div class="card" style="margin-top:4px;padding:8px 16px">
+        <div class="tx" style="border:none;cursor:default"><div class="av g">FO</div><div><div class="who">Fatima Osman Ahmed</div><div class="when" style="direction:ltr">+249 91 234 5678</div></div></div>
+      </div>
+      <div class="field">
+        <label data-en="Amount (SDG)" data-ar="المبلغ (جنيه سوداني)">Amount (SDG)</label>
+        <input type="text" id="sendAmt" value="500.00" style="direction:ltr;font-family:var(--mono);font-size:20px">
+      </div>
+      <div class="field">
+        <label data-en="Note (optional)" data-ar="ملاحظة (اختياري)">Note (optional)</label>
+        <input type="text" data-ph-en="e.g. Lunch money" data-ph-ar="مثلاً: مصروف الغداء" placeholder="e.g. Lunch money">
+      </div>
+      <div class="notice" data-en="Your balance will be checked before the transfer is processed." data-ar="سيتم التحقق من رصيدك قبل تنفيذ التحويل.">Your balance will be checked before the transfer is processed.</div>
+      <button class="btn" onclick="go('send-confirm')" data-en="Review &amp; confirm" data-ar="مراجعة وتأكيد">Review &amp; confirm</button>
+    </section>
+
+    <!-- FR3.5 PIN confirm -->
+    <section class="screen pad-x" id="send-confirm">
+      <button class="back dark" style="margin-top:10px" onclick="go('send-amount')"><svg class="ic"><use href="#i-arrl"/></svg><span data-en="Back" data-ar="رجوع">Back</span></button>
+      <h1 class="h-acc" data-en="Confirm with your PIN" data-ar="أكّد بالرقم السري">Confirm with your PIN</h1>
+      <p class="sub" data-en="Sending 500.00 SDG to Fatima Osman Ahmed" data-ar="إرسال 500.00 جنيه إلى فاطمة عثمان أحمد">Sending 500.00 SDG to Fatima Osman Ahmed</p>
+      <div class="pin-dots" id="pinDots2"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pad" id="pad2"></div>
+      <button class="btn ghost" onclick="go('send-success')" data-en="Use Face ID instead" data-ar="استخدام بصمة الوجه">Use Face ID instead</button>
+    </section>
+
+    <!-- FR3.6 Success -->
+    <section class="screen center pad-x" id="send-success">
+      <div class="icon-circle ok"><svg class="ic"><use href="#i-check"/></svg></div>
+      <h1 data-en="Transfer successful" data-ar="تم التحويل بنجاح">Transfer successful</h1>
+      <div class="receipt" style="width:100%">
+        <div class="r"><span data-en="Recipient" data-ar="المستلم">Recipient</span><b>Fatima Osman Ahmed</b></div>
+        <div class="r"><span data-en="Amount" data-ar="المبلغ">Amount</span><b>500.00 SDG</b></div>
+        <div class="r"><span data-en="Date" data-ar="التاريخ">Date</span><b>13 Jul 2026, 11:05</b></div>
+        <div class="r"><span data-en="Transaction ID" data-ar="رقم المعاملة">Transaction ID</span><b>TX-9F2A71</b></div>
+      </div>
+      <p class="sub" data-en="A notification was sent to you and the recipient." data-ar="تم إرسال إشعار لك وللمستلم.">A notification was sent to you and the recipient.</p>
+      <button class="btn" onclick="go('dashboard')" data-en="Back to Home" data-ar="العودة للرئيسية">Back to Home</button>
+    </section>
+
+    <!-- FR4.1 Scan -->
+    <section class="screen center pad-x" id="scan">
+      <button class="back dark" onclick="go('dashboard')" style="align-self:flex-start;margin-top:10px"><svg class="ic"><use href="#i-arrl"/></svg><span data-en="Back" data-ar="رجوع">Back</span></button>
+      <h1 data-en="Scan to pay" data-ar="امسح للدفع">Scan to pay</h1>
+      <p class="sub" data-en="Point your camera at the merchant's QR code." data-ar="وجّه الكاميرا نحو رمز QR الخاص بالتاجر.">Point your camera at the merchant's QR code.</p>
+      <div class="scan-box" onclick="go('pay-confirm')"><div class="scan-line"></div></div>
+      <p class="sub" data-en="(Tap the frame to simulate a scan)" data-ar="(اضغط على الإطار لمحاكاة المسح)">(Tap the frame to simulate a scan)</p>
+    </section>
+
+    <!-- FR4.2–4.3 Pay confirm -->
+    <section class="screen pad-x" id="pay-confirm">
+      <button class="back dark" style="margin-top:10px" onclick="go('scan')"><svg class="ic"><use href="#i-arrl"/></svg><span data-en="Back" data-ar="رجوع">Back</span></button>
+      <span class="badge"><svg class="ic"><use href="#i-check"/></svg><span data-en="Valid SudaPay QR" data-ar="رمز سوداباي صالح">Valid SudaPay QR</span></span>
+      <h1 class="h-acc" data-en="Confirm payment" data-ar="تأكيد الدفع">Confirm payment</h1>
+      <div class="receipt">
+        <div class="r"><span data-en="Merchant" data-ar="التاجر">Merchant</span><b data-en="Al-Amal Market" data-ar="بقالة الأمل">Al-Amal Market</b></div>
+        <div class="r"><span data-en="Amount" data-ar="المبلغ">Amount</span><b>1,200.00 SDG</b></div>
+      </div>
+      <div class="pin-dots" id="pinDots3"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pad" id="pad3"></div>
+    </section>
+
+    <!-- FR4.4 Pay success -->
+    <section class="screen center pad-x" id="pay-success">
+      <div class="icon-circle ok"><svg class="ic"><use href="#i-check"/></svg></div>
+      <h1 data-en="Payment successful" data-ar="تم الدفع بنجاح">Payment successful</h1>
+      <div class="receipt" style="width:100%">
+        <div class="r"><span data-en="Merchant" data-ar="التاجر">Merchant</span><b data-en="Al-Amal Market" data-ar="بقالة الأمل">Al-Amal Market</b></div>
+        <div class="r"><span data-en="Amount" data-ar="المبلغ">Amount</span><b>1,200.00 SDG</b></div>
+        <div class="r"><span data-en="Transaction ID" data-ar="رقم المعاملة">Transaction ID</span><b>TX-4C8B22</b></div>
+      </div>
+      <button class="btn" onclick="go('dashboard')" data-en="Back to Home" data-ar="العودة للرئيسية">Back to Home</button>
+    </section>
+
+    <!-- FR5 Receive / My QR -->
+    <section class="screen" id="myqr">
+      <div class="hero">
+        <button class="back" onclick="go('dashboard')"><svg class="ic"><use href="#i-arrl"/></svg><span data-en="Back" data-ar="رجوع">Back</span></button>
+        <h1 data-en="Receive" data-ar="استقبال">Receive</h1>
+        <div class="tabs"><span onclick="go('send-phone')" data-en="Send" data-ar="إرسال">Send</span><span class="on" data-en="Receive" data-ar="استقبال">Receive</span></div>
+      </div>
+      <div class="qr-card">
+        <div class="cap" data-en="Scan this QR code to transfer to" data-ar="امسح هذا الرمز للتحويل إلى">Scan this QR code to transfer to</div>
+        <div class="nm">AHMED HASSAN ALI</div>
+        <div class="qr-frame">
+          <div class="qr-inner"><div class="qr" id="qrGrid"></div></div>
+          <div class="qr-band" data-en="SUDAPAY QR · SUDAN" data-ar="سوداباي QR · السودان">SUDAPAY QR · SUDAN</div>
+        </div>
+        <div class="timer"><span data-en="Refreshes in" data-ar="يتجدد خلال">Refreshes in</span> <span id="qrTimer">60</span>s</div>
+        <div class="row2">
+          <button class="btn"><svg class="ic"><use href="#i-download"/></svg><span data-en="Download QR code" data-ar="تنزيل الرمز">Download QR code</span></button>
+        </div>
+        <div class="row2">
+          <button class="btn ghost" style="margin-top:0" onclick="toggleAmt()" data-en="Enter specific amount" data-ar="إدخال مبلغ محدد">Enter specific amount</button>
+        </div>
+        <div class="field" id="amtField" style="display:none">
+          <input type="text" placeholder="0.00 SDG" style="direction:ltr;font-family:var(--mono)" onchange="refreshQR()">
+        </div>
+      </div>
+      <div style="height:80px"></div>
+    </section>
+
+    <!-- FR7 Reload: options screen (like "Add Money") -->
+    <section class="screen" id="reload">
+      <div class="hero">
+        <button class="back" onclick="go('dashboard')"><svg class="ic"><use href="#i-arrl"/></svg><span data-en="Back" data-ar="رجوع">Back</span></button>
+        <h1 data-en="Add Money" data-ar="إضافة أموال">Add Money</h1>
+      </div>
+      <div class="pad-x" style="display:flex;flex-direction:column;flex:1">
+        <div class="card" style="margin-top:14px;padding:0;border:2.5px solid var(--red-hi);overflow:hidden">
+          <div style="background:linear-gradient(90deg,var(--red-hi),var(--red));padding:12px 16px;color:#fff">
+            <span class="badge" style="background:rgba(255,255,255,.25);border:none"><span data-en="Fastest method" data-ar="الطريقة الأسرع">Fastest method</span></span>
+          </div>
+          <div class="tx" onclick="go('reload-pin')" style="border:none;padding:16px;cursor:pointer;background:#fff">
+            <div class="av g"><svg class="ic"><use href="#i-store"/></svg></div>
+            <div style="flex:1">
+              <div class="who" data-en="Cash Reload via Agent" data-ar="إعادة تحميل نقد عبر الوكيل">Cash Reload via Agent</div>
+              <div class="when" style="color:var(--red);font-weight:600;margin-top:2px" data-en="Pay cash to local agent · Instant" data-ar="ادفع نقداً للوكيل المحلي · فوري">Pay cash to local agent · Instant</div>
+            </div>
+            <span class="chev"><svg class="ic"><use href="#i-chevr"/></svg></span>
+          </div>
+        </div>
+
+        <div style="margin:20px 0 8px;font-size:13px;color:var(--mut);font-weight:600" data-en="Other methods" data-ar="طرق أخرى">Other methods</div>
+        <div class="choice" style="margin-top:8px">
+          <button style="background:#FCFBF7;cursor:not-allowed;opacity:.6"><svg class="ic"><use href="#i-lock"/></svg><span data-en="Bank Transfer (Coming soon)" data-ar="تحويل بنكي (قريباً)">Bank Transfer (Coming soon)</span></button>
+          <button style="background:#FCFBF7;cursor:not-allowed;opacity:.6"><svg class="ic"><use href="#i-lock"/></svg><span data-en="Card Payment (Coming soon)" data-ar="دفع بالبطاقة (قريباً)">Card Payment (Coming soon)</span></button>
+        </div>
+
+        <div class="card" style="margin-top:18px;padding:12px 14px;background:var(--red-soft);border-left:4px solid var(--red)">
+          <div style="font-size:11.5px;color:var(--red);line-height:1.5;font-weight:600">
+            <svg class="ic" style="width:14px;height:14px;margin-bottom:-2px;margin-inline-end:6px"><use href="#i-check"/></svg>
+            <span data-en="We ensure your data is securely protected and fully compliant with all legal standards." data-ar="نضمن حماية بيانات محفظتك بشكل آمن والامتثال الكامل لجميع المعايير القانونية.">We ensure your data is securely protected and fully compliant with all legal standards.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FR7 Reload: PIN/voucher entry -->
+    <section class="screen pad-x" id="reload-pin">
+      <button class="back dark" style="margin-top:10px" onclick="go('reload')"><svg class="ic"><use href="#i-arrl"/></svg><span data-en="Back" data-ar="رجوع">Back</span></button>
+      <span class="badge"><svg class="ic"><use href="#i-check"/></svg><span data-en="Cash reload selected" data-ar="تم اختيار إعادة التحميل النقدي">Cash reload selected</span></span>
+      <h1 class="h-acc" style="margin-top:6px" data-en="Enter voucher PIN" data-ar="أدخل رقم الوكيل">Enter voucher PIN</h1>
+      <p class="sub" data-en="Your agent gave you a printed receipt with a 16-digit code. Enter it below." data-ar="أعطاك الوكيل إيصالاً مطبوعاً برمز 16 رقم. أدخله أدناه.">Your agent gave you a printed receipt with a 16-digit code. Enter it below.</p>
+      <div class="field">
+        <label data-en="Voucher PIN (16 digits)" data-ar="رقم الوكيل (16 رقم)">Voucher PIN (16 digits)</label>
+        <input type="text" id="reloadPin" placeholder="XXXX-XXXX-XXXX-XXXX" style="direction:ltr;font-family:var(--mono);letter-spacing:2px;font-size:16px">
+      </div>
+      <div class="field">
+        <label data-en="Amount (SDG)" data-ar="المبلغ (جنيه سوداني)">Amount (SDG)</label>
+        <input type="text" id="reloadAmt" value="5,000.00" style="direction:ltr;font-family:var(--mono);font-size:18px">
+      </div>
+      <div class="notice" style="background:var(--green-soft);color:var(--green);border-left:4px solid var(--green)" data-en="Zero-fee reload. Your balance updates instantly after verification." data-ar="إعادة تحميل بدون رسوم. يتم تحديث رصيدك فوراً بعد التحقق.">Zero-fee reload. Your balance updates instantly after verification.</div>
+      <button class="btn green" onclick="go('reload-confirm')" data-en="Verify and reload" data-ar="تحقق وأعد التحميل">Verify and reload</button>
+    </section>
+
+    <!-- FR7 Reload: confirm -->
+    <section class="screen pad-x" id="reload-confirm">
+      <button class="back dark" style="margin-top:10px" onclick="go('reload-pin')"><svg class="ic"><use href="#i-arrl"/></svg><span data-en="Back" data-ar="رجوع">Back</span></button>
+      <h1 class="h-acc" data-en="Confirm reload" data-ar="تأكيد إعادة التحميل">Confirm reload</h1>
+      <div class="receipt">
+        <div class="r"><span data-en="Method" data-ar="الطريقة">Method</span><b data-en="Cash via Agent" data-ar="نقد عبر الوكيل">Cash via Agent</b></div>
+        <div class="r"><span data-en="Amount" data-ar="المبلغ">Amount</span><b>5,000.00 SDG</b></div>
+        <div class="r"><span data-en="Fee" data-ar="الرسوم">Fee</span><b style="color:var(--green)">Free</b></div>
+        <div class="r"><span data-en="You receive" data-ar="ستستقبل">You receive</span><b style="color:var(--green);font-size:15px">5,000.00 SDG</b></div>
+      </div>
+      <div class="pin-dots" id="pinDots4"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pad" id="pad4"></div>
+    </section>
+
+    <!-- FR7 Reload: success -->
+    <section class="screen center pad-x" id="reload-success">
+      <div class="icon-circle ok"><svg class="ic"><use href="#i-check"/></svg></div>
+      <h1 data-en="Reload successful" data-ar="تم إعادة التحميل بنجاح">Reload successful</h1>
+      <div class="receipt" style="width:100%">
+        <div class="r"><span data-en="Amount added" data-ar="المبلغ المضاف">Amount added</span><b style="color:var(--green)">+5,000.00 SDG</b></div>
+        <div class="r"><span data-en="New balance" data-ar="الرصيد الجديد">New balance</span><b>50,750.00 SDG</b></div>
+        <div class="r"><span data-en="Date" data-ar="التاريخ">Date</span><b>30 Jul 2026, 11:45</b></div>
+        <div class="r"><span data-en="Transaction ID" data-ar="رقم المعاملة">Transaction ID</span><b>RLD-7F4K29</b></div>
+      </div>
+      <p class="sub" data-en="Your wallet has been credited instantly. No fees were charged." data-ar="تم تحديث محفظتك فوراً. لم تُفرض أي رسوم.">Your wallet has been credited instantly. No fees were charged.</p>
+      <button class="btn" onclick="go('dashboard')" data-en="Back to Home" data-ar="العودة للرئيسية">Back to Home</button>
+    </section>
+    <section class="screen" id="history">
+      <div class="hero">
+        <button class="back" onclick="go('dashboard')"><svg class="ic"><use href="#i-arrl"/></svg><span data-en="Back" data-ar="رجوع">Back</span></button>
+        <h1 data-en="Activity" data-ar="النشاط">Activity</h1>
+      </div>
+      <div class="card" style="margin:14px 20px 0;padding:4px 16px">
+        <div class="tx" onclick="go('txdetail')"><div class="av g">FO</div><div><div class="who">Fatima Osman</div><div class="when" data-en="Today, 10:24 AM · Received" data-ar="اليوم 10:24 ص · استلام">Today, 10:24 AM · Received</div></div><div class="val in">+500.00</div></div>
+        <div class="tx" onclick="go('txdetail')"><div class="av k"><svg class="ic"><use href="#i-store"/></svg></div><div><div class="who" data-en="Al-Amal Market" data-ar="بقالة الأمل">Al-Amal Market</div><div class="when" data-en="Yesterday, 6:02 PM · QR payment" data-ar="أمس 6:02 م · دفع QR">Yesterday, 6:02 PM · QR payment</div></div><div class="val out">-1,200.00</div></div>
+        <div class="tx" onclick="go('txdetail')"><div class="av r">MI</div><div><div class="who">Mohammed Idris</div><div class="when" data-en="Jul 10, 3:40 PM · Sent" data-ar="10 يوليو 3:40 م · إرسال">Jul 10, 3:40 PM · Sent</div></div><div class="val out">-2,000.00</div></div>
+        <div class="tx" onclick="go('txdetail')"><div class="av g">SB</div><div><div class="who">Sara Babiker</div><div class="when" data-en="Jul 8, 1:15 PM · Received" data-ar="8 يوليو 1:15 م · استلام">Jul 8, 1:15 PM · Received</div></div><div class="val in">+3,500.00</div></div>
+        <div class="tx" onclick="go('txdetail')"><div class="av k"><svg class="ic"><use href="#i-store"/></svg></div><div><div class="who" data-en="Nile Pharmacy" data-ar="صيدلية النيل">Nile Pharmacy</div><div class="when" data-en="Jul 6, 9:30 AM · QR payment" data-ar="6 يوليو 9:30 ص · دفع QR">Jul 6, 9:30 AM · QR payment</div></div><div class="val out">-850.00</div></div>
+      </div>
+      <div style="height:80px"></div>
+    </section>
+
+    <!-- FR6.3–6.4 Detail -->
+    <section class="screen pad-x" id="txdetail">
+      <button class="back dark" style="margin-top:10px" onclick="go('history')"><svg class="ic"><use href="#i-arrl"/></svg><span data-en="Back" data-ar="رجوع">Back</span></button>
+      <h1 class="h-acc" data-en="Transaction details" data-ar="تفاصيل المعاملة">Transaction details</h1>
+      <div class="receipt">
+        <div class="r"><span data-en="Type" data-ar="النوع">Type</span><b data-en="Phone transfer" data-ar="تحويل برقم الهاتف">Phone transfer</b></div>
+        <div class="r"><span data-en="From" data-ar="من">From</span><b>Fatima Osman</b></div>
+        <div class="r"><span data-en="To" data-ar="إلى">To</span><b>Ahmed Hassan</b></div>
+        <div class="r"><span data-en="Amount" data-ar="المبلغ">Amount</span><b style="color:var(--green)">+500.00 SDG</b></div>
+        <div class="r"><span data-en="Date" data-ar="التاريخ">Date</span><b>13 Jul 2026, 10:24</b></div>
+        <div class="r"><span data-en="Status" data-ar="الحالة">Status</span><b style="color:var(--green)" data-en="Completed" data-ar="مكتملة">Completed</b></div>
+        <div class="r"><span data-en="Note" data-ar="الملاحظة">Note</span><b data-en="Thank you!" data-ar="شكراً لك!">Thank you!</b></div>
+        <div class="r"><span data-en="Transaction ID" data-ar="رقم المعاملة">Transaction ID</span><b>TX-9F2A71</b></div>
+      </div>
+      <div class="row2" style="margin-top:auto">
+        <button class="btn ghost" style="margin-top:0"><svg class="ic"><use href="#i-download"/></svg><span data-en="Receipt" data-ar="الإيصال">Receipt</span></button>
+        <button class="btn green"><svg class="ic"><use href="#i-share"/></svg><span data-en="Share" data-ar="مشاركة">Share</span></button>
+      </div>
+    </section>
+
+    <!-- Bottom navigation -->
+    <div class="bnav" id="bnav">
+      <button data-nav="dashboard" onclick="go('dashboard')"><svg class="ic"><use href="#i-home"/></svg><span data-en="Home" data-ar="الرئيسية">Home</span></button>
+      <button data-nav="send-phone" onclick="go('send-phone')"><svg class="ic"><use href="#i-transfer"/></svg><span data-en="Transfer" data-ar="تحويل">Transfer</span></button>
+      <button onclick="go('scan')"><span class="scanfab"><svg class="ic"><use href="#i-scan"/></svg></span></button>
+      <button data-nav="history" onclick="go('history')"><svg class="ic"><use href="#i-activity"/></svg><span data-en="Activity" data-ar="النشاط">Activity</span></button>
+      <button data-nav="myqr" onclick="go('myqr')"><svg class="ic"><use href="#i-qr"/></svg><span data-en="My QR" data-ar="رمزي">My QR</span></button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ================= Screen navigation ================= */
+const screens = [
+  ["splash","0. Splash / Logo"],["welcome","1. Welcome"],["language","2. Language"],["privacy","3. Privacy"],
+  ["phone-entry","4. Phone"],["otp","5. OTP"],["personal","6. Personal info"],
+  ["identity","7. ID details"],["idphoto","8. ID photo"],["selfie","9. Selfie"],
+  ["verifying","10. Verifying"],["verified","11. Verified"],["pin","12. PIN setup"],
+  ["biometric","13. Biometric"],["dashboard","14. Dashboard"],
+  ["send-phone","15. Transfer"],["send-amount","16. Send: amount"],
+  ["send-confirm","17. Send: PIN"],["send-success","18. Send: success"],
+  ["scan","19. Scan QR"],["pay-confirm","20. Pay: confirm"],["pay-success","21. Pay: success"],
+  ["myqr","22. Receive / My QR"],["reload","23. Reload: options"],["reload-pin","24. Reload: PIN entry"],
+  ["reload-confirm","25. Reload: confirm"],["reload-success","26. Reload: success"],
+  ["history","27. Activity"],["txdetail","28. Tx detail"]
+];
+const NAV_SCREENS = ["dashboard","send-phone","history","myqr"];
+const HERO_SCREENS = ["dashboard","send-phone","myqr","history"];
+const nav = document.getElementById('nav');
+screens.forEach(([id,label])=>{
+  const b=document.createElement('button');b.textContent=label;b.dataset.target=id;
+  b.onclick=()=>go(id);nav.appendChild(b);
+});
+
+// Setup Add Money button immediately after DOM is ready
+function setupAddMoneyButton(){
+  const addMoneyBtn = document.getElementById('addMoneyBtn');
+  if(addMoneyBtn){
+    addMoneyBtn.onclick = function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('Add money clicked');
+      go('reload');
+      return false;
+    };
+  }
+}
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.target===id));
+  nav.querySelector(`[data-target="${id}"]`)?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+  const bnav=document.getElementById('bnav');
+  bnav.classList.toggle('show', NAV_SCREENS.includes(id));
+  bnav.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on', b.dataset.nav===id));
+  const FULL = (id==='splash' || id==='welcome');
+  document.getElementById('sbar').classList.toggle('lite', HERO_SCREENS.includes(id) || FULL);
+  document.getElementById('phone').style.background = FULL ? '#C11031' : 'var(--bg)';
+  document.getElementById('ribbon').style.display = FULL ? 'none' : 'block';
+}
+
+// Setup button and load preferences
+document.addEventListener('DOMContentLoaded',()=>{
+  setupAddMoneyButton();
+  const savedTheme=localStorage.getItem('sudapay-theme');
+  if(savedTheme==='dark') toggleTheme();
+  const savedLang=localStorage.getItem('sudapay-lang');
+  if(savedLang) setLang(savedLang);
+});
+
+go('splash');
+
+/* ================= Language (NFR1.4 / NFR1.5 RTL) ================= */
+let lang='en', isDarkMode=false;
+function toggleTheme(){
+  isDarkMode=!isDarkMode;
+  document.documentElement.classList.toggle('dark-mode',isDarkMode);
+  const btn=document.getElementById('themBtn');
+  btn.textContent = isDarkMode ? '☀️' : '🌙';
+  localStorage.setItem('sudapay-theme', isDarkMode ? 'dark' : 'light');
+}
+function setLang(l){
+  lang=l;
+  document.documentElement.lang = l;
+  document.getElementById('phone').dir = l==='ar' ? 'rtl' : 'ltr';
+  document.getElementById('langBtn').textContent = l==='ar' ? 'English' : 'العربية';
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    el.innerHTML = l==='ar' ? el.dataset.ar : el.dataset.en;
+  });
+  document.querySelectorAll('[data-ph-en]').forEach(el=>{
+    el.placeholder = l==='ar' ? el.dataset.phAr : el.dataset.phEn;
+  });
+  localStorage.setItem('sudapay-lang', l);
+}
+function toggleLang(){ setLang(lang==='en'?'ar':'en'); }
+// Load saved preferences
+
+
+/* ================= OTP ================= */
+document.querySelectorAll('.otp-row input').forEach((inp,i,all)=>{
+  inp.addEventListener('input',()=>{
+    inp.value = inp.value.replace(/\D/g,'');
+    if(inp.value && i<all.length-1) all[i+1].focus();
+  });
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Backspace' && !inp.value && i>0) all[i-1].focus();
+  });
+});
+
+/* ================= PIN pads ================= */
+function buildPad(padId,dotsId,nextScreen){
+  const pad=document.getElementById(padId), dots=document.getElementById(dotsId).children;
+  let n=0;
+  ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k=>{
+    const b=document.createElement('button');b.textContent=k;
+    if(!k){b.style.visibility='hidden';}
+    b.onclick=()=>{
+      if(k==='⌫'){ if(n>0){n--;dots[n].classList.remove('full');} return; }
+      if(n<6){ dots[n].classList.add('full'); n++; }
+      if(n===6){ setTimeout(()=>{ n=0; [...dots].forEach(d=>d.classList.remove('full')); go(nextScreen); },300); }
+    };
+    pad.appendChild(b);
+  });
+}
+buildPad('pad1','pinDots1','biometric');
+buildPad('pad2','pinDots2','send-success');
+buildPad('pad3','pinDots3','pay-success');
+buildPad('pad4','pinDots4','reload-success');
+
+/* ================= Simulated verification (FR1.11) ================= */
+function startVerify(){ go('verifying'); setTimeout(()=>go('verified'),2200); }
+
+/* ================= ID type selection ================= */
+function selectOnly(btn){
+  btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+/* ================= Balance show/hide (FR2.2) ================= */
+let hidden=false, balValue='SDG 45,750.00';
+function toggleBal(){
+  hidden=!hidden;
+  document.getElementById('balAmt').textContent = hidden ? 'SDG ••••••' : balValue;
+  document.getElementById('eyeUse').setAttribute('href', hidden ? '#i-eyeoff' : '#i-eye');
+}
+
+/* ================= My QR amount field (FR5.3) ================= */
+function toggleAmt(){
+  const f=document.getElementById('amtField');
+  f.style.display = f.style.display==='none' ? 'block' : 'none';
+}
+
+/* ================= QR pattern + 60s refresh (FR5.1 / NFR1.8) ================= */
+const qrGrid=document.getElementById('qrGrid');
+function refreshQR(){
+  qrGrid.innerHTML='';
+  const inFinder=(r,c,r0,c0)=>{
+    const lr=r-r0, lc=c-c0;
+    if(lr<0||lr>4||lc<0||lc>4) return null;
+    return (lr===0||lr===4||lc===0||lc===4||(lr===2&&lc===2));
+  };
+  for(let r=0;r<17;r++)for(let c=0;c<17;c++){
+    const cell=document.createElement('i');
+    const f = inFinder(r,c,0,0) ?? inFinder(r,c,0,12) ?? inFinder(r,c,12,0);
+    if(f!==null){ if(f) cell.classList.add('b'); }
+    else if(Math.random()>0.52) cell.classList.add('b');
+    qrGrid.appendChild(cell);
+  }
+}
+refreshQR();
+let t=60;
+setInterval(()=>{
+  t--; if(t<=0){ t=60; refreshQR(); }
+  const el=document.getElementById('qrTimer'); if(el) el.textContent=t;
+},1000);
+</script>
+</body>
+</html>

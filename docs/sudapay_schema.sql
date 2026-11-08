@@ -1,8 +1,9 @@
 -- ============================================================
--- SudaPay - PostgreSQL Schema (v2)
+-- SudaPay - PostgreSQL Schema (v3)
 -- Stack: FastAPI + PostgreSQL
--- 7 tables: users, wallets, transactions, qr_codes,
---           notifications, otp_codes, sms_messages
+-- 8 tables: users, wallets, transactions, qr_codes, notifications,
+--           otp_codes, sms_messages, reload_vouchers
+-- v3 = v2 + migrations/002_lockout_and_cash_reload.sql
 -- ============================================================
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
@@ -23,7 +24,11 @@ CREATE TABLE users (
                    CHECK (language IN ('ar', 'en')),
     is_verified    BOOLEAN      NOT NULL DEFAULT FALSE,
     is_merchant    BOOLEAN      NOT NULL DEFAULT FALSE,
-    created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+    created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    failed_pin_attempts   SMALLINT NOT NULL DEFAULT 0,
+    pin_locked_until      TIMESTAMPTZ,
+    failed_login_attempts SMALLINT NOT NULL DEFAULT 0,
+    login_locked_until    TIMESTAMPTZ
 );
 
 -- Table 2: wallets (one-to-one with users)
@@ -43,7 +48,8 @@ CREATE TABLE transactions (
     receiver_wallet_id UUID NOT NULL REFERENCES wallets(wallet_id),
     amount             NUMERIC(14,2) NOT NULL CHECK (amount > 0),
     type               VARCHAR(20) NOT NULL
-                       CHECK (type IN ('phone_transfer', 'qr_payment', 'sms_transfer')),
+                       CONSTRAINT transactions_type_check
+                       CHECK (type IN ('phone_transfer', 'qr_payment', 'sms_transfer', 'cash_reload')),
     status             VARCHAR(10) NOT NULL DEFAULT 'pending'
                        CHECK (status IN ('completed', 'pending', 'failed')),
     note               TEXT,
@@ -78,7 +84,8 @@ CREATE TABLE otp_codes (
     code_hash   TEXT        NOT NULL,
     expires_at  TIMESTAMPTZ NOT NULL,
     used        BOOLEAN     NOT NULL DEFAULT FALSE,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    attempts    SMALLINT    NOT NULL DEFAULT 0
 );
 
 -- Table 7: sms_messages (SMS Simulator inbox/outbox)
@@ -88,6 +95,21 @@ CREATE TABLE sms_messages (
     direction   VARCHAR(3)  NOT NULL CHECK (direction IN ('in', 'out')),
     body        TEXT        NOT NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Table 8: reload_vouchers (Cash Reload agent vouchers, each used once)
+CREATE TABLE reload_vouchers (
+    voucher_id      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    serial_code     VARCHAR(16)   NOT NULL UNIQUE,
+    amount          NUMERIC(14,2) NOT NULL CHECK (amount > 0),
+    agent_wallet_id UUID NOT NULL REFERENCES wallets(wallet_id),
+    status          VARCHAR(10)   NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active', 'redeemed', 'expired')),
+    expires_at      TIMESTAMPTZ   NOT NULL,
+    transaction_id  UUID REFERENCES transactions(transaction_id),
+    redeemed_at     TIMESTAMPTZ,
+    created_at      TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+    CHECK ((status = 'redeemed') = (redeemed_at IS NOT NULL))
 );
 
 -- Trigger: keep wallets.updated_at correct
@@ -111,3 +133,4 @@ CREATE INDEX idx_qr_wallet_expiry  ON qr_codes(wallet_id, expires_at DESC);
 CREATE INDEX idx_notif_user_unread ON notifications(user_id, is_read);
 CREATE INDEX idx_otp_phone         ON otp_codes(phone, expires_at DESC);
 CREATE INDEX idx_sms_phone         ON sms_messages(phone, created_at DESC);
+CREATE INDEX idx_voucher_agent     ON reload_vouchers(agent_wallet_id, created_at DESC);
