@@ -1,0 +1,96 @@
+/* Profile, language, appearance, links, logout. Used by every role. */
+import { useState } from "react";
+import { Link } from "react-router";
+
+import { useAuth } from "../../auth/AuthProvider";
+import { Button } from "../../components/Button";
+import { Notice, Sheet } from "../../components/Feedback";
+import { Icon } from "../../components/Icon";
+import { Hero, Screen } from "../../components/Screen";
+import { useI18n } from "../../i18n/I18nProvider";
+import { initials, prettyPhone } from "../../lib/format";
+import { getTheme, setTheme } from "../../lib/theme";
+import type { Theme } from "../../lib/theme";
+
+export default function Settings() {
+  const { t, lang, setLang } = useI18n();
+  const { user, logout } = useAuth();
+  const [theme, setThemeState] = useState<Theme>(getTheme);
+  const [askLogout, setAskLogout] = useState(false);
+
+  const chooseTheme = (th: Theme) => {
+    setTheme(th);
+    setThemeState(th);
+  };
+
+  if (!user) return null;
+  return (
+    <Screen>
+      <Hero back title={t("settings.title")} />
+      <div className="pad-x">
+        <div className="card profile-card">
+          <div className="av g" style={{ width: 56, height: 56, fontSize: 18 }}>{initials(user.full_name)}</div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 700, fontSize: 16 }}>{user.full_name}</div>
+            <div className="small muted mono">{prettyPhone(user.phone_local)}</div>
+            <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
+              {user.is_verified && <span className="badge"><Icon name="shield" /> {t("settings.verified")}</span>}
+              {user.is_merchant && <span className="badge grey"><Icon name="store" /> {t("settings.merchant")}</span>}
+            </div>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="label">{t("settings.language")}</div>
+          <div className="seg" style={{ marginTop: 6 }}>
+            <button type="button" lang="ar" className={lang === "ar" ? "on" : ""} onClick={() => setLang("ar")}>العربية</button>
+            <button type="button" lang="en" className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>English</button>
+          </div>
+          <div className="label" style={{ marginTop: 16 }}>{t("settings.theme")}</div>
+          <div className="seg" style={{ marginTop: 6 }}>
+            {(["light", "dark", "system"] as Theme[]).map((th) => (
+              <button type="button" key={th} className={theme === th ? "on" : ""} onClick={() => chooseTheme(th)}>
+                {t(th === "light" ? "settings.themeLight" : th === "dark" ? "settings.themeDark" : "settings.themeSystem")}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="list" style={{ marginTop: 14 }}>
+          <div className="tx" style={{ cursor: "default" }}>
+            <div className="av k"><Icon name="user" /></div>
+            <div style={{ minWidth: 0 }}>
+              <div className="who">{t("settings.email")}</div>
+              <div className="when" dir="ltr" style={{ textAlign: "start" }}>{user.email}</div>
+            </div>
+          </div>
+          <Link to="/sms" className="tx">
+            <div className="av k"><Icon name="sms" /></div>
+            <div><div className="who">{t("settings.smsSim")}</div><div className="when">{t("settings.smsSimText")}</div></div>
+            <span className="chev"><Icon name="chevr" className="flip-rtl" size={17} /></span>
+          </Link>
+          <div className="tx" style={{ cursor: "default" }}>
+            <div className="av k"><Icon name="lock" /></div>
+            <div><div className="who">{t("settings.security")}</div><div className="when">{t("settings.securityText")}</div></div>
+          </div>
+        </div>
+
+        <Notice>
+          <b>{t("settings.about")}</b> · {t("settings.version", { v: "1.0.0" })}<br />
+          {t("privacy.sim")}
+        </Notice>
+
+        <Button variant="ghost" icon="logout" onClick={() => setAskLogout(true)}>{t("session.logout")}</Button>
+      </div>
+
+      <Sheet open={askLogout} onClose={() => setAskLogout(false)} label={t("session.logout")}>
+        <div style={{ textAlign: "center" }}>
+          <div className="icon-circle"><Icon name="logout" /></div>
+          <h2>{t("settings.logoutConfirm")}</h2>
+          <Button onClick={() => logout("user")}>{t("session.logout")}</Button>
+          <Button variant="plain" onClick={() => setAskLogout(false)}>{t("common.cancel")}</Button>
+        </div>
+      </Sheet>
+    </Screen>
+  );
+}

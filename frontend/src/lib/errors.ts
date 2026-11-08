@@ -1,4 +1,6 @@
 /* Turn an API error into a sentence in the user's language. */
+import { useCallback } from "react";
+
 import { ApiError } from "../api/client";
 import type { TKey } from "../i18n/en";
 import { useI18n } from "../i18n/I18nProvider";
@@ -33,7 +35,8 @@ export function errorText(err: unknown, t: T, has: Has, lang: "ar" | "en" = "en"
 /** Hook version: const errText = useErrorText(); errText(err) */
 export function useErrorText() {
   const { t, has, lang } = useI18n();
-  return (err: unknown) => errorText(err, t, has, lang);
+  // stable between renders, so it is safe inside useEffect / useCallback deps
+  return useCallback((err: unknown) => errorText(err, t, has, lang), [t, has, lang]);
 }
 
 /** Field errors from a 422 response: { phone: "...", email: "..." } */
