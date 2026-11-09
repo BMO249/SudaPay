@@ -46,7 +46,6 @@ export function Verified() {
   return (
     <Screen className="center pad-x">
       <div className="icon-circle ok"><Icon name="check" /></div>
-      <span className="badge" style={{ marginBottom: 10 }}><Icon name="shield" /> {t("common.simulation")}</span>
       <h1>{t("reg.verified.title")}</h1>
       <p className="sub">{t("reg.verified.sub")}</p>
       <div style={{ width: "100%", marginTop: 24 }}>

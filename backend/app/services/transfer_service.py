@@ -30,7 +30,7 @@ from app.errors import AppError
 from app.messages import money, t
 from app.models import Notification, Transaction, User, Wallet
 from app.services import auth_service
-from app.utils.phone import normalize_phone
+from app.utils.phone import country_of, normalize_phone
 
 CENT = Decimal("0.01")
 # Types started by a customer (count toward the daily limit, need a PIN)
@@ -219,9 +219,10 @@ def transfer(
 # ---------- send to a phone number (app) ----------
 def find_recipient(db: Session, sender: User, raw_phone: str) -> User:
     """The user who will receive money. Used to show the name before paying."""
-    phone = normalize_phone(raw_phone)
+    # a local number like 0123456789 is read in the sender's country (matters for SMS)
+    phone = normalize_phone(raw_phone, country_of(sender.phone_number))
     if phone is None:
-        raise AppError("INVALID_PHONE", "Enter a valid Sudan mobile number, for example 0912345678.")
+        raise AppError("INVALID_PHONE", "Enter a valid mobile number, for example 0912345678 or +60123456789.")
     if phone == sender.phone_number:
         raise AppError("CANNOT_SEND_TO_SELF", "You cannot send money to yourself.")
     receiver = db.scalar(select(User).where(User.phone_number == phone))

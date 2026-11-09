@@ -111,7 +111,9 @@ try {
   await p.click("Log in");
   await p.waitText("4 tries left");
   await p.shot("14_login_wrong");
-  await p.click("Use demo account");
+  await p.fillSelector("input[type=tel]", "0911111111");
+  await p.fillSelector("input[type=password]", "Demo1234");
+  await p.click("Log in");
   await p.waitPath("/home");
   console.log("LOGIN OK");
 } catch (e) {

@@ -10,7 +10,7 @@
 | Sessions | JWT (PyJWT, HS256) signed with a secret key of at least 32 characters (the server does not start with a weak key). Tokens must have an expiry and the right purpose. Valid 15 minutes, renewed only while the user is active. The app logs out after 10 minutes without activity, also after a page reload. Tokens are kept in `sessionStorage` (gone when the tab closes). |
 | Login timing | A wrong phone number takes the same time as a wrong password, so attackers cannot test numbers by timing. |
 | Money | One database transaction per payment, rows locked in a fixed order, balance checked after locking, database `CHECK` rules, daily limit, frozen wallets, retry protection with `client_ref`. |
-| QR codes | Contain only a random code, no name or amount. The server looks it up. Personal codes expire after 60 seconds; codes with an amount work once. |
+| QR codes | Contain only a random code, no name or amount. The server looks it up. My QR is fixed so it can be printed; codes with an amount work once and end after 15 minutes. A fixed QR only lets someone pay you, never take money. |
 | Vouchers | 16 random digits, used once, row locked while redeeming, covered by the agent balance. |
 | Input | Every request is checked by pydantic on the server. The browser checks are only for quick feedback. |
 | Too many requests | Limits per IP address on login (20 per minute), SMS codes (10 per 10 minutes), registration, SMS endpoints and recipient lookup (also 60 per minute per user). More than 10 wrong voucher codes in 15 minutes stops voucher entry for that user. Answer: `429 RATE_LIMITED` with the wait time. |

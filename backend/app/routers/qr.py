@@ -19,9 +19,9 @@ def _out(qr: QRCode, owner: User) -> QrOut:
                  owner_name=owner.full_name, is_merchant=owner.is_merchant)
 
 
-@router.post("/my", response_model=QrOut, summary="New personal QR (valid 60 seconds)")
+@router.post("/my", response_model=QrOut, summary="My QR (static), or a one-time QR with an amount")
 def my_qr(data: MyQrIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """The app calls this every 60 seconds to show a fresh code. Optional fixed amount."""
+    """Without amount: always the same code. With amount: one payment, valid 15 minutes."""
     return _out(qr_service.create_personal_qr(db, user, data.amount), user)
 
 

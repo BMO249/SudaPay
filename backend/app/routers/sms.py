@@ -31,7 +31,7 @@ def inbox(phone: str = Query(..., description="e.g. 0912345678"), db: Session = 
     """Shows OTP codes, replies and received-money messages. Simulator only."""
     normalized = normalize_phone(phone)
     if normalized is None:
-        raise AppError("INVALID_PHONE", "Enter a valid Sudan mobile number, for example 0912345678.")
+        raise AppError("INVALID_PHONE", "Enter a valid mobile number, for example 0912345678 or +60123456789.")
     return sms_service.inbox(db, normalized)
 
 

@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router";
 
 import { Button } from "../../components/Button";
-import { Notice } from "../../components/Feedback";
 import { Icon } from "../../components/Icon";
 import { BackButton, Screen } from "../../components/Screen";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -22,9 +21,6 @@ export default function Privacy() {
         <p>{t("privacy.p3")}</p>
         <p>{t("privacy.p4")}</p>
       </div>
-      <Notice>
-        <b>{t("common.simulation")}: </b>{t("privacy.sim")}
-      </Notice>
       <div className="bottom-actions">
         <Button onClick={() => navigate("/register/phone")}>{t("privacy.agree")}</Button>
       </div>

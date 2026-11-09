@@ -41,7 +41,7 @@ to say.
 
 ## 3. QR payment (1 minute)
 
-1. In Fatima's window open **My QR**. Show the timer: the code changes every 60 seconds.
+1. In Fatima's window open **My QR**. The code is fixed, so it can be printed or shared.
 2. Tap **Request a specific amount**, type `75`.
 3. In Ahmed's window open **Scan**. Scan Fatima's screen with the camera
    (or use **Type the code** on a computer).
@@ -73,7 +73,7 @@ to say.
 ## 7. Safety and quality (1 minute)
 
 - Stop touching the app: after 9 minutes a warning appears, after 10 minutes the user is logged out.
-- Show the backend tests: `pytest` gives 147 passed. Point out the test with 10 payments at the same moment.
+- Show the backend tests: `pytest` gives 172 passed. Point out the test with 10 payments at the same moment.
 - Show `/docs`: the API with 44 endpoints.
 - Show the app installed on a phone home screen and opening with no internet.
 

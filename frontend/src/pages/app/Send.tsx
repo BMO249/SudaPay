@@ -14,7 +14,7 @@ import { PinConfirm } from "../../components/PinConfirm";
 import { Hero, Screen } from "../../components/Screen";
 import { useI18n } from "../../i18n/I18nProvider";
 import { useErrorText } from "../../lib/errors";
-import { cleanAmount, initials, isSudanMobile, money, prettyPhone } from "../../lib/format";
+import { cleanAmount, initials, isMobile, money, prettyPhone } from "../../lib/format";
 import { useLoad } from "../../lib/useLoad";
 
 const QUICK_AMOUNTS = ["500", "1000", "2000", "5000"];
@@ -57,7 +57,7 @@ export default function Send() {
   const { data: wallet } = useLoad(() => walletApi.get(), []);
 
   const lookup = async (p = phone) => {
-    if (!isSudanMobile(p)) {
+    if (!isMobile(p)) {
       setPhoneError(t("val.phone"));
       return;
     }

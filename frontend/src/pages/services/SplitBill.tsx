@@ -10,7 +10,7 @@ import { Icon } from "../../components/Icon";
 import { Hero, Screen } from "../../components/Screen";
 import { useI18n } from "../../i18n/I18nProvider";
 import { useErrorText } from "../../lib/errors";
-import { isSudanMobile, money, prettyPhone } from "../../lib/format";
+import { isMobile, money, prettyPhone } from "../../lib/format";
 import { AmountInput } from "../app/Send";
 
 export default function SplitBill() {
@@ -27,7 +27,7 @@ export default function SplitBill() {
   const [busy, setBusy] = useState(false);
 
   const add = () => {
-    if (!isSudanMobile(draft)) return setError(t("val.phone"));
+    if (!isMobile(draft)) return setError(t("val.phone"));
     if (phones.includes(draft)) return setError(t("split.already"));
     if (phones.length >= 10) return setError(t("errors.SPLIT_TOO_MANY"));
     setPhones([...phones, draft]);

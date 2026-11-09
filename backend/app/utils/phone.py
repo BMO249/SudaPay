@@ -1,32 +1,67 @@
-"""Sudan phone numbers.
+"""Mobile numbers for Sudan (+249) and Malaysia (+60).
 
-Users can type 0912345678, 912345678, 249912345678 or +249912345678.
-We always store one form: +249 followed by 9 digits, e.g. +249912345678.
-Sudan mobile numbers start with 9 or 1 after the country code.
+We always store one form (E.164): a plus, the country code and the number.
+    Sudan:    +249 and 9 digits that start with 9 or 1   e.g. +249912345678
+    Malaysia: +60 and 9 or 10 digits that start with 1   e.g. +60123456789, +601123456789
+
+People type numbers in many ways. A number with a country code
+(+249..., 00249..., 249..., +60..., 0060..., 60...) is clear.
+A local number (0912345678 or 0123456789) is read in `default_country`.
+This matters because 0123456789 is a valid number in BOTH countries.
+The app sends numbers with the country code, so only SMS and old clients
+use the default.
 """
 import re
 
+SUDAN = "SD"
+MALAYSIA = "MY"
+
 _SUDAN_MOBILE = re.compile(r"^\+249[19]\d{8}$")
+# 011 numbers have 8 digits after the prefix, the others (010, 012 ... 019) have 7
+_MALAYSIA_MOBILE = re.compile(r"^\+60(11\d{8}|1[02-9]\d{7})$")
 
 
-def normalize_phone(raw: str) -> str | None:
-    """Return the phone in +249XXXXXXXXX form, or None if it is not a valid Sudan mobile."""
+def _valid(phone: str) -> bool:
+    return bool(_SUDAN_MOBILE.match(phone) or _MALAYSIA_MOBILE.match(phone))
+
+
+def normalize_phone(raw: str, default_country: str = SUDAN) -> str | None:
+    """Return the number in +<country><number> form, or None if it is not a valid mobile."""
     if raw is None:
         return None
-    digits = re.sub(r"[\s\-()]", "", str(raw))
+    d = re.sub(r"[\s\-().]", "", str(raw))
+    if d.startswith("00"):
+        d = "+" + d[2:]
 
-    if digits.startswith("00249"):
-        digits = "+" + digits[2:]
-    elif digits.startswith("249"):
-        digits = "+" + digits
-    elif digits.startswith("0") and len(digits) == 10:
-        digits = "+249" + digits[1:]
-    elif len(digits) == 9 and digits[0] in "19":
-        digits = "+249" + digits
+    if d.startswith("+"):
+        pass                                        # already has a country code
+    elif d.startswith("249") and len(d) == 12:
+        d = "+" + d
+    elif d.startswith("601") and len(d) in (11, 12):
+        d = "+" + d
+    elif default_country == MALAYSIA:
+        if d.startswith("0"):
+            d = "+60" + d[1:]                       # 0123456789 -> +60123456789
+        elif d.startswith("1"):
+            d = "+60" + d
+    else:
+        if d.startswith("0") and len(d) == 10:
+            d = "+249" + d[1:]                      # 0912345678 -> +249912345678
+        elif len(d) == 9 and d[0] in "19":
+            d = "+249" + d
 
-    return digits if _SUDAN_MOBILE.match(digits) else None
+    return d if _valid(d) else None
+
+
+def country_of(phone: str) -> str:
+    """+249... -> 'SD', +60... -> 'MY'."""
+    return MALAYSIA if phone.startswith("+60") else SUDAN
 
 
 def local_format(phone: str) -> str:
-    """+249912345678 -> 0912345678 (how people in Sudan write it)."""
+    """How the number is shown and typed back.
+
+    Sudan numbers keep the short local form (+249912345678 -> 0912345678),
+    so everything that worked before still works. Malaysia numbers keep the
+    country code (+60123456789), so they cannot be mixed up with Sudan numbers."""
     return "0" + phone[4:] if phone.startswith("+249") else phone

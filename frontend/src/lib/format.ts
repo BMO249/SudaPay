@@ -70,18 +70,42 @@ export function cleanAmount(value: string): string {
   return rest.length ? `${w || "0"}.${dec}` : w;
 }
 
-/** 0912345678 -> "091 234 5678" (easier to read) */
-export function prettyPhone(local: string): string {
-  const d = local.replace(/\D/g, "");
-  return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : local;
+export type Country = "SD" | "MY";
+
+/** The countries SudaPay works in. Sudan numbers are written 0912345678.
+    Malaysia numbers keep the code (+60123456789), because 0123456789 exists in both. */
+export const COUNTRIES: Record<Country, { code: string; example: string; maxLocal: number }> = {
+  SD: { code: "+249", example: "0912345678", maxLocal: 10 },
+  MY: { code: "+60", example: "0123456789", maxLocal: 11 },
+};
+
+/** Same rules as the server (app/utils/phone.py). Returns +2499... / +601... or null.
+    A local number without a code is read as Sudan, like on the server. */
+export function toE164(raw: string): string | null {
+  let d = raw.replace(/[\s\-().]/g, "");
+  if (d.startsWith("00")) d = "+" + d.slice(2);
+  if (!d.startsWith("+")) {
+    if (d.startsWith("249") && d.length === 12) d = "+" + d;
+    else if (d.startsWith("601") && (d.length === 11 || d.length === 12)) d = "+" + d;
+    else if (d.startsWith("0") && d.length === 10) d = "+249" + d.slice(1);
+    else if (d.length === 9 && /^[19]/.test(d)) d = "+249" + d;
+  }
+  if (/^\+249[19]\d{8}$/.test(d) || /^\+60(11\d{8}|1[02-9]\d{7})$/.test(d)) return d;
+  return null;
 }
 
-/** Same rules as the server: 0912345678 / 912345678 / +249912345678 -> valid? */
-export function isSudanMobile(raw: string): boolean {
-  let d = raw.replace(/[\s\-()]/g, "");
-  if (d.startsWith("+249")) d = "0" + d.slice(4);
-  else if (d.startsWith("00249")) d = "0" + d.slice(5);
-  else if (d.startsWith("249")) d = "0" + d.slice(3);
-  else if (d.length === 9) d = "0" + d;
-  return /^0[19]\d{8}$/.test(d);
+/** Is this a mobile number SudaPay accepts (Sudan or Malaysia)? */
+export function isMobile(raw: string): boolean {
+  return toE164(raw) !== null;
+}
+
+/** 0912345678 -> "091 234 5678", +60123456789 -> "+60 12-345 6789" */
+export function prettyPhone(local: string): string {
+  const d = local.replace(/[^\d+]/g, "");
+  if (d.startsWith("+60")) {
+    const n = d.slice(3);       // 123456789 or 1122334455
+    const rest = n.slice(2);
+    return `+60 ${n.slice(0, 2)}-${rest.slice(0, rest.length - 4)} ${rest.slice(-4)}`;
+  }
+  return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : local;
 }

@@ -78,8 +78,8 @@ class Settings:
     API_PREFIX: str = "/api/v1"
 
     # --- QR ---
-    QR_TTL_SECONDS: int = 60          # personal QR refreshes every minute
-    MERCHANT_QR_DAYS: int = 365 * 5   # printed merchant QR (static)
+    STATIC_QR_DAYS: int = 365 * 5     # My QR and shop QR: the same code for years
+    QR_AMOUNT_MINUTES: int = 15       # a QR with a fixed amount: one payment, 15 minutes
 
     # --- Cash Reload ---
     VOUCHER_VALID_DAYS: int = 30

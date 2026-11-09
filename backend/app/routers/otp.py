@@ -16,7 +16,7 @@ def otp_request(data: OtpRequestIn, db: Session = Depends(get_db)):
     """Step 1 of registration. The code appears in the SMS Simulator inbox."""
     otp_service.request_otp(db, data.phone, data.language)
     return OtpRequestOut(
-        message="Code sent. Check the SMS Simulator.",
+        message="Code sent by SMS.",
         expires_in=settings.OTP_VALID_MINUTES * 60,
         resend_in=settings.OTP_RESEND_SECONDS,
     )

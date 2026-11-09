@@ -25,7 +25,7 @@ def test_seed_twice(client, capsys):
     seed.main()
     assert counts() == first  # nothing added the second time
     users, txs, billers, total = first
-    assert users == 9 + 7 and txs == 12 and billers == 7
+    assert users == 10 + 10 and txs == 12 and billers == 10
 
     # demo login works and history is visible
     r = client.post("/auth/login", json={"phone": "0911111111", "password": seed.PASSWORD})

@@ -34,9 +34,6 @@ export default function Welcome() {
         <Button variant="plain" style={{ color: "#fff" }} onClick={() => navigate("/login")}>
           {t("welcome.haveAccount")}
         </Button>
-        <p className="small" style={{ color: "rgba(255,255,255,.6)", marginTop: 6 }}>
-          <span className="sim-tag" style={{ background: "rgba(255,255,255,.14)", color: "#fff" }}>{t("common.simulation")}</span>
-        </p>
       </div>
     </main>
   );

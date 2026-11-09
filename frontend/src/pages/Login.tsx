@@ -10,10 +10,8 @@ import { FieldError, PasswordField, PhoneField } from "../components/Field";
 import { AppLogo, Screen } from "../components/Screen";
 import { useI18n } from "../i18n/I18nProvider";
 import { useErrorText } from "../lib/errors";
-import { isSudanMobile } from "../lib/format";
+import { isMobile } from "../lib/format";
 
-// Demo helper. Set VITE_DEMO_MODE=false for a real launch.
-const DEMO = import.meta.env.VITE_DEMO_MODE !== "false";
 
 export default function Login() {
   const { t, lang, setLang } = useI18n();
@@ -27,7 +25,7 @@ export default function Login() {
 
   const login = async (p = phone, pw = password) => {
     setError(null);
-    if (!isSudanMobile(p)) {
+    if (!isMobile(p)) {
       setPhoneError(t("val.phone"));
       return;
     }
@@ -79,13 +77,6 @@ export default function Login() {
 
         <div className="bottom-actions">
           <Button type="submit" loading={busy}>{t("login.button")}</Button>
-          {DEMO && (
-            <Button variant="ghost" icon="user" disabled={busy}
-                    onClick={() => { setPhone("0911111111"); setPassword("Demo1234"); login("0911111111", "Demo1234"); }}>
-              {t("login.demo")}
-            </Button>
-          )}
-          {DEMO && <p className="small muted" style={{ textAlign: "center", marginTop: 8 }} dir="auto">{t("login.demoHint")}</p>}
           <p style={{ textAlign: "center", marginTop: 16, fontSize: 14 }}>
             {t("login.noAccount")}{" "}
             <Link to="/language" style={{ color: "var(--red)", fontWeight: 700 }}>{t("login.register")}</Link>

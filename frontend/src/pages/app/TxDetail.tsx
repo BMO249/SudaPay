@@ -57,7 +57,7 @@ export default function TxDetail() {
   rows.push([t("tx.reference"), tx.reference]);
 
   const makePng = () => receiptPng(tx, rows, {
-    title: t("tx.receiptTitle"), amountLabel: t("tx.amount"), status: t(`tx.${tx.status}`), footer: t("common.demoMoney"),
+    title: t("tx.receiptTitle"), amountLabel: t("tx.amount"), status: t(`tx.${tx.status}`), footer: t("tx.receiptFooter"),
   }, dir === "rtl");
 
   const download = async () => {

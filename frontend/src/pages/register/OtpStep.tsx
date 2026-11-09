@@ -95,7 +95,7 @@ export default function OtpStep() {
 
         <Notice>
           {t("reg.otp.simHint")}{" "}
-          <Link to={`/sms?phone=${data.phone}`} target="_blank" style={{ fontWeight: 700 }}>
+          <Link to={`/sms?phone=${encodeURIComponent(data.phone)}`} target="_blank" style={{ fontWeight: 700 }}>
             {t("reg.otp.openSim")} <Icon name="sms" size={14} className="inline" />
           </Link>
         </Notice>

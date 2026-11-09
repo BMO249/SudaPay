@@ -83,11 +83,11 @@ In-app notifications (bell).
 
 ## qr
 
-My QR (refreshes every 60 s), scan and pay.
+My QR (fixed code), one-time QR with an amount, scan and pay.
 
 | Method | Path | Login | What it does |
 |---|---|---|---|
-| POST | `/qr/my` | yes | New personal QR (valid 60 seconds) |
+| POST | `/qr/my` | yes | My QR (always the same), or a one-time QR with an amount (15 minutes) |
 | GET | `/qr/merchant` | yes | My shop QR (merchants only) |
 | POST | `/qr/resolve` | yes | Check a scanned QR |
 | POST | `/qr/pay` | yes | Pay a scanned QR |

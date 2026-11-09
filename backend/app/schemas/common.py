@@ -10,7 +10,7 @@ from app.utils.phone import normalize_phone
 def _phone(v: str) -> str:
     p = normalize_phone(v)
     if p is None:
-        raise ValueError("Enter a valid Sudan mobile number, for example 0912345678")
+        raise ValueError("Enter a valid mobile number, for example 0912345678 or +60123456789")
     return p
 
 
@@ -26,7 +26,7 @@ def _otp(v: str) -> str:
     return v
 
 
-# Any accepted input is turned into +249XXXXXXXXX
+# Any accepted input is turned into +249XXXXXXXXX (Sudan) or +60XXXXXXXXX (Malaysia)
 Phone = Annotated[str, AfterValidator(_phone)]
 Pin = Annotated[str, AfterValidator(_pin)]
 OtpCodeStr = Annotated[str, AfterValidator(_otp)]

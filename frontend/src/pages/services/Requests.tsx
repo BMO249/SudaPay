@@ -13,7 +13,7 @@ import { PinConfirm } from "../../components/PinConfirm";
 import { Hero, Screen } from "../../components/Screen";
 import { useI18n } from "../../i18n/I18nProvider";
 import { useErrorText } from "../../lib/errors";
-import { fullDate, initials, isSudanMobile, money, prettyPhone } from "../../lib/format";
+import { fullDate, initials, isMobile, money, prettyPhone } from "../../lib/format";
 import { useLoad } from "../../lib/useLoad";
 import { AmountInput } from "../app/Send";
 
@@ -129,7 +129,7 @@ export default function Requests() {
         <AmountInput label={t("send.amount")} value={form.amount} onChange={(v) => setForm({ ...form, amount: v })} />
         <Field label={<>{t("send.note")} <span className="muted">({t("common.optional")})</span></>} value={form.note}
                onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder={t("req.notePh")} maxLength={140} error={error} />
-        <Button loading={busy} disabled={!isSudanMobile(form.phone) || !(Number(form.amount) >= 1)} onClick={create}>{t("req.send")}</Button>
+        <Button loading={busy} disabled={!isMobile(form.phone) || !(Number(form.amount) >= 1)} onClick={create}>{t("req.send")}</Button>
       </Sheet>
     </Screen>
   );

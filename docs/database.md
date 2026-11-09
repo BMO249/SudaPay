@@ -10,7 +10,7 @@ PostgreSQL. The full schema is in `sudapay_schema.sql` (version 5).
 | `users` | Identity, password and PIN hashes, language, role, merchant flag, wrong try counters |
 | `wallets` | One wallet per user: balance in SDG, active or frozen |
 | `transactions` | Every money movement: sender wallet, receiver wallet, amount, fee, type, balances after |
-| `qr_codes` | Receive codes: personal (60 seconds) and merchant (years) |
+| `qr_codes` | Receive codes: fixed My QR / shop QR (years), and one-time codes with an amount (15 minutes) |
 | `notifications` | In-app messages, written in the user's language |
 | `otp_codes` | Registration codes, stored only as a bcrypt hash |
 | `sms_messages` | SMS Simulator inbox and outbox (PINs are masked) |
@@ -128,6 +128,7 @@ The code is in `backend/app/services/transfer_service.py`.
 | `migrations/002_lockout_and_cash_reload.sql` | v3 | wrong try counters, `cash_reload` type, `reload_vouchers` |
 | `migrations/003_roles_fees_ledger.sql` | v4 | `role`, `fee`, balances after, `client_ref` |
 | `migrations/004_bills_requests.sql` | v5 | `biller` role, bill and request types, `billers`, `money_requests` |
+| `migrations/005_malaysia_numbers.sql` | v5 | No table change. Airtime number rules use the full number (+249 or +60) |
 
 All migrations only add things. Run one with:
 

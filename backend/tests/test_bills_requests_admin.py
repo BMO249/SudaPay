@@ -25,7 +25,7 @@ def make_biller(phone, code, name, category, pattern, label="Meter number"):
 def setup_bills(client):
     make_user(A, "Ahmed Hassan", "1000")
     make_biller(ELEC, "ELEC", "Electricity (Prepaid)", "electricity", r"^\d{11}$")
-    make_biller(ZAIN, "ZAIN", "Zain", "telecom", r"^\d{10}$", "Phone number")
+    make_biller(ZAIN, "ZAIN", "Zain", "telecom", r"^\+249[19]\d{8}$", "Phone number")
     return login_header(client, A)
 
 
@@ -66,6 +66,18 @@ def test_airtime(client):
     r = client.post("/bills/airtime", json={"operator_code": "ELEC", "phone": "0912345678",
                                             "amount": "50", "pin": PIN}, headers=h)
     assert err(r)["code"] == "BILLER_NOT_FOUND"
+
+
+def test_airtime_number_must_match_operator_country(client):
+    h = setup_bills(client)
+    make_biller("+249100000103", "MAXIS", "Maxis", "telecom", r"^\+60(11\d{8}|1[02-9]\d{7})$", "Phone number")
+    r = client.post("/bills/airtime", json={"operator_code": "ZAIN", "phone": "+60123456789",
+                                            "amount": "50", "pin": PIN}, headers=h)
+    assert err(r)["code"] == "OPERATOR_NUMBER"
+    r = client.post("/bills/airtime", json={"operator_code": "MAXIS", "phone": "+60123456789",
+                                            "amount": "50", "pin": PIN}, headers=h)
+    assert r.status_code == 201, r.text
+    assert balance_of("+249100000103") == Decimal("50.00")
 
 
 def test_billers_cannot_receive_phone_transfers_or_login(client):

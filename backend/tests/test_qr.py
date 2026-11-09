@@ -22,13 +22,33 @@ def setup(client):
     return login_header(client, A), login_header(client, B), login_header(client, M)
 
 
-def test_my_qr_is_random_and_expires_in_60s(client):
+def test_my_qr_is_static(client):
     ha, hb, _ = setup(client)
     q1 = client.post("/qr/my", json={}, headers=hb).json()
     q2 = client.post("/qr/my", json={}, headers=hb).json()
-    assert q1["payload"].startswith("SUDAPAY:1:") and q1["payload"] != q2["payload"]
-    assert 55 <= q1["expires_in"] <= 60
+    assert q1["payload"].startswith("SUDAPAY:1:") and q1["payload"] == q2["payload"]  # same code every time
+    assert q1["expires_in"] > 365 * 24 * 3600
     assert "Fatima" not in q1["payload"] and "+249" not in q1["payload"]  # no personal data inside
+    # other users get their own code
+    assert client.post("/qr/my", json={}, headers=ha).json()["payload"] != q1["payload"]
+
+
+def test_static_qr_can_be_paid_many_times(client):
+    ha, hb, _ = setup(client)
+    qr = client.post("/qr/my", json={}, headers=hb).json()
+    for _ in range(3):
+        r = client.post("/qr/pay", json={"payload": qr["payload"], "amount": "10", "pin": PIN}, headers=ha)
+        assert r.status_code == 201, r.text
+    assert balance_of(B) == Decimal("130.00")
+
+
+def test_qr_with_amount_is_new_and_lasts_15_minutes(client):
+    ha, hb, _ = setup(client)
+    static = client.post("/qr/my", json={}, headers=hb).json()
+    q1 = client.post("/qr/my", json={"amount": "75.00"}, headers=hb).json()
+    q2 = client.post("/qr/my", json={"amount": "75.00"}, headers=hb).json()
+    assert len({static["payload"], q1["payload"], q2["payload"]}) == 3
+    assert 14 * 60 <= q1["expires_in"] <= 15 * 60
 
 
 def test_scan_and_pay_personal_qr_any_amount(client):

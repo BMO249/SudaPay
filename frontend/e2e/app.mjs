@@ -17,11 +17,13 @@ try {
   // the account language is restored at login: make sure it starts in Arabic
   const at = await apiLogin("0911111111");
   await fetch(API + "/users/me/language", { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + at }, body: JSON.stringify({ language: "ar" }) });
-  step("login with demo button (Arabic)");
+  step("login (Arabic)");
   await p.goto(BASE + "/welcome");
   await p.evaluate("localStorage.setItem('sp.lang','ar')");
   await p.goto(BASE + "/login");
-  await p.click("استخدام الحساب التجريبي");
+  await p.fillSelector("input[type=tel]", "0911111111");
+  await p.fillSelector("input[type=password]", "Demo1234");
+  await p.click("تسجيل الدخول");
   await p.waitPath("/home");
   await p.waitText("آخر المعاملات");
   await sleep(800);
@@ -76,9 +78,29 @@ try {
 
   step("My QR");
   await p.goto(BASE + "/receive");
-  await p.waitText("يتجدد خلال");
+  await p.waitText("هذا رمزك الخاص");
   await sleep(500);
   await p.shot("27_myqr");
+  const at2 = await apiLogin("0911111111");
+  const myQr = async () => (await (await fetch(API + "/qr/my", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + at2 }, body: "{}" })).json()).payload;
+  if ((await myQr()) !== (await myQr())) throw new Error("My QR changed");
+  console.log("  My QR is static");
+
+  step("send 20 to a Malaysia number (+60)");
+  await p.goto(BASE + "/send");
+  await sleep(500);
+  await p.selectValue(".phone-row select", "MY");
+  await p.fillSelector("input[type=tel]", "0122222222");
+  await p.click("متابعة");
+  await p.waitText("Aisha Rahman");
+  await p.waitText("+60 12-222 2222");
+  await p.fillSelector("#amount", "20");
+  await p.click("مراجعة وتأكيد");
+  await p.waitText("أكّد بالرقم السري");
+  await p.shot("27b_send_malaysia");
+  for (const d of "246810") await p.click(d);
+  await p.waitText("تم التحويل بنجاح", 10000);
+  console.log("  Malaysia transfer OK");
 
   step("pay a QR made by Fatima (typed code)");
   const ft = await apiLogin("0922222222");

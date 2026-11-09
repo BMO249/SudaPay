@@ -1,6 +1,7 @@
 /* Receive money with a QR code.
-   Personal QR: a new code every 60 seconds (old photos of it stop working).
-   Merchants can also show their printed shop QR (does not expire).
+   My QR: always the same code (it can be printed or shared). The payer types the amount.
+   QR with an amount: a new code for ONE payment, valid 15 minutes.
+   Merchants can also show their shop QR.
    While this page is open we check for new payments every 4 seconds. */
 import QRCode from "qrcode";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -30,7 +31,6 @@ export default function MyQr() {
   const [draft, setDraft] = useState("");
   const [askAmount, setAskAmount] = useState(false);
   const [qr, setQr] = useState<QrOut | null>(null);
-  const [left, setLeft] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const lastBalance = useRef<string | null>(null);
 
@@ -39,7 +39,6 @@ export default function MyQr() {
     try {
       const res = mode === "shop" ? await qrApi.merchant() : await qrApi.my(amount);
       setQr(res);
-      setLeft(res.expires_in);
     } catch (e) {
       setError(errText(e));
     }
@@ -47,17 +46,12 @@ export default function MyQr() {
 
   useEffect(() => { load(); }, [load]);
 
-  // countdown every second (personal QR only)
+  // a QR with an amount ends after 15 minutes: go back to My QR
   useEffect(() => {
-    if (mode === "shop" || !qr) return;
-    const id = window.setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
-    return () => window.clearInterval(id);
-  }, [qr, mode]);
-
-  // the code expired: ask the server for a new one
-  useEffect(() => {
-    if (mode === "personal" && qr && left === 0) load();
-  }, [left, qr, mode, load]);
+    if (!qr?.amount) return;
+    const id = window.setTimeout(() => setAmount(null), qr.expires_in * 1000);
+    return () => window.clearTimeout(id);
+  }, [qr]);
 
   // draw the QR image
   useEffect(() => {
@@ -78,13 +72,13 @@ export default function MyQr() {
           toast(t("myqr.received", { amount: money(diff) }), "ok");
           navigator.vibrate?.([80, 60, 80]);
           notificationsApi.unreadCount().catch(() => {});
-          if (mode === "personal") { setAmount(null); load(); }
+          if (mode === "personal" && amount) setAmount(null); // the one-time code was used
         }
         lastBalance.current = w.balance;
       } catch { /* ignore while offline */ }
     }, 4000);
     return () => window.clearInterval(id);
-  }, [mode, load, toast, t]);
+  }, [mode, amount, toast, t]);
 
   const download = async () => {
     // QR + name + brand band in one image
@@ -102,7 +96,7 @@ export default function MyQr() {
     g.font = "700 34px 'IBM Plex Sans Arabic', sans-serif";
     g.fillText(qr.owner_name, 300, 76);
     g.font = "700 22px 'IBM Plex Sans Arabic', sans-serif";
-    g.fillText(qr.amount ? `${money(qr.amount)} SDG` : "SUDAPAY QR · SUDAN", 300, 660);
+    g.fillText(qr.amount ? `${money(qr.amount)} SDG` : "SUDAPAY QR", 300, 660);
     g.font = "500 18px 'IBM Plex Sans Arabic', sans-serif";
     g.fillText("SudaPay", 300, 710);
     c.toBlob((b) => b && downloadBlob(b, `SudaPay-QR-${qr.owner_name.replace(/\s+/g, "-")}.png`), "image/png");
@@ -133,16 +127,11 @@ export default function MyQr() {
           <div className="qr-inner">
             <canvas ref={canvasRef} width={220} height={220} aria-label="QR code" role="img" style={{ opacity: qr ? 1 : 0.15 }} />
           </div>
-          <div className="qr-band">{qr?.amount ? t("myqr.forAmount", { amount: money(qr.amount) }) : "SUDAPAY QR · SUDAN"}</div>
+          <div className="qr-band">{qr?.amount ? t("myqr.forAmount", { amount: money(qr.amount) }) : "SUDAPAY QR"}</div>
         </div>
-        {mode === "personal" ? (
-          <div className="timer" aria-live="off">
-            {left > 0 ? t("myqr.refreshIn", { seconds: left }) : t("myqr.refreshing")}
-            <div className="timer-bar"><i style={{ width: `${(left / 60) * 100}%` }} /></div>
-          </div>
-        ) : (
-          <p className="small muted" style={{ marginTop: 10 }}>{t("myqr.shopHint")}</p>
-        )}
+        <p className="small muted" style={{ marginTop: 10 }}>
+          {mode === "shop" ? t("myqr.shopHint") : amount ? t("myqr.oneTime") : t("myqr.staticHint")}
+        </p>
         {error && <Notice kind="error">{error}</Notice>}
 
         <div className="row2">
@@ -155,7 +144,6 @@ export default function MyQr() {
             <Button variant="ghost" onClick={() => { setDraft(""); setAskAmount(true); }}>{t("myqr.setAmount")}</Button>
           )
         )}
-        {mode === "personal" && amount && <p className="small muted" style={{ marginTop: 10 }}>{t("myqr.oneTime")}</p>}
         {user && <p className="small muted" style={{ marginTop: 12 }}>{t("myqr.orPhone", { phone: prettyPhone(user.phone_local) })}</p>}
       </div>
 

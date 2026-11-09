@@ -79,8 +79,7 @@ export default function Settings() {
         <InstallCard />
 
         <Notice>
-          <b>{t("settings.about")}</b> · {t("settings.version", { v: "1.0.0" })}<br />
-          {t("privacy.sim")}
+          <b>{t("settings.about")}</b> · {t("settings.version", { v: "1.0.0" })}
         </Notice>
 
         <Button variant="ghost" icon="logout" onClick={() => setAskLogout(true)}>{t("session.logout")}</Button>

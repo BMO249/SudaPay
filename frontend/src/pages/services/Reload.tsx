@@ -4,7 +4,6 @@ import { useNavigate } from "react-router";
 
 import { reloadApi } from "../../api/endpoints";
 import { Button } from "../../components/Button";
-import { Notice } from "../../components/Feedback";
 import { FieldError } from "../../components/Field";
 import { Icon } from "../../components/Icon";
 import { Hero, Screen } from "../../components/Screen";
@@ -12,7 +11,6 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { useErrorText } from "../../lib/errors";
 import { digitsOnly } from "../../lib/format";
 
-const DEMO = import.meta.env.VITE_DEMO_MODE !== "false";
 
 /** "4821773019562048" -> "4821-7730-1956-2048" while typing */
 const groups = (d: string) => d.replace(/(\d{4})(?=\d)/g, "$1-");
@@ -65,12 +63,6 @@ export default function Reload() {
                  onKeyDown={(e) => e.key === "Enter" && code.length === 16 && redeem()} />
         </div>
         <FieldError error={error} />
-        {DEMO && (
-          <button type="button" className="chip" style={{ marginTop: 10, fontFamily: "var(--font)" }}
-                  onClick={() => setCode("4821773019562048")}>
-            {t("reload.demo", { code: "4821-7730-1956-2048" })}
-          </button>
-        )}
 
         <div className="sec-title" style={{ margin: "22px 0 8px" }}><h2>{t("reload.other")}</h2></div>
         <div className="list">
@@ -79,7 +71,6 @@ export default function Reload() {
             <div><div className="who">{t("reload.bank")}</div><div className="when">{t("reload.soon")}</div></div>
           </div>
         </div>
-        <Notice>{t("common.demoMoney")}</Notice>
 
         <div className="bottom-actions">
           <Button loading={busy} disabled={code.length !== 16} onClick={redeem} icon="plus">{t("reload.redeem")}</Button>

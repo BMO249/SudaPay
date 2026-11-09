@@ -6,7 +6,7 @@ import { newClientRef } from "../../api/client";
 import { billsApi, walletApi } from "../../api/endpoints";
 import type { Biller } from "../../api/types";
 import { Button } from "../../components/Button";
-import { EmptyState, Notice, PageLoading } from "../../components/Feedback";
+import { EmptyState, PageLoading } from "../../components/Feedback";
 import { Field, FieldError } from "../../components/Field";
 import { Icon } from "../../components/Icon";
 import type { IconName } from "../../components/Icon";
@@ -90,7 +90,6 @@ export default function Bills() {
         <AmountInput label={t("bills.amount")} value={amount} onChange={setAmount} />
         {wallet && <p className="small muted" style={{ textAlign: "center", marginTop: 8 }}>{t("send.available", { amount: money(wallet.balance) })}</p>}
         <FieldError error={tooMuch ? t("send.notEnough") : null} />
-        <Notice>{t("bills.sim")}</Notice>
         <div className="bottom-actions">
           <Button disabled={!reference || !(n >= 1) || tooMuch} onClick={review}>{t("send.review")}</Button>
         </div>

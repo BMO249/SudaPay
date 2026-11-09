@@ -15,7 +15,7 @@ import { Icon } from "../components/Icon";
 import { Hero, Screen } from "../components/Screen";
 import { useI18n } from "../i18n/I18nProvider";
 import { useErrorText } from "../lib/errors";
-import { isSudanMobile, prettyPhone, time } from "../lib/format";
+import { isMobile, prettyPhone, time } from "../lib/format";
 
 export default function SmsSimulator() {
   const { t, lang } = useI18n();
@@ -25,7 +25,7 @@ export default function SmsSimulator() {
   const [params, setParams] = useSearchParams();
   const fromUrl = params.get("phone") ?? "";
   const [draftPhone, setDraftPhone] = useState(fromUrl || user?.phone_local || "");
-  const phone = fromUrl && isSudanMobile(fromUrl) ? fromUrl : "";
+  const phone = fromUrl && isMobile(fromUrl) ? fromUrl : "";
   const [messages, setMessages] = useState<SmsMessage[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,7 +60,7 @@ export default function SmsSimulator() {
   }, [phone, errText]);
 
   const open = () => {
-    if (isSudanMobile(draftPhone)) {
+    if (isMobile(draftPhone)) {
       count.current = 0;
       setMessages([]);
       setParams({ phone: draftPhone });
@@ -93,7 +93,7 @@ export default function SmsSimulator() {
         {!phone ? (
           <>
             <PhoneField label={t("sms.phone")} value={draftPhone} onChange={setDraftPhone} onEnter={open} autoFocus />
-            <Button onClick={open} disabled={!isSudanMobile(draftPhone)} icon="sms">{t("sms.open")}</Button>
+            <Button onClick={open} disabled={!isMobile(draftPhone)} icon="sms">{t("sms.open")}</Button>
             <div className="card">
               <h2>{t("sms.commands")}</h2>
               <dl className="cmd-list">

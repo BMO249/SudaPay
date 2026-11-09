@@ -48,6 +48,8 @@ export async function launch({ port = 9333, dark = false, width = 390, height = 
   await send("Log.enable");
   await send("DOM.enable");
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
+  // Sudan time zone, so phone fields start with +249 (the tests use Sudan numbers)
+  await send("Emulation.setTimezoneOverride", { timezoneId: process.env.TZ_ID || "Africa/Khartoum" });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
 
   const evaluate = async (expr) => {
@@ -97,9 +99,16 @@ export async function launch({ port = 9333, dark = false, width = 390, height = 
       await sleep(100);
     },
     async fillSelector(sel, value) {
+      for (let i = 0; i < 40 && !(await evaluate(`!!document.querySelector(${JSON.stringify(sel)})`)); i++) await sleep(100);
       await evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)});
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(value)});
         el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+      await sleep(150);
+    },
+    async selectValue(sel, value) {
+      await evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)});
+        Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, ${JSON.stringify(value)});
+        el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
       await sleep(150);
     },
     async setFiles(selector, files) {

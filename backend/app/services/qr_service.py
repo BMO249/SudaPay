@@ -6,9 +6,10 @@ It contains no name, no phone and no amount. The server looks the code up
 in qr_codes, so a QR cannot be changed or faked by editing the image.
 
 Two kinds:
-- Personal QR: expires after 60 seconds and works once if it has an amount.
-  The app asks for a new one every minute, so a photo of an old QR is useless.
-- Merchant QR: printed at the shop, valid for years, reusable.
+- Static QR (My QR and the shop QR): the same code every time, valid for years,
+  can be paid many times. The payer types the amount. It can be printed or shared.
+- QR with a fixed amount: works for ONE payment and only for 15 minutes,
+  so the same amount cannot be taken twice.
 """
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -34,13 +35,15 @@ def _new_payload() -> str:
 
 
 def create_personal_qr(db: Session, user: User, amount: Decimal | None) -> QRCode:
-    if amount is not None:
-        transfer_service.check_amount(amount)
+    """No amount: the user's static QR (always the same). With amount: a new one-time QR."""
+    if amount is None:
+        return get_or_create_static_qr(db, user)
+    transfer_service.check_amount(amount)
     qr = QRCode(
         wallet_id=user.wallet.wallet_id,
         qr_code=_new_payload(),
         amount=amount,
-        expires_at=_now() + timedelta(seconds=settings.QR_TTL_SECONDS),
+        expires_at=_now() + timedelta(minutes=settings.QR_AMOUNT_MINUTES),
     )
     db.add(qr)
     db.commit()
@@ -48,13 +51,11 @@ def create_personal_qr(db: Session, user: User, amount: Decimal | None) -> QRCod
     return qr
 
 
-def get_or_create_merchant_qr(db: Session, merchant: User) -> QRCode:
-    """The merchant's printed (static) QR. Same code every time until it expires."""
-    if not merchant.is_merchant:
-        raise AppError("NOT_A_MERCHANT", "Only merchant accounts have a shop QR.", 403)
+def get_or_create_static_qr(db: Session, user: User) -> QRCode:
+    """The user's static QR. Same code every time; a new one is made only near the end."""
     qr = db.scalar(
         select(QRCode)
-        .where(QRCode.wallet_id == merchant.wallet.wallet_id,
+        .where(QRCode.wallet_id == user.wallet.wallet_id,
                QRCode.amount.is_(None),
                QRCode.expires_at > _now() + timedelta(days=30))
         .order_by(QRCode.expires_at.desc())
@@ -62,15 +63,22 @@ def get_or_create_merchant_qr(db: Session, merchant: User) -> QRCode:
     )
     if qr is None:
         qr = QRCode(
-            wallet_id=merchant.wallet.wallet_id,
+            wallet_id=user.wallet.wallet_id,
             qr_code=_new_payload(),
             amount=None,
-            expires_at=_now() + timedelta(days=settings.MERCHANT_QR_DAYS),
+            expires_at=_now() + timedelta(days=settings.STATIC_QR_DAYS),
         )
         db.add(qr)
         db.commit()
         db.refresh(qr)
     return qr
+
+
+def get_or_create_merchant_qr(db: Session, merchant: User) -> QRCode:
+    """The shop QR to print. Merchants only. It is the same code as their static QR."""
+    if not merchant.is_merchant:
+        raise AppError("NOT_A_MERCHANT", "Only merchant accounts have a shop QR.", 403)
+    return get_or_create_static_qr(db, merchant)
 
 
 def resolve(db: Session, payer: User, payload: str, lock: bool = False) -> tuple[QRCode, User]:
@@ -121,8 +129,8 @@ def pay(
         db, sender_wallet_id=payer.wallet.wallet_id, receiver_wallet_id=qr.wallet_id,
         amount=amount, tx_type="qr_payment", note=note, client_ref=client_ref, commit=False,
     )
-    # 4. a personal QR with an amount is single use: expire it in the same transaction
-    if qr.amount is not None and not owner.is_merchant:
+    # 4. a QR with an amount is single use: expire it in the same transaction
+    if qr.amount is not None:
         qr.expires_at = _now()
     db.commit()
     return tx

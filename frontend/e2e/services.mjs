@@ -88,6 +88,9 @@ try {
   await p.waitText("Payment successful", 10000);
 
   step("new request + split bill");
+  // earlier test runs leave open requests (max 20): cancel them first
+  const ahmedTk = await tokenOf("0911111111");
+  for (const r of await api("/requests?box=outgoing&status=pending", ahmedTk)) await api(`/requests/${r.request_id}/cancel`, ahmedTk, {});
   await p.goto(BASE + "/requests");
   await p.click("Request money");
   await p.evaluate(`(() => { const el = document.querySelector('.sheet input[type=tel]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'0933333333'); el.dispatchEvent(new Event('input',{bubbles:true})); })()`);

@@ -27,6 +27,8 @@ where the finished system is different, so the report can match the code.
 - Daily sending limit (1,000,000 SDG).
 - Retry protection: the same payment cannot run twice.
 - Installable app (PWA) that opens offline, dark mode.
+- Malaysia mobile numbers (+60) next to Sudan numbers (+249): register, log in, send between the two countries, SMS, airtime for Maxis, CelcomDigi and U Mobile.
+- Fixed My QR (like a printed QR), one-time QR with an amount.
 
 ## Numbers you can use in the report
 
@@ -34,7 +36,7 @@ where the finished system is different, so the report can match the code.
 |---|---|
 | API endpoints | 44 |
 | Database tables | 10 |
-| Backend tests | 147, all passing (16 of them are security tests) |
+| Backend tests | 172, all passing (16 security tests, 21 Malaysia number tests) |
 | End-to-end test files | 4 (registration, app, services, PWA) |
 | Concurrency test | 10 payments of 300 SDG at the same moment from a wallet with 1,000 SDG: exactly 3 succeed, balance 100 SDG |
 | Deadlock test | 30 payments in opposite directions at the same moment: no deadlock, no money lost |
@@ -51,7 +53,7 @@ where the finished system is different, so the report can match the code.
 | FR3 Cash Reload | `pages/services/Reload.tsx`, `services/reload_service.py` |
 | FR4 Send money | `pages/app/Send.tsx`, `services/transfer_service.py` |
 | FR5 QR payment | `pages/app/Scan.tsx`, `services/qr_service.py` |
-| FR6 Receive by QR | `pages/app/MyQr.tsx`, `POST /qr/my` (60 second refresh) |
+| FR6 Receive by QR | `pages/app/MyQr.tsx`, `POST /qr/my` (fixed code, one-time code with an amount) |
 | FR7 Transaction history and receipt | `pages/app/Activity.tsx`, `pages/app/TxDetail.tsx` |
 | NFR4 Arabic and English, RTL | `i18n/`, logical CSS properties |
 | NFR5 Dashboard under 3 s | measured in `frontend/e2e/pwa.mjs` |
@@ -59,8 +61,8 @@ where the finished system is different, so the report can match the code.
 | NFR7 Hashed passwords and PINs | `app/security.py` (bcrypt, see above) |
 | NFR8 OTP expires in 5 minutes | `services/otp_service.py` |
 | NFR9 Logout after 10 minutes idle | `auth/AuthProvider.tsx` |
-| NFR10 QR refresh every 60 s | `services/qr_service.py`, `pages/app/MyQr.tsx` |
+| NFR10 QR safety (changed: My QR is now fixed, a QR with an amount works once within 15 minutes) | `services/qr_service.py`, `pages/app/MyQr.tsx` |
 | NFR11 Voucher used once | `UNIQUE (serial_code)`, row lock in `reload_service.py` |
 | NFR12 Balance never below zero | `CHECK (balance >= 0)`, locks, concurrency tests |
 | NFR13 Clear error messages | error codes translated in `i18n/` |
-| NFR15 Demo money | notices on Welcome, Privacy, Settings, receipts |
+| NFR15 Demo money (changed: the notices were removed from the site; balances still have no real value) | `WELCOME_BALANCE` in `config.py` |

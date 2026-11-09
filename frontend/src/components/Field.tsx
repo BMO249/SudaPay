@@ -3,7 +3,9 @@ import { useId, useState } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 
 import { useI18n } from "../i18n/I18nProvider";
-import { digitsOnly } from "../lib/format";
+import { COUNTRIES, digitsOnly } from "../lib/format";
+import type { Country } from "../lib/format";
+import { storage } from "../lib/storage";
 import { Icon } from "./Icon";
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -65,30 +67,84 @@ type PhoneProps = {
   onEnter?: () => void;
 };
 
-/** Sudan phone: shows +249 and accepts 0912345678 or 912345678 */
+/* Flags drawn inline (no image files). */
+function Flag({ country }: { country: Country }) {
+  if (country === "MY") {
+    return (
+      <svg width="20" height="14" viewBox="0 0 28 14" aria-hidden="true">
+        {[0, 2, 4, 6, 8, 10, 12].map((y) => <rect key={y} y={y} width="28" height="1" fill="#CC0001" />)}
+        {[1, 3, 5, 7, 9, 11, 13].map((y) => <rect key={y} y={y} width="28" height="1" fill="#fff" />)}
+        <rect width="14" height="8" fill="#010066" />
+        <circle cx="5.2" cy="4" r="3" fill="#FC0" /><circle cx="6.1" cy="4" r="2.5" fill="#010066" />
+        <circle cx="10" cy="4" r="1.4" fill="#FC0" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="20" height="14" viewBox="0 0 30 20" aria-hidden="true">
+      <rect width="30" height="20" fill="#fff" /><rect width="30" height="6.67" fill="#D21034" />
+      <rect y="13.33" width="30" height="6.67" fill="#141414" /><path d="M0 0L11 10L0 20Z" fill="#007229" />
+    </svg>
+  );
+}
+
+const COUNTRY_KEY = "sp.country";
+
+/** First choice: the last country used on this device, else a guess from the time zone. */
+function defaultCountry(): Country {
+  const saved = storage.get(COUNTRY_KEY);
+  if (saved === "SD" || saved === "MY") return saved;
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz === "Asia/Kuala_Lumpur" || tz === "Asia/Kuching") return "MY";
+  } catch { /* old browser */ }
+  return "SD";
+}
+
+/** Phone number with a country choice (Sudan +249 or Malaysia +60).
+    onChange gives: Sudan "0912345678" (as typed), Malaysia "+60123456789".
+    Both forms are accepted by the server. */
 export function PhoneField({ label, value, onChange, error, hint, autoFocus, onEnter }: PhoneProps) {
   const id = useId();
+  const { t } = useI18n();
+  const [picked, setPicked] = useState<Country>(() => (value.startsWith("+60") ? "MY" : defaultCountry()));
+  // a typed number tells its country (+60... = Malaysia); the choice matters only when empty
+  const country: Country = value ? (value.startsWith("+60") ? "MY" : "SD") : picked;
+  const shown = country === "MY" ? (value ? "0" + value.slice(3) : "") : value;
+
+  const emit = (typed: string, c: Country) => {
+    const d = digitsOnly(typed, COUNTRIES[c].maxLocal);
+    if (c === "MY") onChange(d ? "+60" + d.replace(/^0/, "") : "");
+    else onChange(d);
+  };
+  const choose = (c: Country) => {
+    setPicked(c);
+    storage.set(COUNTRY_KEY, c);
+    emit(shown, c);
+  };
+
   return (
     <div className={`field ${error ? "has-error" : ""}`}>
       <label htmlFor={id}>{label}</label>
       <div className="phone-row">
-        <span className="cc" aria-hidden="true">
-          <svg width="20" height="14" viewBox="0 0 30 20" aria-hidden="true">
-            <rect width="30" height="20" fill="#fff" /><rect width="30" height="6.67" fill="#D21034" />
-            <rect y="13.33" width="30" height="6.67" fill="#141414" /><path d="M0 0L11 10L0 20Z" fill="#007229" />
-          </svg>
-          +249
+        <span className="cc">
+          <Flag country={country} />
+          <select aria-label={t("common.country")} value={country}
+                  onChange={(e) => choose(e.target.value as Country)}>
+            <option value="SD">{COUNTRIES.SD.code}</option>
+            <option value="MY">{COUNTRIES.MY.code}</option>
+          </select>
         </span>
         <input
           id={id}
           type="tel"
           inputMode="numeric"
           autoComplete="tel-national"
-          placeholder="0912345678"
-          value={value}
+          placeholder={COUNTRIES[country].example}
+          value={shown}
           autoFocus={autoFocus}
           aria-invalid={!!error}
-          onChange={(e) => onChange(digitsOnly(e.target.value, 10))}
+          onChange={(e) => emit(e.target.value, country)}
           onKeyDown={(e) => e.key === "Enter" && onEnter?.()}
         />
       </div>

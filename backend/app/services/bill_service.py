@@ -70,7 +70,10 @@ def topup_airtime(
         raise AppError("BILLER_NOT_FOUND", "This is not a mobile operator.", 404)
     normalized = normalize_phone(phone)
     if normalized is None:
-        raise AppError("INVALID_PHONE", "Enter a valid Sudan mobile number, for example 0912345678.")
+        raise AppError("INVALID_PHONE", "Enter a valid mobile number, for example 0912345678 or +60123456789.")
+    # each operator has a pattern for its numbers, e.g. Zain: ^\+249 ... Maxis: ^\+60 ...
+    if not re.fullmatch(biller.reference_pattern, normalized):
+        raise AppError("OPERATOR_NUMBER", "This number does not belong to this operator's country.")
 
     return transfer_service.pay_with_pin(
         db, user, receiver_wallet_id=biller.wallet_id, amount=amount, pin=pin,

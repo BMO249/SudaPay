@@ -1,7 +1,7 @@
 {
   "name": "SudaPay - Digital wallet for Sudan",
   "short_name": "SudaPay",
-  "description": "Send money, pay with QR, pay bills and reload with cash. Demo money only.",
+  "description": "Send money, pay with QR, pay bills and reload with cash. In Sudan and Malaysia.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/?source=pwa",

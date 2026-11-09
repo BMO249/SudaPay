@@ -9,7 +9,7 @@ import { PhoneField } from "../../components/Field";
 import { Hero, Screen, Steps } from "../../components/Screen";
 import { useI18n } from "../../i18n/I18nProvider";
 import { useErrorText } from "../../lib/errors";
-import { isSudanMobile } from "../../lib/format";
+import { isMobile } from "../../lib/format";
 import { useReg } from "./RegisterFlow";
 
 export default function PhoneStep() {
@@ -24,7 +24,7 @@ export default function PhoneStep() {
 
   const submit = async () => {
     setTaken(false);
-    if (!isSudanMobile(phone)) {
+    if (!isMobile(phone)) {
       setError(t("val.phone"));
       return;
     }

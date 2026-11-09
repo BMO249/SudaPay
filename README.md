@@ -20,7 +20,7 @@ Final year project, City University Malaysia.
 | Login | Phone and password. The account locks for 15 minutes after 5 wrong tries. Auto logout after 10 minutes without activity. |
 | Dashboard | Balance (can be hidden), quick actions, services, latest transactions, notification bell with a counter. |
 | Send money | Type a phone number, see the name of the person, amount, note, PIN, receipt. Both people get a notification. |
-| QR | Scan a code with the camera to pay. My QR changes every 60 seconds and can ask for a fixed amount. Merchants have a printed shop QR. |
+| QR | Scan a code with the camera to pay. My QR is fixed (it can be printed or shared). A QR with a fixed amount works for one payment within 15 minutes. Merchants have a shop QR. |
 | Cash Reload | An agent takes cash and gives a 16-digit voucher code. The customer types it to add money. Each code works once. |
 | Bills and airtime | Electricity (with a prepaid meter token), water, internet, TV. Airtime for Zain, MTN and Sudani. |
 | Requests | Ask someone for money, pay or decline a request, split a bill equally. |
@@ -39,7 +39,7 @@ Final year project, City University Malaysia.
 | Database | PostgreSQL 17 |
 | Security | bcrypt for passwords, PINs and SMS codes; JWT tokens (15 minutes) |
 | QR | `qrcode` (draw), `jsqr` (read from the camera) |
-| Tests | pytest (147 backend tests), end-to-end tests with headless Edge |
+| Tests | pytest (172 backend tests), end-to-end tests with headless Edge |
 
 ## Project folders
 
@@ -124,6 +124,7 @@ All demo accounts use the password `Demo1234` and the PIN `246810`.
 | Customer | 0922222222 | Fatima Osman |
 | Customer | 0933333333 | Sara Babiker |
 | Customer | 0944444444 | Mohammed Idris |
+| Customer (Malaysia) | +60 12-222 2222 (choose 🇲🇾 +60, type 0122222222) | Aisha Rahman |
 | Merchant | 0955555555 | Al-Amal Market |
 | Merchant | 0966666666 | Nile Pharmacy |
 | Agent | 0977777777 | Omdurman Souq Agent |

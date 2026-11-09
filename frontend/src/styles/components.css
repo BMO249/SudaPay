@@ -146,6 +146,10 @@ h2 { font-size: 17px; font-weight: 700; }
   padding: 0 12px; display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 14px;
   border-inline-end: 1.5px solid var(--line); color: var(--ink); background: var(--bg);
 }
+.phone-row .cc select {
+  border: none; background: transparent; color: var(--ink); font: inherit; padding: 12px 2px; min-height: 48px;
+  cursor: pointer; outline: none; appearance: auto; width: auto;
+}
 .phone-row input {
   flex: 1; border: none !important; box-shadow: none !important; padding: 13px 14px; font-family: var(--mono);
   font-size: 16px; letter-spacing: .5px; background: transparent; min-height: 50px; outline: none;
