@@ -114,6 +114,17 @@ Open http://localhost:5173. To test on a phone in the same Wi-Fi, open
 `http://<your-computer-IP>:5173`. The camera needs HTTPS on a phone, so use
 "Scan from a photo" there, or the deployed version.
 
+## Real accounts or demo accounts
+
+The database can start in two ways:
+
+- **Real use** (no test accounts): `seed.py --no-demo` adds only the SudaPay revenue
+  wallet and the billers. Register in the app, then make your account the owner:
+  `.venv\Scripts\python.exe scripts\make_owner.py <your phone>`.
+  The owner has a normal wallet and opens the owner dashboard from Home.
+  From the dashboard the owner can make an account an agent or a merchant.
+- **Demo data**: `seed.py` adds the accounts below (used by the end-to-end tests).
+
 ## Demo accounts
 
 All demo accounts use the password `Demo1234` and the PIN `246810`.

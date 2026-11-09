@@ -9,7 +9,7 @@ services:
     buildCommand: pip install -r requirements.txt
     # 1) create the tables if the database is empty and add demo data (deletes nothing)
     # 2) start the API
-    startCommand: python scripts/setup_db.py --seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: python scripts/setup_db.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     autoDeploy: true             # every git push to main deploys again
     envVars:

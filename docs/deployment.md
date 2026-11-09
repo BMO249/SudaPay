@@ -103,9 +103,9 @@ themselves. Installed apps show "A new version of SudaPay is ready".
 | Where | Variable | Demo value | Real launch |
 |---|---|---|---|
 | Render | `SMS_SIMULATOR_ENABLED` | `true` | `false` (a real SMS gateway calls `/api/v1/sms/inbound`) |
-| Render | start command | `setup_db.py --seed` | `setup_db.py` (no demo accounts) |
+| Render | start command | `setup_db.py` (no demo accounts; add `--seed` for demo data) | same |
 | Render | `MERCHANT_FEE_PERCENT` | `0` | for example `1.0` |
-| Vercel | `VITE_DEMO_MODE` | not set | `false` (hides the demo login button) |
+
 
 A real launch also needs a paid plan without sleep, daily database backups,
 a real SMS gateway, a real identity check service, and approval from the

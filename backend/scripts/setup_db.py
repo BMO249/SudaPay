@@ -1,7 +1,8 @@
 """Prepare a database for SudaPay.
 
 - If the tables do not exist yet: create them from docs/sudapay_schema.sql.
-- With --seed: add the demo accounts and data (only what is missing).
+- Always: add what the system needs (SudaPay revenue wallet, billers).
+- With --seed: also add the demo accounts and data (only what is missing).
 
 It never deletes anything, so it is safe to run on every server start.
 On Render the start command runs it before the API starts.
@@ -32,10 +33,9 @@ def main(seed: bool) -> None:
         print("Tables already exist. Nothing to create.")
         print("(An old database from before v5 needs the files in docs/migrations.)")
 
-    if seed:
-        import seed as demo
+    import seed as data
 
-        demo.main()
+    data.main(demo=seed)  # without --seed: no demo people, only system accounts
 
 
 if __name__ == "__main__":

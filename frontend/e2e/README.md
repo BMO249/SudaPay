@@ -16,7 +16,8 @@ They use only Node.js. No test library is installed.
 ## How to run
 
 1. Start the backend: `cd backend` then `.venv\Scripts\python.exe -m uvicorn app.main:app`
-2. Make sure the demo data exists: `.venv\Scripts\python.exe seed.py`
+2. Use a database with the demo data: `.venv\Scripts\python.exe seed.py`.
+   Do not run these tests on a database with real accounts: they create test users.
 3. Start the frontend: `cd frontend` then `npm run dev`
 4. In another terminal: `cd frontend` then `npm run e2e`
 
