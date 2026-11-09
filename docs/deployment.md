@@ -39,7 +39,7 @@ The files that make this work are already in the repository:
 ## Step 1: Database on Neon
 
 1. Go to neon.tech and sign up with GitHub.
-2. Create a project. Name: `sudapay`. Region: Europe (Frankfurt), the closest to Sudan.
+2. Create a project. Name: `sudapay`. Region: **AWS Asia Pacific (Singapore)**, the same region as the Render server.
 3. On the dashboard, open **Connect** and copy the **connection string**.
    It looks like `postgresql://user:password@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require`.
 4. Keep this string secret. It is the key to your database.
@@ -50,16 +50,18 @@ You do not need to create the tables. The backend does it on its first start.
 
 1. Go to render.com and sign up with GitHub.
 2. Click **New**, then **Blueprint**, and choose the SudaPay repository.
-3. Render reads `render.yaml` and asks for two values:
+3. Render reads `render.yaml` and asks for three values:
    - `DATABASE_URL`: paste the Neon connection string from step 1.
    - `CORS_ORIGINS`: write `https://sudapay.vercel.app` for now. You fix it in step 4.
+   - `OWNER_PHONE`: your phone number with the country code, for example `+60123456789`.
+     When you register with this number, your account becomes the owner.
 4. Click **Apply**. The first build takes 3 to 5 minutes.
 5. Open `https://sudapay-api.onrender.com/health` (use the address Render shows
    if the name was taken). You should see:
    `{"status":"ok","database":"connected"}`
 6. Open `https://sudapay-api.onrender.com/docs` to see the API.
 
-On the first start the log shows `Created all tables` and the demo accounts.
+On the first start the log shows `Created all tables`. There are no demo accounts.
 
 ## Step 3: Frontend on Vercel
 
@@ -81,9 +83,11 @@ On the first start the log shows `Created all tables` and the demo accounts.
 ## Step 5: Test on a phone
 
 1. Open the Vercel address on your phone.
-2. Log in with the demo account: `0911111111`, password `Demo1234`, PIN `246810`.
-3. Open **Scan**. The browser asks for the camera. Allow it.
-4. Open **My QR** on a second phone (or a computer) and scan it.
+2. Register with the number you put in `OWNER_PHONE`. The code is in "SudaPay messages"
+   (the link is on the code screen). Your account is the owner: Home shows the owner dashboard.
+3. Register a second account (a second phone or a friend) to test transfers.
+   From the owner dashboard you can make it an agent (Cash Reload) or a merchant.
+4. Open **Scan**. The browser asks for the camera. Allow it, and scan **My QR** of the other account.
 5. Install the app: Android Chrome shows **Install**. On iPhone: Share, then
    **Add to Home Screen**.
 

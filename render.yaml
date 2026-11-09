@@ -5,9 +5,10 @@ services:
     name: sudapay-api            # the URL becomes https://sudapay-api.onrender.com (if the name is free)
     runtime: python
     plan: free
+    region: singapore            # closest to Malaysia (also fine for Sudan)
     rootDir: backend
     buildCommand: pip install -r requirements.txt
-    # 1) create the tables if the database is empty and add demo data (deletes nothing)
+    # 1) create the tables if the database is empty, add the system accounts (no demo people)
     # 2) start the API
     startCommand: python scripts/setup_db.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
@@ -23,6 +24,8 @@ services:
         sync: false
       - key: ENV
         value: production
+      - key: OWNER_PHONE         # your phone, e.g. +60123456789: this account becomes the owner
+        sync: false
       - key: SMS_SIMULATOR_ENABLED
         value: "true"            # demo: keep the SMS Simulator. Set "false" for a real launch.
       - key: MERCHANT_FEE_PERCENT

@@ -36,6 +36,25 @@ def main(seed: bool) -> None:
     import seed as data
 
     data.main(demo=seed)  # without --seed: no demo people, only system accounts
+    promote_owner()
+
+
+def promote_owner() -> None:
+    """If the owner (OWNER_PHONE) has already registered, make sure the account is the owner."""
+    from sqlalchemy import update
+
+    from app.config import settings
+    from app.models import User
+
+    if not settings.OWNER_PHONE:
+        return
+    with engine.begin() as conn:
+        done = conn.execute(
+            update(User).where(User.phone_number == settings.OWNER_PHONE, User.role.in_(["customer", "agent"]))
+            .values(role="admin", is_merchant=False)
+        ).rowcount
+    if done:
+        print("The owner account is ready.")
 
 
 if __name__ == "__main__":

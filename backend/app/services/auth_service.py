@@ -47,6 +47,8 @@ def register_user(db: Session, data: RegisterIn) -> User:
         # Identity check is SIMULATED: the ID photos and selfie are checked in the
         # browser only and never sent or stored. See docs/security-limitations.md.
         is_verified=True,
+        # the owner's number is set on the server (OWNER_PHONE), never from the website
+        role="admin" if settings.OWNER_PHONE and phone == settings.OWNER_PHONE else "customer",
     )
     db.add(user)
     db.flush()  # creates user.user_id

@@ -8,6 +8,8 @@ from decimal import Decimal
 
 from dotenv import load_dotenv
 
+from app.utils.phone import normalize_phone
+
 load_dotenv()
 
 
@@ -96,6 +98,11 @@ class Settings:
     # The simulator pages (/sms/inbound without a carrier secret, /sms/inbox).
     # Turn this off for a real launch, where a real SMS gateway calls /sms/inbound.
     SMS_SIMULATOR_ENABLED: bool = os.getenv("SMS_SIMULATOR_ENABLED", "true").lower() == "true"
+
+    # --- owner ---
+    # The phone number of the SudaPay owner, e.g. +60123456789. When this number registers
+    # (or at the next server start) the account becomes the owner (role admin).
+    OWNER_PHONE: str | None = normalize_phone(os.getenv("OWNER_PHONE", "") or "")
 
 
 settings = Settings()

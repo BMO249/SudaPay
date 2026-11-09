@@ -65,3 +65,26 @@ def test_seed_without_demo_people():
         roles = dict(s.execute(select(User.role, func.count()).group_by(User.role)).all())
         assert roles == {"system": 1, "biller": 10}
         assert s.scalar(select(func.count()).select_from(Biller)) == 10
+
+
+def test_owner_phone_setting_makes_the_owner(client, monkeypatch):
+    from app.config import settings
+    from tests.helpers import register
+
+    monkeypatch.setattr(settings, "OWNER_PHONE", "+60123456789")
+    me = register(client, phone="+60123456789", email="owner@example.com")
+    assert me["user"]["role"] == "admin"
+    other = register(client, phone="0922222222", email="other@example.com")
+    assert other["user"]["role"] == "customer"
+
+
+def test_owner_phone_promotes_at_server_start(monkeypatch):
+    import importlib
+
+    from app.config import settings
+
+    make_user(OWNER, "Mohamed Owner")
+    monkeypatch.setattr(settings, "OWNER_PHONE", OWNER)
+    importlib.import_module("scripts.setup_db").promote_owner()
+    with SessionLocal() as s:
+        assert s.scalar(select(User.role).where(User.phone_number == OWNER)) == "admin"
