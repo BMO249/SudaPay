@@ -1,8 +1,10 @@
 /* 6-digit PIN: dots + number pad. Also works with the keyboard.
-   A finger or mouse presses on pointer DOWN (instant). onClick with detail 0 is a
-   keyboard Enter/Space on a focused key, so each press counts exactly once.
+   A finger or mouse presses on pointer DOWN (instant). The click that the phone sends
+   right after the same touch is ignored, so each press counts exactly once.
+   A click with no touch before it (keyboard Enter/Space, screen readers) still works.
    Calls onComplete when 6 digits are entered. */
 import { useEffect, useRef } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 
 import { useI18n } from "../i18n/I18nProvider";
 import { Icon } from "./Icon";
@@ -22,6 +24,9 @@ export function PinPad({ value, onChange, onComplete, error = false, disabled = 
   // the newest value, also between two fast taps (before React draws again)
   const current = useRef(value);
   current.current = value;
+  const lastTouch = useRef(0);
+  const down = (fn: () => void) => (e: ReactPointerEvent) => { e.preventDefault(); lastTouch.current = Date.now(); fn(); };
+  const click = (fn: () => void) => () => { if (Date.now() - lastTouch.current > 800) fn(); };
 
   const press = (d: string) => {
     if (disabled || current.current.length >= length) return;
@@ -55,14 +60,14 @@ export function PinPad({ value, onChange, onComplete, error = false, disabled = 
       </div>
       <div className="pad">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-          <button type="button" key={d} onPointerDown={(e) => { e.preventDefault(); press(d); }}
-                  onClick={(e) => e.detail === 0 && press(d)} disabled={disabled}>{d}</button>
+          <button type="button" key={d} onPointerDown={down(() => press(d))}
+                  onClick={click(() => press(d))} disabled={disabled}>{d}</button>
         ))}
         <button type="button" className="blank" tabIndex={-1} aria-hidden="true" />
-        <button type="button" onPointerDown={(e) => { e.preventDefault(); press("0"); }}
-                onClick={(e) => e.detail === 0 && press("0")} disabled={disabled}>0</button>
-        <button type="button" onPointerDown={(e) => { e.preventDefault(); del(); }}
-                onClick={(e) => e.detail === 0 && del()} disabled={disabled} aria-label={lang === "ar" ? "حذف" : "Delete"}>
+        <button type="button" onPointerDown={down(() => press("0"))}
+                onClick={click(() => press("0"))} disabled={disabled}>0</button>
+        <button type="button" onPointerDown={down(del)}
+                onClick={click(del)} disabled={disabled} aria-label={lang === "ar" ? "حذف" : "Delete"}>
           <Icon name="arrl" />
         </button>
       </div>
