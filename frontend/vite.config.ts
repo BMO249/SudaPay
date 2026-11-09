@@ -1,3 +1,4 @@
+import basicSsl from '@vitejs/plugin-basic-ssl'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -6,12 +7,14 @@ import { defineConfig } from 'vite'
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+// "npm run dev:phone" = HTTPS on port 5174, so the phone camera works over Wi-Fi
+// (the phone shows a certificate warning once, because the certificate is made on this PC)
+export default defineConfig(({ mode }) => ({
+  plugins: mode === 'phone' ? [react(), basicSsl()] : [react()],
   server: {
     // host: true lets a phone on the same Wi-Fi open the app (http://<pc-ip>:5173)
     host: true,
-    port: 5173,
+    port: mode === 'phone' ? 5174 : 5173,
     // a temporary HTTPS link (Cloudflare tunnel) to test the camera on a phone
     allowedHosts: ['.trycloudflare.com'],
     // In development the browser calls /api on the Vite server, and Vite
@@ -31,4 +34,4 @@ export default defineConfig({
       '/health': 'http://127.0.0.1:8000',
     },
   },
-})
+}))
