@@ -182,6 +182,31 @@ try {
   await p.click("Save new password");
   await p.waitPath("/login");
   await p.waitText("Password changed");
+
+  step("pay at shop: Ahmed shows a code, Al-Amal Market collects 40");
+  await loginAs("0911111111");
+  await p.goto(BASE + "/pay-shop");
+  await p.waitText("Enter your PIN");
+  for (const d of "246810") await p.click(d);
+  await p.waitText("Show this code to the cashier");
+  await sleep(500);
+  await p.shot("53_pay_at_shop");
+  const ahmedTk2 = await tokenOf("0911111111");
+  const shopCode = (await api("/qr/paycode", ahmedTk2, { pin: "246810" })).payload; // a second code (the screen's code is now replaced)
+  await loginAs("0955555555");
+  await p.click("Collect payment");
+  await p.waitPath("/collect");
+  await p.fillSelector("#amount", "40");
+  await p.click("Scan the customer's code");
+  await p.waitText("Collect 40.00 SDG");
+  await p.click("Type the code");
+  await p.fillSelector("input[dir=ltr]", shopCode);
+  await p.click("Check code");
+  await p.waitPath("/tx/", 10000).catch(() => {});
+  await p.waitText("Ahmed Hassan", 10000);
+  await p.shot("54_collect_done");
+  const reuse = await api("/qr/collect", await tokenOf("0955555555"), { payload: shopCode, amount: "40", client_ref: "e2e-reuse-" + Date.now() });
+  if (reuse.error?.code !== "QR_EXPIRED") throw new Error("a pay code worked twice: " + JSON.stringify(reuse));
   console.log("SERVICES OK");
 } catch (e) {
   console.log("FAILED:", e.message);

@@ -19,6 +19,8 @@ import Splash from "./pages/Splash";
 // Every other screen is downloaded only when it is opened.
 const Activity = lazy(() => import("./pages/app/Activity"));
 const MyQr = lazy(() => import("./pages/app/MyQr"));
+const PayAtShop = lazy(() => import("./pages/app/PayAtShop"));
+const Collect = lazy(() => import("./pages/app/Collect"));
 const Notifications = lazy(() => import("./pages/app/Notifications"));
 const Scan = lazy(() => import("./pages/app/Scan"));
 const Settings = lazy(() => import("./pages/app/Settings"));
@@ -70,6 +72,8 @@ export default function App() {
                       <Route path="/activity" element={<Activity />} />
                       <Route path="/receive" element={<MyQr />} />
                     </Route>
+                    <Route path="/pay-shop" element={<PayAtShop />} />
+                    <Route path="/collect" element={<Collect />} />
                     <Route path="/reload" element={<Reload />} />
                     <Route path="/bills" element={<Bills />} />
                     <Route path="/airtime" element={<Airtime />} />

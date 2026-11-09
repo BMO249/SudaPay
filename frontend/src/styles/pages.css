@@ -89,7 +89,7 @@ svg.ic.inline { display: inline-block; vertical-align: -3px; }
 [dir="rtl"] .asset-amt { text-align: end; }
 .asset-amt small { font-size: 16px; font-weight: 500; opacity: .85; }
 .quick {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--card); border-radius: 18px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--card); border-radius: 18px;
   padding: 16px 8px; box-shadow: 0 6px 20px rgba(20,20,20,.10); margin: -46px 20px 0; position: relative; z-index: 2;
 }
 .quick a { text-decoration: none; font-size: 11.5px; font-weight: 600; color: var(--ink); text-align: center; line-height: 1.35; }
@@ -98,6 +98,7 @@ svg.ic.inline { display: inline-block; vertical-align: -3px; }
 .quick .q1 b { background: linear-gradient(140deg, #FBE3E8, #F6C9D3); color: var(--red); }
 .quick .q2 b { background: linear-gradient(140deg, #E2F2E8, #C6E8D3); color: var(--green); }
 .quick .q3 b { background: linear-gradient(140deg, #EFEFEF, #DCDCDC); color: var(--black); }
+.quick .q4 b { background: linear-gradient(140deg, #FFF1D6, #FBDFA6); color: #8A5A00; }
 .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .svc {
   background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 14px 6px; text-align: center;
@@ -132,7 +133,9 @@ svg.ic.inline { display: inline-block; vertical-align: -3px; }
   position: relative; margin: 20px auto 0; width: 100%; max-width: 300px; aspect-ratio: 1; border-radius: 22px;
   background: var(--black); overflow: hidden; display: flex; align-items: center; justify-content: center; color: #9AA0A8;
 }
-.scan-view video { width: 100%; height: 100%; object-fit: cover; }
+.scan-view { isolation: isolate; transform: translateZ(0); }
+.scan-view video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s; }
+.scan-view video.on { opacity: 1; }
 .scan-frame { position: absolute; inset: 22px; border: 2.5px dashed var(--green-hi); border-radius: 16px; pointer-events: none; }
 .scan-msg { display: flex; gap: 10px; align-items: center; font-size: 13px; color: #C9CED6; }
 

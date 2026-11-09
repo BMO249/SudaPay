@@ -75,6 +75,10 @@ export const qrApi = {
   resolve: (payload: string) => api<QrResolveOut>("/qr/resolve", { body: { payload } }),
   pay: (b: { payload: string; amount?: string | null; pin: string; note?: string }, clientRef = newClientRef()) =>
     api<TransactionDetail>("/qr/pay", { body: { ...b, amount: b.amount || null, note: b.note || null, client_ref: clientRef } }),
+  // Pay at shop: the customer shows this code, the shop scans it
+  payCode: (pin: string) => api<{ payload: string; expires_in: number }>("/qr/paycode", { body: { pin } }),
+  collect: (b: { payload: string; amount: string }, clientRef = newClientRef()) =>
+    api<TransactionDetail>("/qr/collect", { body: { ...b, client_ref: clientRef } }),
 };
 
 export const reloadApi = {

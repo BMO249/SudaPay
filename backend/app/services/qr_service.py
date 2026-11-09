@@ -23,7 +23,8 @@ from app.models import QRCode, Transaction, User, Wallet
 from app.security import random_token
 from app.services import auth_service, transfer_service
 
-PREFIX = "SUDAPAY:1:"
+PREFIX = "SUDAPAY:1:"          # a code that receives money (My QR, shop QR)
+PAY_PREFIX = "SUDAPAY:PAY:"    # a code that PAYS: the customer shows it, the shop scans it
 
 
 def _now() -> datetime:
@@ -84,6 +85,8 @@ def get_or_create_merchant_qr(db: Session, merchant: User) -> QRCode:
 def resolve(db: Session, payer: User, payload: str, lock: bool = False) -> tuple[QRCode, User]:
     """Check a scanned QR. Returns (qr row, owner). Errors if fake, expired or my own."""
     payload = (payload or "").strip()
+    if payload.startswith(PAY_PREFIX):
+        raise AppError("PAY_CODE_FOR_SHOP", "This is a payment code. Only a shop can scan it.")
     if not payload.startswith(PREFIX):
         raise AppError("QR_INVALID", "This is not a SudaPay QR code.")
 
@@ -132,5 +135,58 @@ def pay(
     # 4. a QR with an amount is single use: expire it in the same transaction
     if qr.amount is not None:
         qr.expires_at = _now()
+    db.commit()
+    return tx
+
+
+# ---------- Pay at shop (the customer shows a code, the shop scans it) ----------
+def create_pay_code(db: Session, user: User, pin: str) -> QRCode:
+    """After the PIN: a one-time code, valid 2 minutes. Older unused codes stop working."""
+    auth_service.check_pin(db, user, pin)
+    now = _now()
+    for old in db.scalars(select(QRCode).where(
+        QRCode.wallet_id == user.wallet.wallet_id, QRCode.qr_code.startswith(PAY_PREFIX), QRCode.expires_at > now,
+    )):
+        old.expires_at = now
+    qr = QRCode(wallet_id=user.wallet.wallet_id, qr_code=PAY_PREFIX + random_token(24), amount=None,
+                expires_at=now + timedelta(seconds=settings.PAY_CODE_SECONDS))
+    db.add(qr)
+    db.commit()
+    db.refresh(qr)
+    return qr
+
+
+def collect(
+    db: Session, shop: User, *, payload: str, amount: Decimal, note: str | None = None,
+    client_ref: str | None = None,
+) -> Transaction:
+    """The shop takes the amount from the customer who showed the code."""
+    if not shop.is_merchant:
+        raise AppError("NOT_A_MERCHANT", "Only shops can collect payments.", 403)
+    payload = (payload or "").strip()
+    if not payload.startswith(PAY_PREFIX):
+        raise AppError("QR_INVALID", "This is not a SudaPay payment code.")
+    transfer_service.check_amount(amount)
+    # lock the code: it can pay only once, even if scanned twice at the same moment
+    qr = db.scalar(select(QRCode).where(QRCode.qr_code == payload).with_for_update())
+    if qr is None:
+        db.rollback()
+        raise AppError("QR_INVALID", "This payment code is not valid.", 404)
+    # the shop sent the same request again (bad network): give back the first payment
+    existing = transfer_service.find_by_client_ref(db, qr.wallet_id, client_ref)
+    if existing is not None:
+        db.rollback()
+        return existing
+    if qr.expires_at <= _now():
+        db.rollback()
+        raise AppError("QR_EXPIRED", "This payment code has expired. Ask the customer for a new one.")
+    if qr.wallet_id == shop.wallet.wallet_id:
+        db.rollback()
+        raise AppError("CANNOT_SEND_TO_SELF", "You cannot pay your own shop.")
+    tx = transfer_service.transfer(
+        db, sender_wallet_id=qr.wallet_id, receiver_wallet_id=shop.wallet.wallet_id,
+        amount=amount, tx_type="qr_payment", note=note, client_ref=client_ref, commit=False,
+    )
+    qr.expires_at = _now()  # used
     db.commit()
     return tx

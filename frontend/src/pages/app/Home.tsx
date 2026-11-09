@@ -94,6 +94,7 @@ export default function Home() {
       <div className="quick">
         <Link to="/send" className="q1"><b><Icon name="send" /></b><span>{t("home.send")}</span></Link>
         <Link to="/scan" className="q2"><b><Icon name="scan" /></b><span>{t("home.scan")}</span></Link>
+        <Link to="/pay-shop" className="q4"><b><Icon name="store" /></b><span>{t("home.payShop")}</span></Link>
         <Link to="/receive" className="q3"><b><Icon name="qr" /></b><span>{t("home.myqr")}</span></Link>
       </div>
 
@@ -117,6 +118,12 @@ export default function Home() {
 
       <div className="sec-title"><h2>{t("home.services")}</h2></div>
       <div className="services pad-x">
+        {user?.is_merchant && (
+          <Link to="/collect" className="svc g">
+            <b><Icon name="scan" /></b>
+            <span>{t("svc.collect")}</span>
+          </Link>
+        )}
         {SERVICES.map((s) => (
           <Link key={s.to} to={s.to} className={`svc ${s.tone}`}>
             <b><Icon name={s.icon} /></b>

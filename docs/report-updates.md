@@ -32,14 +32,18 @@ where the finished system is different, so the report can match the code.
 - Forgot password: a code by SMS plus the PIN (two proofs), change PIN and change password in Settings.
   The owner gets an SMS and a notification after every change.
 - Private messages: each user sees only the SMS of their own number.
+- Pay at shop (like Touch 'n Go): the customer enters the PIN and shows a one-time code (2 minutes);
+  the shop types the amount and scans it. The code pays once, even if scanned twice at the same moment.
+- Works well on iPhone: nothing hides under the status bar, the camera view is fixed, the code can be pasted,
+  the number pad answers at once.
 
 ## Numbers you can use in the report
 
 | Item | Value |
 |---|---|
-| API endpoints | 50 |
+| API endpoints | 52 |
 | Database tables | 10 |
-| Backend tests | 188, all passing (security, Malaysia numbers, owner, account security) |
+| Backend tests | 193, all passing (security, Malaysia numbers, owner, account security, pay at shop) |
 | End-to-end test files | 4 (registration, app, services, PWA) |
 | Concurrency test | 10 payments of 300 SDG at the same moment from a wallet with 1,000 SDG: exactly 3 succeed, balance 100 SDG |
 | Deadlock test | 30 payments in opposite directions at the same moment: no deadlock, no money lost |

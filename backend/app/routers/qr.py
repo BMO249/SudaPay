@@ -6,7 +6,10 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.deps import get_current_user
 from app.models import QRCode, User
-from app.schemas.features import MyQrIn, QrOut, QrPayIn, QrResolveIn, QrResolveOut
+from app.config import settings
+from app.schemas.features import (
+    CollectIn, MyQrIn, PayCodeIn, PayCodeOut, QrOut, QrPayIn, QrResolveIn, QrResolveOut,
+)
 from app.schemas.money import TransactionDetail
 from app.services import qr_service, transaction_service
 
@@ -44,4 +47,20 @@ def resolve(data: QrResolveIn, user: User = Depends(get_current_user), db: Sessi
 def pay(data: QrPayIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     tx = qr_service.pay(db, user, payload=data.payload, amount=data.amount, pin=data.pin,
                         note=data.note, client_ref=data.client_ref)
+    return transaction_service.detail_for_wallet(db, user.wallet.wallet_id, tx.transaction_id)
+
+
+# ---------- Pay at shop ----------
+@router.post("/paycode", response_model=PayCodeOut, summary="Pay at shop: my one-time payment code")
+def pay_code(data: PayCodeIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """The customer enters the PIN, then shows this code. The shop scans it. Valid 2 minutes, one payment."""
+    qr = qr_service.create_pay_code(db, user, data.pin)
+    return PayCodeOut(payload=qr.qr_code, expires_in=settings.PAY_CODE_SECONDS)
+
+
+@router.post("/collect", response_model=TransactionDetail, status_code=status.HTTP_201_CREATED,
+             summary="Shop: scan the customer's payment code and take the amount")
+def collect(data: CollectIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    tx = qr_service.collect(db, user, payload=data.payload, amount=data.amount, note=data.note,
+                            client_ref=data.client_ref)
     return transaction_service.detail_for_wallet(db, user.wallet.wallet_id, tx.transaction_id)

@@ -38,7 +38,7 @@ try {
   await p.evaluate("document.querySelector('.asset-lbl button').click()");
 
   step("send 150 to Fatima");
-  await p.click("تحويل برقم الهاتف");
+  await p.click("تحويل");
   await p.waitPath("/send");
   await sleep(500);
   await p.shot("21_send_phone");

@@ -10,7 +10,7 @@ The live, clickable version is at `/docs` (Swagger UI) when the backend runs.
 - **Payments** accept an optional `client_ref` (8 to 64 characters). Sending the same
   `client_ref` again returns the first payment and moves no money.
 
-This file was made from the code (OpenAPI). Endpoint count: 50.
+This file was made from the code (OpenAPI). Endpoint count: 52.
 
 ## health
 
@@ -92,6 +92,8 @@ My QR (fixed code), one-time QR with an amount, scan and pay.
 
 | Method | Path | Login | What it does |
 |---|---|---|---|
+| POST | `/qr/paycode` | yes | Pay at shop: my one-time payment code (PIN first, 2 minutes) |
+| POST | `/qr/collect` | yes | Shop: scan the customer's payment code and take the amount |
 | POST | `/qr/my` | yes | My QR (always the same), or a one-time QR with an amount (15 minutes) |
 | GET | `/qr/merchant` | yes | My shop QR (merchants only) |
 | POST | `/qr/resolve` | yes | Check a scanned QR |

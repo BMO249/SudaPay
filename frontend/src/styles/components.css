@@ -6,10 +6,14 @@ svg.ic {
 }
 
 /* ===== Flag ribbon: on top of every screen ===== */
+/* The flag line. On phones with a notch it also fills the status bar area (clock, battery),
+   so no button is hidden under it (env(safe-area-inset-top) is 0 on other screens). */
 .ribbon {
-  height: 5px; flex-shrink: 0; position: sticky; top: 0; z-index: 20;
-  background: linear-gradient(90deg, var(--green-hi) 0%, var(--green) 14%, var(--red) 14.01%, var(--red) 46%,
-    #FFFFFF 46.01%, #FFFFFF 58%, var(--black) 58.01%, var(--black) 100%);
+  height: calc(5px + env(safe-area-inset-top)); flex-shrink: 0; position: sticky; top: 0; z-index: 20;
+  background:
+    linear-gradient(90deg, var(--green-hi) 0%, var(--green) 14%, var(--red) 14.01%, var(--red) 46%,
+      #FFFFFF 46.01%, #FFFFFF 58%, var(--black) 58.01%, var(--black) 100%) bottom / 100% 5px no-repeat,
+    #5E0817;
 }
 [dir="rtl"] .ribbon { transform: scaleX(-1); }
 
@@ -44,7 +48,7 @@ svg.ic {
 }
 
 /* ===== Gradient header ===== */
-.hero { background: var(--grad); color: #fff; padding: 12px 20px 22px; position: relative; overflow: hidden; }
+.hero { background: var(--grad); color: #fff; padding: 14px 20px 22px; position: relative; overflow: hidden; }
 .hero::before {
   content: ""; position: absolute; inset-inline-end: -56px; top: -56px; width: 220px; height: 220px; border-radius: 50%;
   background: radial-gradient(circle, rgba(0,180,66,.5) 0%, rgba(0,140,52,.22) 45%, transparent 70%);
@@ -95,12 +99,15 @@ h2 { font-size: 17px; font-weight: 700; }
 .row2 { display: flex; gap: 10px; }
 .row2 .btn { margin-top: 12px; }
 
+/* Back button: a clear pill, big enough for a thumb (44 px high) */
 .back {
-  align-self: flex-start; background: none; border: none; color: #fff;
-  font-size: 13px; font-weight: 600; padding: 8px 0; display: flex; align-items: center; gap: 5px;
+  align-self: flex-start; border: none; color: #fff; background: rgba(255,255,255,.18);
+  font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 14px 0 12px; border-radius: 999px;
+  display: flex; align-items: center; gap: 6px; margin-top: 6px; cursor: pointer;
 }
-.back .ic { width: 16px; height: 16px; }
-.back.dark { color: var(--red); }
+.back .ic { width: 18px; height: 18px; }
+.back:active { transform: scale(.97); }
+.back.dark { color: var(--red); background: var(--red-soft, rgba(210,16,52,.08)); }
 
 .icon-btn {
   width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.16); border: none; color: #fff;
@@ -354,3 +361,10 @@ h2 { font-size: 17px; font-weight: 700; }
 
 /* a list row that is a button (same look as a link row) */
 .tx.row-btn { width: 100%; background: none; border: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+
+/* full-screen gradient pages: keep content below the status bar */
+.fullgrad, .splash { padding-top: max(16px, env(safe-area-inset-top)); }
+
+.otp-paste { display: block; margin: 12px auto 0; font-family: var(--font); }
+/* number pad and buttons react at once on phones (no double-tap zoom wait) */
+.pad button, button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

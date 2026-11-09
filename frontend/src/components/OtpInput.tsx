@@ -2,12 +2,27 @@
    Always left-to-right, even in Arabic (numbers read left to right). */
 import { useRef } from "react";
 
+import { useI18n } from "../i18n/I18nProvider";
 import { digitsOnly } from "../lib/format";
 
 type Props = { value: string; onChange: (v: string) => void; length?: number; error?: boolean; autoFocus?: boolean };
 
 export function OtpInput({ value, onChange, length = 6, error = false, autoFocus = true }: Props) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
+  const { t } = useI18n();
+
+  const fill = (text: string) => {
+    const d = digitsOnly(text, length);
+    if (!d) return;
+    onChange(d);
+    focus(d.length);
+  };
+  // "Paste code" button: reads the copied code (the phone may ask for permission once)
+  const pasteFromClipboard = async () => {
+    try {
+      fill(await navigator.clipboard.readText());
+    } catch { focus(0); /* no permission: the user can still long-press and paste */ }
+  };
 
   const focus = (i: number) => refs.current[Math.max(0, Math.min(length - 1, i))]?.focus();
 
@@ -18,6 +33,7 @@ export function OtpInput({ value, onChange, length = 6, error = false, autoFocus
   };
 
   return (
+    <>
     <div className={`otp-row ${error ? "error" : ""}`} role="group" aria-label="One-time code">
       {Array.from({ length }, (_, i) => (
         <input
@@ -25,7 +41,6 @@ export function OtpInput({ value, onChange, length = 6, error = false, autoFocus
           ref={(el) => { refs.current[i] = el; }}
           inputMode="numeric"
           autoComplete={i === 0 ? "one-time-code" : "off"}
-          maxLength={1}
           aria-label={`Digit ${i + 1}`}
           autoFocus={autoFocus && i === 0}
           value={value[i] ?? ""}
@@ -44,9 +59,14 @@ export function OtpInput({ value, onChange, length = 6, error = false, autoFocus
             if (e.key === "ArrowLeft") focus(i - 1);
             if (e.key === "ArrowRight") focus(i + 1);
           }}
+          onPaste={(e) => { e.preventDefault(); fill(e.clipboardData.getData("text")); }}
           onFocus={(e) => e.target.select()}
         />
       ))}
     </div>
+    {"clipboard" in navigator && (
+      <button type="button" className="chip otp-paste" onClick={pasteFromClipboard}>{t("otp.paste")}</button>
+    )}
+    </>
   );
 }

@@ -83,6 +83,7 @@ class Settings:
     # --- QR ---
     STATIC_QR_DAYS: int = 365 * 5     # My QR and shop QR: the same code for years
     QR_AMOUNT_MINUTES: int = 15       # a QR with a fixed amount: one payment, 15 minutes
+    PAY_CODE_SECONDS: int = 120       # 'Pay at shop' code: the shop scans it, one payment, 2 minutes
 
     # --- Cash Reload ---
     VOUCHER_VALID_DAYS: int = 30

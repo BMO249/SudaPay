@@ -48,6 +48,26 @@ class QrResolveOut(BaseModel):
     expires_at: datetime
 
 
+class PayCodeIn(BaseModel):
+    pin: Pin  # the PIN is asked BEFORE the code is shown (the shop sets the amount)
+
+
+class PayCodeOut(BaseModel):
+    payload: str
+    expires_in: int  # seconds
+
+
+class CollectIn(BaseModel):
+    """A shop scans the customer's 'Pay at shop' code and takes the amount."""
+
+    payload: str = Field(min_length=1, max_length=200)
+    amount: Amount
+    note: str | None = Note
+    client_ref: str | None = ClientRef
+
+    _note = field_validator("note")(_clean_note)
+
+
 class QrPayIn(BaseModel):
     payload: str = Field(min_length=1, max_length=200)
     amount: Amount | None = None
