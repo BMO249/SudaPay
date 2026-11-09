@@ -10,6 +10,12 @@ import { Notice } from "./Feedback";
 import { Field, FieldError } from "./Field";
 import { Icon } from "./Icon";
 
+/** WhatsApp, Instagram, Facebook ... open links in their own small browser, which often blocks the camera. */
+function inAppBrowser(): boolean {
+  const ua = navigator.userAgent;
+  return ["WhatsApp", "FBAN", "FBAV", "Instagram", "Snapchat", "MicroMessenger", "Line/", "; wv)"].some((k) => ua.includes(k));
+}
+
 type Decoder = (data: Uint8ClampedArray, w: number, h: number) => { data: string } | null;
 const loadDecoder = () => import("jsqr").then((m) => m.default as unknown as Decoder);
 
@@ -26,14 +32,27 @@ export function QrScanner({ onCode, error, label }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const onCodeRef = useRef(onCode);
   onCodeRef.current = onCode;
-  const [camState, setCamState] = useState<"starting" | "on" | TKey>("starting");
+  const [camState, setCamState] = useState<"starting" | "on" | "ask" | TKey>("starting");
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [manual, setManual] = useState("");
   const [showManual, setShowManual] = useState(false);
-  const [attempt, setAttempt] = useState(0); // "Try again" starts the camera again
+  const [attempt, setAttempt] = useState(0); // 0 = not started yet; +1 starts the camera (again)
+  const inApp = inAppBrowser();
+
+  // Before asking: if the camera was allowed already, start at once. Otherwise show a clear
+  // "Allow camera" button, so the phone's permission window opens after a tap (works best on all phones).
+  useEffect(() => {
+    if (inApp) { setCamState("scan.inApp"); return; }
+    const perms = navigator.permissions as Permissions | undefined;
+    if (!perms?.query) { setCamState("ask"); return; }
+    perms.query({ name: "camera" as PermissionName })
+      .then((st) => (st.state === "granted" ? setAttempt(1) : setCamState(st.state === "denied" ? "scan.denied" : "ask")))
+      .catch(() => setCamState("ask"));
+  }, [inApp]);
 
   // start the camera and read frames until a QR is found
   useEffect(() => {
+    if (attempt === 0) return;
     let stop = false;
     let busy = false;
     let stream: MediaStream | null = null;
@@ -100,15 +119,25 @@ export function QrScanner({ onCode, error, label }: Props) {
       <div className="scan-view">
         {/* always in the page (iPhone draws a video wrongly when it starts hidden) */}
         <video ref={videoRef} playsInline muted autoPlay aria-label={label} className={camState === "on" ? "on" : ""} />
-        {camState === "starting" && <div className="scan-msg"><div className="spin sm" /> {t("scan.starting")}</div>}
-        {camState !== "on" && camState !== "starting" && <div className="scan-msg"><Icon name="camera" size={34} /></div>}
+        {camState === "starting" && attempt > 0 && <div className="scan-msg"><div className="spin sm" /> {t("scan.starting")}</div>}
+        {camState === "ask" && (
+          <div className="scan-ask">
+            <Icon name="camera" size={38} />
+            <p>{t("scan.askText")}</p>
+            <Button variant="green" icon="camera" onClick={() => { setCamState("starting"); setAttempt((n) => n + 1); }}>{t("scan.allow")}</Button>
+          </div>
+        )}
+        {camState !== "on" && camState !== "starting" && camState !== "ask" && <div className="scan-msg"><Icon name="camera" size={34} /></div>}
         <span className="scan-frame" aria-hidden="true" />
         {camState === "on" && <span className="scan-line" aria-hidden="true" />}
         <canvas ref={canvasRef} hidden />
       </div>
-      {camState !== "on" && camState !== "starting" && (
+      {camState !== "on" && camState !== "starting" && camState !== "ask" && (
         <>
           <Notice>{t(camState)}</Notice>
+          {camState === "scan.inApp" && (
+            <Button variant="ghost" icon="copy" onClick={() => { navigator.clipboard?.writeText(window.location.href).catch(() => {}); }}>{t("scan.copyLink")}</Button>
+          )}
           {camState === "scan.denied" && (
             <div className="card cam-help">
               <b>{t("scan.howTitle")}</b>
