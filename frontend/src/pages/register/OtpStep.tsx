@@ -16,11 +16,12 @@ import { useReg } from "./RegisterFlow";
 const OTP_SECONDS = 300;
 const RESEND_SECONDS = 60;
 
-/** 0912345678 -> "+249 91• ••• •678" (hide the middle) */
-function maskPhone(local: string) {
-  const d = local.replace(/^0/, "");
+/** 0912345678 -> "+249 91• ••• •678", +601160714902 -> "+60 11• ••• •902" (hide the middle) */
+function maskPhone(phone: string) {
+  const malaysia = phone.startsWith("+60");
+  const d = malaysia ? phone.slice(3) : phone.replace(/^0/, "");
   // ⁦...⁩ = keep the number left-to-right inside Arabic text
-  return `⁦+249 ${d.slice(0, 2)}• ••• •${d.slice(-3)}⁩`;
+  return `⁦${malaysia ? "+60" : "+249"} ${d.slice(0, 2)}• ••• •${d.slice(-3)}⁩`;
 }
 
 export default function OtpStep() {
