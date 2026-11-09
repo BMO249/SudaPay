@@ -176,5 +176,20 @@ class ChangePinIn(BaseModel):
         return pin_rules(v)
 
 
+class DeviceTokenOut(BaseModel):
+    device_token: str
+    expires_in: int  # seconds
+
+
+class PinLoginIn(BaseModel):
+    device_token: str = Field(min_length=10, max_length=2000)
+    pin: Pin
+
+
+class DeleteAccountIn(BaseModel):
+    password: str = Field(min_length=1, max_length=200)
+    pin: Pin
+
+
 class DoneOut(BaseModel):
     ok: bool = True

@@ -68,6 +68,9 @@ export default function Home() {
               <Icon name="bell" />
               {unread > 0 && <span className="dot" dir="ltr">{unread > 9 ? "9+" : unread}</span>}
             </button>
+            <button type="button" className="icon-btn" onClick={() => navigate("/settings")} aria-label={t("settings.title")}>
+              <Icon name="settings" />
+            </button>
             <button type="button" className="add-money" onClick={() => navigate("/reload")}>
               <Icon name="plus" size={15} /> {t("home.addMoney")}
             </button>

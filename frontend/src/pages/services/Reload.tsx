@@ -68,7 +68,13 @@ export default function Reload() {
         <div className="list">
           <div className="tx" style={{ opacity: .6 }}>
             <div className="av k"><Icon name="wallet" /></div>
+            <div><div className="who">{t("reload.card")}</div><div className="when">{t("reload.soon")}</div></div>
+            <span className="badge grey" style={{ marginInlineStart: "auto" }}>{t("reload.soon")}</span>
+          </div>
+          <div className="tx" style={{ opacity: .6 }}>
+            <div className="av k"><Icon name="transfer" /></div>
             <div><div className="who">{t("reload.bank")}</div><div className="when">{t("reload.soon")}</div></div>
+            <span className="badge grey" style={{ marginInlineStart: "auto" }}>{t("reload.soon")}</span>
           </div>
         </div>
 

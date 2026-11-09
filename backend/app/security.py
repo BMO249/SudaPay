@@ -1,4 +1,5 @@
 """Hashing (password, PIN, OTP) and JWT helpers."""
+import hashlib
 import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -48,10 +49,12 @@ def same_text(a: str, b: str) -> bool:
 
 
 # ---------- JWT ----------
-def create_token(subject: str, purpose: str, minutes: int) -> str:
-    """purpose: 'access' (logged-in user) or 'register' (phone verified by OTP)."""
+def create_token(subject: str, purpose: str, minutes: int, extra: dict | None = None) -> str:
+    """purpose: 'access' (logged-in user), 'register' / 'reset' (phone verified by OTP)
+    or 'device' (this phone may open the app with the PIN)."""
     now = datetime.now(timezone.utc)
     payload = {
+        **(extra or {}),
         "sub": subject,
         "purpose": purpose,
         "iat": int(now.timestamp()),
@@ -60,8 +63,8 @@ def create_token(subject: str, purpose: str, minutes: int) -> str:
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
-def decode_token(token: str, purpose: str) -> str | None:
-    """Return the subject if the token is valid, not expired and has the right purpose."""
+def decode_claims(token: str, purpose: str) -> dict | None:
+    """All claims if the token is valid, not expired and has the right purpose."""
     try:
         data = jwt.decode(
             token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM],
@@ -69,6 +72,16 @@ def decode_token(token: str, purpose: str) -> str | None:
         )
     except jwt.PyJWTError:  # bad signature, expired, wrong format ...
         return None
-    if data.get("purpose") != purpose:
-        return None
-    return data.get("sub")
+    return data if data.get("purpose") == purpose else None
+
+
+def decode_token(token: str, purpose: str) -> str | None:
+    """Return the subject if the token is valid, not expired and has the right purpose."""
+    data = decode_claims(token, purpose)
+    return data.get("sub") if data else None
+
+
+def password_stamp(password_hash: str) -> str:
+    """A short value that changes when the password changes.
+    A remembered device stops working after a password change or account deletion."""
+    return hashlib.sha256(password_hash.encode("utf-8")).hexdigest()[:16]

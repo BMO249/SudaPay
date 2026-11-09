@@ -63,8 +63,8 @@ def test_seed_without_demo_people():
     seed.main(demo=False)  # safe to run twice
     with SessionLocal() as s:
         roles = dict(s.execute(select(User.role, func.count()).group_by(User.role)).all())
-        assert roles == {"system": 1, "biller": 10}
-        assert s.scalar(select(func.count()).select_from(Biller)) == 10
+        assert roles == {"system": 1, "biller": 7}
+        assert s.scalar(select(func.count()).select_from(Biller)) == 7
 
 
 def test_owner_phone_setting_makes_the_owner(client, monkeypatch):

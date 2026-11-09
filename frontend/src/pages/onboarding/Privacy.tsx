@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
@@ -21,6 +21,10 @@ export default function Privacy() {
         <p>{t("privacy.p3")}</p>
         <p>{t("privacy.p4")}</p>
       </div>
+      <p className="small muted" style={{ textAlign: "center", marginTop: 14, lineHeight: 1.8 }}>
+        {t("privacy.agreeLinks")} <Link to="/privacy-policy" style={{ color: "var(--red)", fontWeight: 700 }}>{t("legal.privacy")}</Link>
+        {" · "}<Link to="/terms" style={{ color: "var(--red)", fontWeight: 700 }}>{t("legal.terms")}</Link>
+      </p>
       <div className="bottom-actions">
         <Button onClick={() => navigate("/register/phone")}>{t("privacy.agree")}</Button>
       </div>

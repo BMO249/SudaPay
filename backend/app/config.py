@@ -52,6 +52,7 @@ class Settings:
     ACCESS_TOKEN_MINUTES: int = _int("ACCESS_TOKEN_MINUTES", 15)
     REG_TOKEN_MINUTES: int = 30  # time to finish registration after the OTP step
     RESET_TOKEN_MINUTES: int = 10  # time to choose a new password after the SMS code
+    DEVICE_TOKEN_DAYS: int = 90    # a remembered phone opens the app with the PIN only
 
     # --- OTP ---
     OTP_VALID_MINUTES: int = 5
@@ -100,6 +101,11 @@ class Settings:
     # The simulator pages (/sms/inbound without a carrier secret, /sms/inbox).
     # Turn this off for a real launch, where a real SMS gateway calls /sms/inbound.
     SMS_SIMULATOR_ENABLED: bool = os.getenv("SMS_SIMULATOR_ENABLED", "true").lower() == "true"
+
+    # --- maintenance and support ---
+    # MAINTENANCE_MODE=true: customers see "SudaPay is under maintenance"; the owner can still log in.
+    MAINTENANCE_MODE: bool = os.getenv("MAINTENANCE_MODE", "false").lower() == "true"
+    SUPPORT_EMAIL: str = os.getenv("SUPPORT_EMAIL", "")
 
     # --- owner ---
     # The phone number of the SudaPay owner, e.g. +60123456789. When this number registers

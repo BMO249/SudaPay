@@ -106,3 +106,43 @@ export function ChangePasswordSheet({ open, onClose }: Props) {
     </Sheet>
   );
 }
+
+/* Delete my account (Google Play and the App Store require this in the app).
+   The balance must be 0 first. Money records stay for the law, without name and phone. */
+export function DeleteAccountSheet({ open, onClose, onDeleted }: Props & { onDeleted: () => void }) {
+  const { t } = useI18n();
+  const errText = useErrorText();
+  const [password, setPassword] = useState("");
+  const [pin, setPin] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const close = () => { setPassword(""); setPin(""); setError(null); onClose(); };
+
+  const remove = async () => {
+    if (!password || pin.length !== 6) return setError(t("val.required"));
+    setBusy(true);
+    setError(null);
+    try {
+      await authApi.deleteAccount(password, pin);
+      onDeleted();
+    } catch (e) {
+      setError(errText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Sheet open={open} onClose={close} label={t("delete.title")}>
+      <h2>{t("delete.title")}</h2>
+      <p className="small muted" style={{ lineHeight: 1.7, marginTop: 6 }}>{t("delete.text")}</p>
+      <PasswordField label={t("security.currentPassword")} value={password} autoComplete="current-password"
+                     onChange={(e) => setPassword(e.target.value)} />
+      <PinField label={t("forgot.pin")} value={pin} onChange={setPin} />
+      <FieldError error={error} />
+      <Button loading={busy} onClick={remove} style={{ background: "var(--red)" }}>{t("delete.confirm")}</Button>
+      <Button variant="plain" onClick={close}>{t("common.cancel")}</Button>
+    </Sheet>
+  );
+}

@@ -135,7 +135,6 @@ All demo accounts use the password `Demo1234` and the PIN `246810`.
 | Customer | 0922222222 | Fatima Osman |
 | Customer | 0933333333 | Sara Babiker |
 | Customer | 0944444444 | Mohammed Idris |
-| Customer (Malaysia) | +60 12-222 2222 (choose 🇲🇾 +60, type 0122222222) | Aisha Rahman |
 | Merchant | 0955555555 | Al-Amal Market |
 | Merchant | 0966666666 | Nile Pharmacy |
 | Agent | 0977777777 | Omdurman Souq Agent |

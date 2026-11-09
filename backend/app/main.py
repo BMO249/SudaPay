@@ -7,13 +7,17 @@ Docs: http://127.0.0.1:8000/docs
 All API routes are under /api/v1. A future mobile app keeps working
 when we add /api/v2, because old app versions still call /api/v1.
 """
+import uuid
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import text
 
 from app.config import settings
-from app.database import engine
+from app.database import SessionLocal, engine
+from app.models import User
+from app.security import decode_token
 from app.errors import register_error_handlers
 from app.routers import (
     admin, auth, bills, notifications, otp, qr, reload, requests, sms, transactions, transfers,
@@ -57,6 +61,35 @@ app.add_middleware(
 register_error_handlers(app)
 
 
+# During maintenance customers get one clear answer. The owner (admin) can still log in and work.
+OPEN_IN_MAINTENANCE = ("/app/info", "/auth/login", "/auth/pin-login", "/auth/refresh", "/auth/device")
+
+
+@app.middleware("http")
+async def maintenance(request, call_next):
+    path = request.url.path
+    if settings.MAINTENANCE_MODE and path.startswith(settings.API_PREFIX):
+        if not path.removeprefix(settings.API_PREFIX).startswith(OPEN_IN_MAINTENANCE) and not _is_owner(request):
+            return JSONResponse(
+                {"error": {"code": "MAINTENANCE", "message": "SudaPay is under maintenance. Please try again soon."}},
+                status_code=503, headers={"Retry-After": "600", "Cache-Control": "no-store"},
+            )
+    return await call_next(request)
+
+
+def _is_owner(request) -> bool:
+    auth = request.headers.get("authorization", "")
+    subject = decode_token(auth[7:], "access") if auth.lower().startswith("bearer ") else None
+    if subject is None:
+        return False
+    with SessionLocal() as db:
+        try:
+            user = db.get(User, uuid.UUID(subject))
+        except ValueError:
+            return False
+        return user is not None and user.role == "admin"
+
+
 @app.middleware("http")
 async def security_headers(request, call_next):
     """Basic browser protections on every API answer."""
@@ -71,6 +104,13 @@ async def security_headers(request, call_next):
 for r in (otp, auth, users, wallet, transfers, transactions, notifications,
           qr, reload, bills, requests, sms, admin):
     app.include_router(r.router, prefix=settings.API_PREFIX)
+
+
+@app.get(f"{settings.API_PREFIX}/app/info", tags=["health"], summary="Maintenance status and support contact")
+def app_info():
+    """The app asks this on start: is SudaPay under maintenance, and where to get help."""
+    return {"maintenance": settings.MAINTENANCE_MODE, "support_email": settings.SUPPORT_EMAIL or None,
+            "version": app.version}
 
 
 @app.get("/", include_in_schema=False)

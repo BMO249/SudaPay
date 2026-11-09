@@ -30,6 +30,7 @@ export function QrScanner({ onCode, error, label }: Props) {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [manual, setManual] = useState("");
   const [showManual, setShowManual] = useState(false);
+  const [attempt, setAttempt] = useState(0); // "Try again" starts the camera again
 
   // start the camera and read frames until a QR is found
   useEffect(() => {
@@ -76,7 +77,7 @@ export function QrScanner({ onCode, error, label }: Props) {
       }
     })();
     return () => { stop = true; stream?.getTracks().forEach((tr) => tr.stop()); };
-  }, []);
+  }, [attempt]);
 
   const fromPhoto = async (file?: File) => {
     if (!file) return;
@@ -105,7 +106,19 @@ export function QrScanner({ onCode, error, label }: Props) {
         {camState === "on" && <span className="scan-line" aria-hidden="true" />}
         <canvas ref={canvasRef} hidden />
       </div>
-      {camState !== "on" && camState !== "starting" && <Notice>{t(camState)}</Notice>}
+      {camState !== "on" && camState !== "starting" && (
+        <>
+          <Notice>{t(camState)}</Notice>
+          {camState === "scan.denied" && (
+            <div className="card cam-help">
+              <b>{t("scan.howTitle")}</b>
+              <p><b>Android (Chrome):</b> {t("scan.howAndroid")}</p>
+              <p><b>iPhone (Safari):</b> {t("scan.howIphone")}</p>
+            </div>
+          )}
+          <Button variant="green" icon="camera" onClick={() => { setCamState("starting"); setAttempt((n) => n + 1); }}>{t("scan.retry")}</Button>
+        </>
+      )}
       <FieldError error={error ?? photoError} />
 
       <div className="row2" style={{ marginTop: 6 }}>

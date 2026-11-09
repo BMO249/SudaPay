@@ -27,6 +27,10 @@ export const authApi = {
   login: (phone: string, password: string) => api<TokenOut>("/auth/login", { body: { phone, password } }),
   refresh: () => api<TokenOut>("/auth/refresh", { method: "POST" }),
   verifyPin: (pin: string) => api<{ valid: boolean }>("/auth/pin/verify", { body: { pin } }),
+  device: () => api<{ device_token: string; expires_in: number }>("/auth/device", { method: "POST" }),
+  pinLogin: (device_token: string, pin: string) => api<TokenOut>("/auth/pin-login", { body: { device_token, pin } }),
+  deleteAccount: (password: string, pin: string) => api<{ ok: boolean }>("/auth/account/delete", { body: { password, pin } }),
+  appInfo: () => api<{ maintenance: boolean; support_email: string | null; version: string }>("/app/info"),
   // forgot password: 1) code by SMS  2) check code  3) PIN + new password
   forgot: (phone: string) => api<{ ok: boolean }>("/auth/password/forgot", { body: { phone } }),
   forgotVerify: (phone: string, code: string) =>

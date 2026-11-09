@@ -1,5 +1,5 @@
 /* Profile, language, appearance, links, logout. Used by every role. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import { useAuth } from "../../auth/AuthProvider";
@@ -12,14 +12,17 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { initials, prettyPhone } from "../../lib/format";
 import { getTheme, setTheme } from "../../lib/theme";
 import type { Theme } from "../../lib/theme";
-import { ChangePasswordSheet, ChangePinSheet } from "./SecuritySheets";
+import { authApi } from "../../api/endpoints";
+import { ChangePasswordSheet, ChangePinSheet, DeleteAccountSheet } from "./SecuritySheets";
 
 export default function Settings() {
   const { t, lang, setLang } = useI18n();
   const { user, logout } = useAuth();
   const [theme, setThemeState] = useState<Theme>(getTheme);
   const [askLogout, setAskLogout] = useState(false);
-  const [sheet, setSheet] = useState<"pin" | "password" | null>(null);
+  const [sheet, setSheet] = useState<"pin" | "password" | "delete" | null>(null);
+  const [supportEmail, setSupportEmail] = useState<string | null>(null);
+  useEffect(() => { authApi.appInfo().then((i) => setSupportEmail(i.support_email)).catch(() => {}); }, []);
 
   const chooseTheme = (th: Theme) => {
     setTheme(th);
@@ -95,6 +98,32 @@ export default function Settings() {
           </div>
         </div>
 
+        <div className="list" style={{ marginTop: 14 }}>
+          {supportEmail && (
+            <a href={`mailto:${supportEmail}?subject=SudaPay%20support`} className="tx">
+              <div className="av k"><Icon name="info" /></div>
+              <div style={{ minWidth: 0 }}><div className="who">{t("help.title")}</div><div className="when" dir="ltr" style={{ textAlign: "start" }}>{supportEmail}</div></div>
+              <span className="chev"><Icon name="chevr" className="flip-rtl" size={17} /></span>
+            </a>
+          )}
+          <Link to="/privacy-policy" className="tx">
+            <div className="av k"><Icon name="shield" /></div>
+            <div><div className="who">{t("legal.privacy")}</div></div>
+            <span className="chev"><Icon name="chevr" className="flip-rtl" size={17} /></span>
+          </Link>
+          <Link to="/terms" className="tx">
+            <div className="av k"><Icon name="receipt" /></div>
+            <div><div className="who">{t("legal.terms")}</div></div>
+            <span className="chev"><Icon name="chevr" className="flip-rtl" size={17} /></span>
+          </Link>
+          {user.role === "customer" && !user.is_merchant && (
+            <button type="button" className="tx row-btn" onClick={() => setSheet("delete")}>
+              <div className="av r"><Icon name="x" /></div>
+              <div><div className="who" style={{ color: "var(--red)" }}>{t("delete.title")}</div><div className="when">{t("delete.short")}</div></div>
+            </button>
+          )}
+        </div>
+
         <InstallCard />
 
         <Notice>
@@ -106,6 +135,7 @@ export default function Settings() {
 
       <ChangePinSheet open={sheet === "pin"} onClose={() => setSheet(null)} />
       <ChangePasswordSheet open={sheet === "password"} onClose={() => setSheet(null)} />
+      <DeleteAccountSheet open={sheet === "delete"} onClose={() => setSheet(null)} onDeleted={() => logout("user")} />
 
       <Sheet open={askLogout} onClose={() => setAskLogout(false)} label={t("session.logout")}>
         <div style={{ textAlign: "center" }}>

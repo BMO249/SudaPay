@@ -1,14 +1,19 @@
 """Registration, login, token refresh and PIN check."""
-from sqlalchemy import select
+import uuid
+
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.errors import AppError
 from app.messages import money, t
-from app.models import SmsMessage, User, Wallet
+from app.models import MoneyRequest, Notification, OtpCode, SmsMessage, User, Wallet
 from app.schemas.auth import RegisterIn
-from app.security import DUMMY_HASH, create_token, decode_token, hash_secret, verify_secret
+from app.security import (
+    DUMMY_HASH, create_token, decode_claims, decode_token, hash_secret, password_stamp, random_token,
+    verify_secret,
+)
 from app.services import lockout_service
 from app.services.notification_service import notify
 
@@ -141,4 +146,57 @@ def change_pin(db: Session, user: User, current_pin: str, new_pin: str) -> None:
         raise AppError("PIN_SAME", "The new PIN must be different from the current one.")
     user.pin_hash = hash_secret(new_pin)
     _security_notice(db, user, "pin_changed")
+    db.commit()
+
+
+# ---------- remembered device: open the app with the PIN ----------
+def issue_device_token(user: User) -> tuple[str, int]:
+    """Given after a normal login. The phone keeps it and later sends it WITH the PIN."""
+    token = create_token(str(user.user_id), "device", settings.DEVICE_TOKEN_DAYS * 24 * 60,
+                         extra={"pw": password_stamp(user.password_hash)})
+    return token, settings.DEVICE_TOKEN_DAYS * 24 * 3600
+
+
+def pin_login(db: Session, device_token: str, pin: str) -> User:
+    claims = decode_claims(device_token, "device")
+    user = None
+    if claims:
+        try:
+            user = db.get(User, uuid.UUID(claims["sub"]))
+        except ValueError:
+            user = None
+    # expired, changed password, deleted account, system account: log in with the password again
+    if user is None or user.role in ("system", "biller") or claims.get("pw") != password_stamp(user.password_hash):
+        raise AppError("DEVICE_EXPIRED", "Please log in with your password again.", 401)
+    check_pin(db, user, pin)  # 5 wrong PINs = locked 15 minutes
+    return user
+
+
+# ---------- delete my account (Google Play and App Store require it) ----------
+def delete_account(db: Session, user: User, password: str, pin: str) -> None:
+    """Personal data is removed. Money records stay (the law asks to keep them),
+    but they no longer show the name or phone number."""
+    if user.role != "customer" or user.is_merchant:
+        raise AppError("FORBIDDEN", "This account cannot be deleted from the app. Contact SudaPay support.", 403)
+    if not verify_secret(password, user.password_hash):
+        lockout_service.fail(db, user, "login", "WRONG_PASSWORD", "Your current password is not correct.")
+    check_pin(db, user, pin)
+    if user.wallet.balance > 0:
+        raise AppError("BALANCE_NOT_ZERO", "Send or spend your balance first. Then you can delete the account.")
+
+    old_phone = user.phone_number
+    marker = uuid.uuid4().hex[:13]
+    user.full_name = "Deleted user"
+    user.phone_number = "D" + marker            # unique, never a real number
+    user.email = f"deleted-{marker}@deleted.sudapay"
+    user.password_hash = hash_secret(random_token())  # nobody can log in again
+    user.pin_hash = hash_secret(random_token())
+    user.wallet.is_active = False
+    db.execute(delete(Notification).where(Notification.user_id == user.user_id))
+    db.execute(delete(SmsMessage).where(SmsMessage.phone == old_phone))
+    db.execute(delete(OtpCode).where(OtpCode.phone == old_phone))
+    db.execute(update(MoneyRequest).where(
+        MoneyRequest.status == "pending",
+        (MoneyRequest.requester_id == user.user_id) | (MoneyRequest.payer_id == user.user_id),
+    ).values(status="cancelled"))
     db.commit()

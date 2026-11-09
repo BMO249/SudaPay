@@ -258,3 +258,19 @@ svg.ic.inline { display: inline-block; vertical-align: -3px; }
 .verify-list li.done { color: var(--green); }
 .verify-list li.done span { background: var(--green); border-color: var(--green); color: #fff; }
 .fullgrad .sub { color: #FFE0E7; }
+
+/* ===== Open with PIN ===== */
+.unlock { justify-content: center; gap: 6px; padding-top: 24px; padding-bottom: 24px; }
+.unlock-top { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; margin-bottom: 8px; }
+.unlock-top .applogo { margin-bottom: 10px; }
+.unlock-av { width: 64px; height: 64px; font-size: 20px; background: var(--green-soft); color: var(--green); }
+.unlock-links { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.link { background: none; border: none; color: var(--red); font: inherit; font-weight: 700; font-size: 14px; padding: 10px 4px; cursor: pointer; }
+
+/* ===== Privacy policy and terms ===== */
+.legal { padding-top: 18px; padding-bottom: 32px; }
+.legal section { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+.legal h2 { font-size: 16px; margin-bottom: 8px; }
+.legal p { font-size: 14px; line-height: 1.75; color: var(--ink2, var(--ink)); margin-top: 6px; }
+.cam-help { margin-top: 10px; font-size: 13px; line-height: 1.7; }
+.cam-help p { margin-top: 6px; }

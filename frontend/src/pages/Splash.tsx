@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthProvider";
 import { homeFor } from "../lib/roles";
 import { useI18n } from "../i18n/I18nProvider";
+import { getDevice } from "../lib/device";
 import { storage } from "../lib/storage";
 
 export default function Splash() {
@@ -15,6 +16,8 @@ export default function Splash() {
   const next = () => {
     if (status === "authed") navigate(homeFor(user?.role), { replace: true });
     // people who used the app before go straight to login
+    // a remembered phone opens with the PIN; people who used the app before go to login
+    else if (getDevice()) navigate("/unlock", { replace: true });
     else navigate(storage.get("sp.seenWelcome") ? "/login" : "/welcome", { replace: true });
   };
 

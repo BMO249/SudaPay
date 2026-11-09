@@ -1,4 +1,4 @@
-/* Buy airtime for a Sudan number (Zain, MTN, Sudani) or a Malaysia number (Maxis, CelcomDigi, U Mobile). */
+/* Buy airtime for a Sudan number (Zain, MTN, Sudani). */
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -16,9 +16,8 @@ import { useLoad } from "../../lib/useLoad";
 
 const AMOUNTS = ["100", "200", "500", "1000", "2000"];
 const OPERATOR_COLORS: Record<string, string> = {
-  ZAIN: "#6E2C91", MTN: "#E5B300", SUDANI: "#0B7A3E", MAXIS: "#00A651", CELCOMDIGI: "#0057B8", UMOBILE: "#F37021",
+  ZAIN: "#6E2C91", MTN: "#E5B300", SUDANI: "#0B7A3E",
 };
-const MALAYSIA_OPERATORS = ["MAXIS", "CELCOMDIGI", "UMOBILE"];
 
 export default function Airtime() {
   const navigate = useNavigate();
@@ -31,9 +30,7 @@ export default function Airtime() {
   const clientRef = useRef(newClientRef());
   const { data: operators } = useLoad(() => billsApi.billers("telecom"), []);
   const { data: wallet } = useLoad(() => walletApi.get(), []);
-  // show only the operators of the number's country
-  const inMalaysia = phone.startsWith("+60");
-  const shownOps = (operators ?? []).filter((o) => MALAYSIA_OPERATORS.includes(o.code) === inMalaysia);
+  const shownOps = operators ?? [];
   const op = shownOps.find((o) => o.code === operator);
   const opName = op ? (lang === "ar" ? op.name_ar : op.name_en) : "";
 

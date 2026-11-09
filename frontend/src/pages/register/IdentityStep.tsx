@@ -13,7 +13,7 @@ export default function IdentityStep() {
   const { t } = useI18n();
   const { data, update } = useReg();
   // common choices are one tap; any other nationality can be typed
-  const QUICK = ["Sudanese", "Malaysian"];
+  const QUICK = ["Sudanese"];
   const [choice, setChoice] = useState(QUICK.includes(data.nationality) ? data.nationality : "other");
   const [other, setOther] = useState(QUICK.includes(data.nationality) ? "" : data.nationality);
   const [idType, setIdType] = useState(data.idType);
@@ -40,7 +40,6 @@ export default function IdentityStep() {
           <span className="label">{t("reg.identity.nationality")}</span>
           <div className="seg" style={{ marginTop: 0 }}>
             <button type="button" className={choice === "Sudanese" ? "on" : ""} onClick={() => setChoice("Sudanese")}>{t("reg.identity.sudanese")}</button>
-            <button type="button" className={choice === "Malaysian" ? "on" : ""} onClick={() => setChoice("Malaysian")}>{t("reg.identity.malaysian")}</button>
             <button type="button" className={choice === "other" ? "on" : ""} onClick={() => setChoice("other")}>{t("reg.identity.other")}</button>
           </div>
         </div>

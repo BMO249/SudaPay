@@ -86,22 +86,6 @@ try {
   if ((await myQr()) !== (await myQr())) throw new Error("My QR changed");
   console.log("  My QR is static");
 
-  step("send 20 to a Malaysia number (+60)");
-  await p.goto(BASE + "/send");
-  await sleep(500);
-  await p.selectValue(".phone-row select", "MY");
-  await p.fillSelector("input[type=tel]", "0122222222");
-  await p.click("متابعة");
-  await p.waitText("Aisha Rahman");
-  await p.waitText("+60 12-222 2222");
-  await p.fillSelector("#amount", "20");
-  await p.click("مراجعة وتأكيد");
-  await p.waitText("أكّد بالرقم السري");
-  await p.shot("27b_send_malaysia");
-  for (const d of "246810") await p.click(d);
-  await p.waitText("تم التحويل بنجاح", 10000);
-  console.log("  Malaysia transfer OK");
-
   step("pay a QR made by Fatima (typed code)");
   const ft = await apiLogin("0922222222");
   const qr = await (await fetch(API + "/qr/my", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + ft }, body: JSON.stringify({ amount: "75.50" }) })).json();
@@ -135,12 +119,18 @@ try {
   await p.shot("31_home_en_dark");
   await p.evaluate("localStorage.removeItem('sp.theme')");
 
-  step("10 minutes without activity -> logged out (also after reload)");
+  step("10 minutes without activity -> PIN screen (also after reload), open with PIN");
   await p.evaluate("sessionStorage.setItem('sp.lastActive', String(Date.now() - 11 * 60 * 1000))");
   await p.goto(BASE + "/home");
-  await p.waitPath("/login");
+  // a remembered phone opens with the PIN only
+  await p.waitPath("/unlock");
   await p.waitText("10 minutes without activity");
-  await p.shot("32_idle_logout");
+  await p.shot("32_idle_unlock");
+  for (const d of "135790") await p.click(d);
+  await p.waitText("Wrong PIN");
+  for (const d of "246810") await p.click(d);
+  await p.waitPath("/home");
+  console.log("  open with PIN OK");
   console.log("APP FLOW OK");
 } catch (e) {
   console.log("FAILED:", e.message);

@@ -5,12 +5,15 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { AuthProvider } from "./auth/AuthProvider";
 import { AppLayout, GuestOnly, IdleWarning, LanguageSync, RequireAuth } from "./auth/guards";
 import { AppBanners } from "./components/AppBanners";
+import { MaintenanceGate } from "./components/Maintenance";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { PageLoading, ToastProvider } from "./components/Feedback";
 import { I18nProvider } from "./i18n/I18nProvider";
 import Home from "./pages/app/Home";
 import Send from "./pages/app/Send";
 import Forgot from "./pages/Forgot";
+import { PrivacyPolicy, Terms } from "./pages/Legal";
+import Unlock from "./pages/Unlock";
 import Login from "./pages/Login";
 import Welcome from "./pages/onboarding/Welcome";
 import Splash from "./pages/Splash";
@@ -47,11 +50,14 @@ export default function App() {
             <IdleWarning />
             <div className="app-shell">
               <AppBanners />
+              <MaintenanceGate />
               <ErrorBoundary>
               <Suspense fallback={<PageLoading />}>
                 <Routes>
                   <Route path="/" element={<Splash />} />
                   <Route path="/sms" element={<SmsSimulator />} />
+                  <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                  <Route path="/terms" element={<Terms />} />
 
                   {/* visitors only */}
                   <Route element={<GuestOnly />}>
@@ -60,6 +66,7 @@ export default function App() {
                     <Route path="/privacy" element={<Privacy />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/forgot" element={<Forgot />} />
+                    <Route path="/unlock" element={<Unlock />} />
                     <Route path="/register/*" element={<RegisterFlow />} />
                   </Route>
 

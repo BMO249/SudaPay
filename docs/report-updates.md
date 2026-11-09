@@ -34,6 +34,11 @@ where the finished system is different, so the report can match the code.
 - Private messages: each user sees only the SMS of their own number.
 - Pay at shop (like Touch 'n Go): the customer enters the PIN and shows a one-time code (2 minutes);
   the shop types the amount and scans it. The code pays once, even if scanned twice at the same moment.
+- Open with the PIN: after the first login the phone is remembered; next time only the 6-digit PIN is needed.
+- Maintenance mode: the owner sets `MAINTENANCE_MODE=true` and customers see a clear maintenance screen.
+- Store rules (Google Play and App Store): privacy policy and terms pages, delete my account in Settings,
+  help and support email (`SUPPORT_EMAIL`).
+- Malaysia: only +60 phone numbers stay (for transfers in the demo). Malaysian operators and texts were removed.
 - Works well on iPhone: nothing hides under the status bar, the camera view is fixed, the code can be pasted,
   the number pad answers at once.
 
@@ -41,9 +46,9 @@ where the finished system is different, so the report can match the code.
 
 | Item | Value |
 |---|---|
-| API endpoints | 52 |
+| API endpoints | 56 |
 | Database tables | 10 |
-| Backend tests | 193, all passing (security, Malaysia numbers, owner, account security, pay at shop) |
+| Backend tests | 202, all passing (security, owner, account security, pay at shop, PIN login, account deletion, maintenance) |
 | End-to-end test files | 4 (registration, app, services, PWA) |
 | Concurrency test | 10 payments of 300 SDG at the same moment from a wallet with 1,000 SDG: exactly 3 succeed, balance 100 SDG |
 | Deadlock test | 30 payments in opposite directions at the same moment: no deadlock, no money lost |

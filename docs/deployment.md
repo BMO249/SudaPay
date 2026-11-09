@@ -91,6 +91,17 @@ On the first start the log shows `Created all tables`. There are no demo account
 5. Install the app: Android Chrome shows **Install**. On iPhone: Share, then
    **Add to Home Screen**.
 
+## Maintenance mode and support email
+
+In Render, open `sudapay-api`, then **Environment**, then add:
+
+| Key | Value | What it does |
+|---|---|---|
+| `MAINTENANCE_MODE` | `true` | Customers see "SudaPay is under maintenance". The owner can still log in. Set `false` (or delete it) to open again. |
+| `SUPPORT_EMAIL` | your support email | Shown in Settings as "Help and support". |
+
+Render restarts the service after you save (about one minute).
+
 ## Before the demo or the viva
 
 The free Render service sleeps after 15 minutes without visits. The first

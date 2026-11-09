@@ -8,8 +8,8 @@ from app.models import User
 from app.rate_limit import LOGIN, OTP, OTP_VERIFY, REGISTER, per_ip
 from app.config import settings
 from app.schemas.auth import (
-    ChangePasswordIn, ChangePinIn, DoneOut, ForgotIn, LoginIn, PinIn, PinOkOut, RegisterIn,
-    ResetPasswordIn, ResetTokenOut, ResetVerifyIn, TokenOut,
+    ChangePasswordIn, ChangePinIn, DeleteAccountIn, DeviceTokenOut, DoneOut, ForgotIn, LoginIn, PinIn,
+    PinLoginIn, PinOkOut, RegisterIn, ResetPasswordIn, ResetTokenOut, ResetVerifyIn, TokenOut,
 )
 from app.schemas.user import UserOut
 from app.services import auth_service, otp_service
@@ -87,4 +87,24 @@ def change_password(data: ChangePasswordIn, user: User = Depends(get_current_use
 @router.post("/pin/change", response_model=DoneOut, summary="Change my PIN")
 def change_pin(data: ChangePinIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     auth_service.change_pin(db, user, data.current_pin, data.new_pin)
+    return DoneOut()
+
+
+# ---------- remembered device ----------
+@router.post("/device", response_model=DeviceTokenOut, summary="Remember this phone (open later with the PIN)")
+def remember_device(user: User = Depends(get_current_user)):
+    token, seconds = auth_service.issue_device_token(user)
+    return DeviceTokenOut(device_token=token, expires_in=seconds)
+
+
+@router.post("/pin-login", response_model=TokenOut, dependencies=[Depends(per_ip(LOGIN))],
+             summary="Open the app on a remembered phone with the 6-digit PIN")
+def pin_login(data: PinLoginIn, db: Session = Depends(get_db)):
+    return _token_out(auth_service.pin_login(db, data.device_token, data.pin))
+
+
+# ---------- delete my account ----------
+@router.post("/account/delete", response_model=DoneOut, summary="Delete my account (password + PIN)")
+def delete_account(data: DeleteAccountIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    auth_service.delete_account(db, user, data.password, data.pin)
     return DoneOut()

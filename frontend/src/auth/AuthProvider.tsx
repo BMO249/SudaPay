@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { setSessionExpiredHandler, setToken } from "../api/client";
 import { authApi, usersApi } from "../api/endpoints";
 import type { TokenOut, User } from "../api/types";
+import { forgetDevice, getDevice, saveDevice } from "../lib/device";
 import { session } from "../lib/storage";
 
 const TOKEN_KEY = "sp.token";
@@ -28,7 +29,7 @@ type Auth = {
   user: User | null;
   logoutReason: LogoutReason | null;
   idleSecondsLeft: number | null; // shown in the warning; null = no warning
-  signIn: (data: TokenOut) => void;
+  signIn: (data: TokenOut, remember?: boolean) => void;
   logout: (reason?: LogoutReason) => void;
   stayActive: () => void;
   updateUser: (u: User) => void;
@@ -53,10 +54,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setIdleSecondsLeft(null);
     setLogoutReason(reason === "user" ? null : reason);
+    if (reason === "user") forgetDevice(); // "log out" really logs out; idle keeps the quick PIN unlock
     setStatus("guest");
   }, []);
 
-  const signIn = useCallback((data: TokenOut) => {
+  const signIn = useCallback((data: TokenOut, remember = true) => {
     setToken(data.access_token);
     session.set(TOKEN_KEY, data.access_token);
     session.set(ACTIVE_KEY, String(Date.now()));
@@ -65,6 +67,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
     setLogoutReason(null);
     setStatus("authed");
+    // remember this phone: next time the 6-digit PIN is enough
+    if (remember) {
+      authApi.device()
+        .then((d) => saveDevice({ token: d.device_token, name: data.user.full_name, phone: data.user.phone_local }))
+        .catch(() => { /* the app still works, only without quick unlock */ });
+    } else {
+      const d = getDevice();
+      if (d) saveDevice({ ...d, name: data.user.full_name });
+    }
   }, []);
 
   // 1. On start: if a token is saved in this tab, check it with the server.

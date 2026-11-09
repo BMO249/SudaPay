@@ -79,6 +79,8 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
     if (res.status === 401 && token && (code === "SESSION_EXPIRED" || code === "UNAUTHORIZED")) {
       onSessionExpired?.();
     }
+    // the owner switched on maintenance: the whole app shows one clear screen
+    if (res.status === 503 && code === "MAINTENANCE") window.dispatchEvent(new Event("sp:maintenance"));
     throw new ApiError(code, message, res.status, extra);
   }
   return data as T;

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 
 import type { Role } from "../api/types";
+import { getDevice } from "../lib/device";
 import { homeFor } from "../lib/roles";
 import { usersApi } from "../api/endpoints";
 import { BottomNav } from "../components/BottomNav";
@@ -18,7 +19,8 @@ export function RequireAuth({ roles }: { roles?: Role[] }) {
   const { status, user } = useAuth();
   const location = useLocation();
   if (status === "loading") return <PageLoading />;
-  if (status !== "authed" || !user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  // a remembered phone opens with the PIN, others log in with phone and password
+  if (status !== "authed" || !user) return <Navigate to={getDevice() ? "/unlock" : "/login"} replace state={{ from: location.pathname }} />;
   if (roles && !roles.includes(user.role)) return <Navigate to={homeFor(user.role)} replace />;
   return <Outlet />;
 }

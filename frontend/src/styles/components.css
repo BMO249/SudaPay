@@ -368,3 +368,6 @@ h2 { font-size: 17px; font-weight: 700; }
 .otp-paste { display: block; margin: 12px auto 0; font-family: var(--font); }
 /* number pad and buttons react at once on phones (no double-tap zoom wait) */
 .pad button, button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* maintenance screen covers the whole app */
+.maintenance { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; }

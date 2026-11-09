@@ -37,8 +37,6 @@ PEOPLE = [
     ("+249944444444", "Mohammed Idris", "mohammed@sudapay.demo", "customer", False, "ar", "9000"),
     ("+249955555555", "Al-Amal Market", "alamal@sudapay.demo", "customer", True, "ar", "40000"),
     ("+249966666666", "Nile Pharmacy", "nile.pharmacy@sudapay.demo", "customer", True, "en", "30000"),
-    # Malaysia
-    ("+60122222222", "Aisha Rahman", "aisha@sudapay.demo", "customer", False, "en", "15000"),
 ]
 
 # code, name_en, name_ar, category, label_en, label_ar, pattern
@@ -51,13 +49,10 @@ BILLERS = [
      "Customer ID", "رقم المشترك", r"^\d{6,12}$"),
     ("TVSAT", "Satellite TV", "تلفزيون الأقمار الصناعية", "tv",
      "Card number", "رقم البطاقة", r"^\d{10,14}$"),
-    # mobile operators: the pattern is for the full number (+249... Sudan, +60... Malaysia)
+    # mobile operators (Sudan): the pattern is for the full number
     ("ZAIN", "Zain", "زين", "telecom", "Phone number", "رقم الهاتف", r"^\+249[19]\d{8}$"),
     ("MTN", "MTN", "إم تي إن", "telecom", "Phone number", "رقم الهاتف", r"^\+249[19]\d{8}$"),
     ("SUDANI", "Sudani", "سوداني", "telecom", "Phone number", "رقم الهاتف", r"^\+249[19]\d{8}$"),
-    ("MAXIS", "Maxis", "ماكسيس", "telecom", "Phone number", "رقم الهاتف", r"^\+60(11\d{8}|1[02-9]\d{7})$"),
-    ("CELCOMDIGI", "CelcomDigi", "سيلكوم ديجي", "telecom", "Phone number", "رقم الهاتف", r"^\+60(11\d{8}|1[02-9]\d{7})$"),
-    ("UMOBILE", "U Mobile", "يو موبايل", "telecom", "Phone number", "رقم الهاتف", r"^\+60(11\d{8}|1[02-9]\d{7})$"),
 ]
 
 # fixed serials so the demo script can use them
@@ -94,7 +89,13 @@ def seed_people(s) -> dict[str, User]:
     return users
 
 
+RETIRED_BILLERS = ("MAXIS", "CELCOMDIGI", "UMOBILE")  # added once, now switched off
+
+
 def seed_billers(s) -> None:
+    for old in s.scalars(select(Biller).where(Biller.code.in_(RETIRED_BILLERS), Biller.is_active.is_(True))):
+        old.is_active = False
+        print(f"  - biller {old.code} switched off")
     for i, (code, en, ar, cat, l_en, l_ar, pattern) in enumerate(BILLERS):
         found = s.scalar(select(Biller).where(Biller.code == code))
         if found:

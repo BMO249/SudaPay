@@ -10,7 +10,7 @@ The live, clickable version is at `/docs` (Swagger UI) when the backend runs.
 - **Payments** accept an optional `client_ref` (8 to 64 characters). Sending the same
   `client_ref` again returns the first payment and moves no money.
 
-This file was made from the code (OpenAPI). Endpoint count: 52.
+This file was made from the code (OpenAPI). Endpoint count: 56.
 
 ## health
 
@@ -36,6 +36,10 @@ OTP, registration, login, token refresh and PIN.
 | POST | `/auth/password/verify` | no | Forgot password 2/3: check the code |
 | POST | `/auth/password/reset` | no | Forgot password 3/3: PIN + new password |
 | POST | `/auth/password/change` | yes | Change my password |
+| POST | `/auth/device` | yes | Remember this phone (open later with the PIN) |
+| POST | `/auth/pin-login` | no | Open the app on a remembered phone with the PIN |
+| POST | `/auth/account/delete` | yes | Delete my account (password + PIN, balance 0) |
+| GET | `/app/info` | no | Maintenance status and support email |
 | POST | `/auth/pin/change` | yes | Change my PIN |
 
 ## users
@@ -171,6 +175,8 @@ Owner dashboard (admin role only).
 | VALIDATION_ERROR | 422 | A field is wrong. `fields` lists each problem. |
 | UNAUTHORIZED / SESSION_EXPIRED | 401 | No token, or the token ended (15 minutes). |
 | INVALID_CREDENTIALS | 401 | Wrong phone or password. Includes `attempts_left`. |
+| MAINTENANCE | 503 | The owner switched on maintenance mode. |
+| DEVICE_EXPIRED | 401 | The remembered phone must log in with the password again. |
 | RATE_LIMITED | 429 | Too many requests from one IP address (or wrong voucher codes from one user). Includes `retry_after`. |
 | ACCOUNT_LOCKED / PIN_LOCKED | 429 | 5 wrong tries. Includes `retry_after`. |
 | PIN_INVALID | 400 | Wrong PIN. Includes `attempts_left`. |
