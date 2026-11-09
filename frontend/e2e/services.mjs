@@ -132,8 +132,10 @@ try {
 
   step("admin freezes and unfreezes Mohammed");
   await loginAs("0900000000");
+  await p.waitPath("/home");            // the owner has a wallet too
+  await p.click("Owner dashboard");
   await p.waitPath("/admin");
-  await p.waitText("Owner dashboard");
+  await p.waitText("Customer money");
   await sleep(800);
   await p.shot("49_admin");
   await p.fillSelector("input.input", "0944444444");

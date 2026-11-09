@@ -41,7 +41,7 @@ CUSTOMER_TYPES = (
 # Types where a merchant or biller receives a payment and SudaPay may take a fee
 FEE_TYPES = ("qr_payment", "bill_payment", "airtime_topup")
 # Accounts that people cannot send money to by phone
-NOT_RECIPIENTS = ("system", "admin", "biller")
+NOT_RECIPIENTS = ("system", "biller")  # the owner (admin) has a normal wallet too
 
 
 # ---------- small helpers ----------

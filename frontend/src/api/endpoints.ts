@@ -105,5 +105,7 @@ export const adminApi = {
   users: (search?: string) => api<AdminUser[]>("/admin/users", { query: { search } }),
   freeze: (id: string) => api<unknown>(`/admin/users/${id}/freeze`, { method: "POST" }),
   unfreeze: (id: string) => api<unknown>(`/admin/users/${id}/unfreeze`, { method: "POST" }),
+  setRole: (id: string, role: "customer" | "agent", is_merchant = false) =>
+    api<unknown>(`/admin/users/${id}/role`, { body: { role, is_merchant } }),
   transactions: () => api<TransactionItem[]>("/admin/transactions"),
 };

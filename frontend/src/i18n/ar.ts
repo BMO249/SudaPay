@@ -395,6 +395,11 @@ export const ar: Dict = {
 
   // ----- المالك
   "admin.title": "لوحة المالك",
+  "admin.myWallet": "محفظتي",
+  "admin.roleOk": "تم تحديث الحساب.",
+  "admin.makeAgent": "جعله وكيلاً",
+  "admin.makeCustomer": "جعله عميلاً",
+  "admin.openText": "العملاء والأموال والرسوم والصلاحيات",
   "admin.users": "العملاء",
   "admin.merchants": "التجار",
   "admin.agents": "الوكلاء",

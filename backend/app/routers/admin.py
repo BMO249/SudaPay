@@ -12,7 +12,7 @@ from app.database import get_db
 from app.deps import require_role
 from app.errors import AppError
 from app.models import Transaction, User, Wallet
-from app.schemas.features import AdminStatsOut, AdminUserOut
+from app.schemas.features import AdminRoleIn, AdminStatsOut, AdminUserOut
 from app.schemas.money import TransactionItem
 from app.services import transaction_service
 from app.utils.phone import local_format, normalize_phone
@@ -94,6 +94,21 @@ def freeze(user_id: uuid.UUID, db: Session = Depends(get_db), admin: User = Depe
 @router.post("/users/{user_id}/unfreeze", summary="Unfreeze a wallet")
 def unfreeze(user_id: uuid.UUID, db: Session = Depends(get_db), admin: User = Depends(require_role("admin"))):
     return _set_active(db, user_id, True, admin)
+
+
+@router.post("/users/{user_id}/role", summary="Make an account a customer, merchant or agent")
+def set_role(user_id: uuid.UUID, data: AdminRoleIn, db: Session = Depends(get_db),
+             admin: User = Depends(require_role("admin"))):
+    """For example: an agent sells Cash Reload vouchers, a merchant gets a shop QR."""
+    if user_id == admin.user_id:
+        raise AppError("FORBIDDEN", "You cannot change your own account.", 403)
+    user = db.get(User, user_id)
+    if user is None or user.role not in ("customer", "agent"):
+        raise AppError("USER_NOT_FOUND", "User not found.", 404)
+    user.role = data.role
+    user.is_merchant = data.is_merchant and data.role == "customer"
+    db.commit()
+    return {"user_id": str(user.user_id), "role": user.role, "is_merchant": user.is_merchant}
 
 
 @router.get("/transactions", response_model=list[TransactionItem], summary="Latest transactions (all users)")

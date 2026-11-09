@@ -59,8 +59,8 @@ export default function App() {
                     <Route path="/register/*" element={<RegisterFlow />} />
                   </Route>
 
-                  {/* customers (with bottom navigation) */}
-                  <Route element={<RequireAuth roles={["customer"]} />}>
+                  {/* customers and the owner (with bottom navigation) */}
+                  <Route element={<RequireAuth roles={["customer", "admin"]} />}>
                     <Route element={<AppLayout />}>
                       <Route path="/home" element={<Home />} />
                       <Route path="/send" element={<Send />} />

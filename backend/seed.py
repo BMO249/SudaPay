@@ -1,7 +1,9 @@
 """Demo data for SudaPay.
 
 Run (from the backend folder):
-    .venv\\Scripts\\python.exe seed.py
+    .venv\\Scripts\\python.exe seed.py             demo people, vouchers and history
+    .venv\\Scripts\\python.exe seed.py --no-demo   only what the system needs:
+                                                the SudaPay revenue wallet and the billers
 
 Safe to run many times: it only adds what is missing. It never deletes
 anything and never changes accounts that already exist.
@@ -185,7 +187,23 @@ def seed_request(s, users) -> None:
     print("  + money request: Fatima asks Ahmed for 300 SDG")
 
 
-def main() -> None:
+def seed_system_only(s) -> None:
+    """For real use: no demo people. Only the revenue wallet (the billers come next)."""
+    get_or_create_user(s, *PEOPLE[0])
+    s.commit()
+    print("  = SudaPay Revenue (system wallet)")
+
+
+def main(demo: bool = True) -> None:
+    if not demo:
+        with SessionLocal() as s:
+            print("System:")
+            seed_system_only(s)
+            print("Billers:")
+            seed_billers(s)
+        print("\nDone. No demo accounts. Register a real account, then make it the owner:")
+        print("  .venv\\Scripts\\python.exe scripts\\make_owner.py <phone>")
+        return
     with SessionLocal() as s:
         print("People:")
         users = seed_people(s)
@@ -204,4 +222,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main(demo="--no-demo" not in sys.argv)

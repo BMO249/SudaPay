@@ -39,6 +39,18 @@ export default function Admin() {
     }
   };
 
+  // customer <-> agent, and merchant on/off for customers
+  const changeRole = async (u: AdminUser, role: "customer" | "agent", isMerchant: boolean) => {
+    try {
+      await adminApi.setRole(u.user_id, role, isMerchant);
+      setUsers((list) => list && list.map((x) => (x.user_id === u.user_id ? { ...x, role, is_merchant: isMerchant } : x)));
+      toast(t("admin.roleOk"), "ok");
+      reloadStats(true);
+    } catch (e) {
+      toast(errText(e), "error");
+    }
+  };
+
   const stat = (label: TKey, value: string | number, tone = "") => (
     <div className={`stat ${tone}`}><span>{t(label)}</span><b className="mono">{value}</b></div>
   );
@@ -51,7 +63,10 @@ export default function Admin() {
             <div className="dash-hello">{t("admin.title")}</div>
             <div className="dash-name">{user?.full_name}</div>
           </div>
-          <Link to="/settings" className="icon-btn" aria-label={t("settings.title")}><Icon name="settings" /></Link>
+          <div style={{ display: "flex", gap: 8 }}>
+            <Link to="/home" className="icon-btn" aria-label={t("admin.myWallet")}><Icon name="wallet" /></Link>
+            <Link to="/settings" className="icon-btn" aria-label={t("settings.title")}><Icon name="settings" /></Link>
+          </div>
         </div>
         <div className="asset-lbl">{t("admin.revenue")}</div>
         <div className="asset-amt">{s ? <><small>{t("common.sdg")}</small> {money(s.revenue_balance)}</> : "…"}</div>
@@ -103,9 +118,21 @@ export default function Admin() {
                 <div className="when mono">{money(u.balance)} {t("common.sdg")}</div>
               </div>
               {u.role !== "admin" && (
-                <button type="button" className={`chip ${u.wallet_active ? "" : "on"}`} onClick={() => toggle(u)} style={{ fontFamily: "var(--font)" }}>
-                  {u.wallet_active ? t("admin.freeze") : t("admin.unfreeze")}
-                </button>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "stretch" }}>
+                  <button type="button" className={`chip ${u.wallet_active ? "" : "on"}`} onClick={() => toggle(u)} style={{ fontFamily: "var(--font)" }}>
+                    {u.wallet_active ? t("admin.freeze") : t("admin.unfreeze")}
+                  </button>
+                  <button type="button" className="chip" style={{ fontFamily: "var(--font)" }}
+                          onClick={() => changeRole(u, u.role === "agent" ? "customer" : "agent", false)}>
+                    {u.role === "agent" ? t("admin.makeCustomer") : t("admin.makeAgent")}
+                  </button>
+                  {u.role === "customer" && (
+                    <button type="button" className={`chip ${u.is_merchant ? "on" : ""}`} style={{ fontFamily: "var(--font)" }}
+                            onClick={() => changeRole(u, "customer", !u.is_merchant)} aria-pressed={u.is_merchant}>
+                      {t("send.merchant")}
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           ))}

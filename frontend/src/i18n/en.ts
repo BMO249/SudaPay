@@ -396,6 +396,11 @@ export const en = {
 
   // ----- admin
   "admin.title": "Owner dashboard",
+  "admin.myWallet": "My wallet",
+  "admin.roleOk": "Account updated.",
+  "admin.makeAgent": "Make agent",
+  "admin.makeCustomer": "Make customer",
+  "admin.openText": "Customers, money, fees and roles",
   "admin.users": "Customers",
   "admin.merchants": "Merchants",
   "admin.agents": "Agents",

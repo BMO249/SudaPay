@@ -99,6 +99,13 @@ export default function Home() {
 
       <div className="pad-x">
         {data && !data.wallet.is_active && <Notice kind="error">{t("home.frozen")}</Notice>}
+        {user?.role === "admin" && (
+          <Link to="/admin" className="notice" style={{ textDecoration: "none" }}>
+            <Icon name="chart" />
+            <div style={{ flex: 1 }}><b>{t("admin.title")}</b> · {t("admin.openText")}</div>
+            <Icon name="chevr" className="flip-rtl" size={18} />
+          </Link>
+        )}
         {pending && pending.length > 0 && (
           <Link to="/requests" className="notice" style={{ textDecoration: "none" }}>
             <Icon name="request" />

@@ -65,6 +65,13 @@ export default function Settings() {
               <div className="when" dir="ltr" style={{ textAlign: "start" }}>{user.email}</div>
             </div>
           </div>
+          {user?.role === "admin" && (
+            <Link to="/admin" className="tx">
+              <div className="av g"><Icon name="chart" /></div>
+              <div><div className="who">{t("admin.title")}</div><div className="when">{t("admin.openText")}</div></div>
+              <span className="chev"><Icon name="chevr" className="flip-rtl" size={17} /></span>
+            </Link>
+          )}
           <Link to="/sms" className="tx">
             <div className="av k"><Icon name="sms" /></div>
             <div><div className="who">{t("settings.smsSim")}</div><div className="when">{t("settings.smsSimText")}</div></div>

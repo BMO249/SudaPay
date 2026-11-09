@@ -193,6 +193,13 @@ class AdminStatsOut(BaseModel):
     by_type_today: dict[str, int]
 
 
+class AdminRoleIn(BaseModel):
+    """The owner changes what an account can do."""
+
+    role: Literal["customer", "agent"]
+    is_merchant: bool = False
+
+
 class AdminUserOut(BaseModel):
     user_id: uuid.UUID
     full_name: str

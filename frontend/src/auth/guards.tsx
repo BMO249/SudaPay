@@ -31,7 +31,7 @@ export function GuestOnly() {
   if (status === "authed") {
     // after login: go back to the page the customer wanted, else to their home
     const from = (location.state as { from?: string } | null)?.from;
-    const target = from && from !== "/" && user?.role === "customer" ? from : homeFor(user?.role);
+    const target = from && from !== "/" && (user?.role === "customer" || user?.role === "admin") ? from : homeFor(user?.role);
     return <Navigate to={target} replace />;
   }
   return <Outlet />;
