@@ -43,7 +43,9 @@ export default function TxDetail() {
   const rows: [string, string][] = [
     [t("tx.type"), t(`tx.${tx.type}`)],
     [t("tx.from"), `${tx.sender_name}${tx.type === "cash_reload" ? "" : "  " + prettyPhone(tx.sender_phone)}`],
-    [t("tx.to"), tx.receiver_name],
+    // people show their number too; billers and agents only their name
+    [t("tx.to"), ["phone_transfer", "qr_payment", "sms_transfer", "request_payment"].includes(tx.type)
+      ? `${tx.receiver_name}  ${prettyPhone(tx.receiver_phone)}` : tx.receiver_name],
     [t("tx.amount"), `${money(tx.amount)} ${t("common.sdg")}`],
   ];
   if (Number(tx.fee) > 0) {

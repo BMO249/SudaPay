@@ -40,9 +40,12 @@ These are honest limits of a student project. Each one says what a real launch w
    for type and size in the browser and are not uploaded. Every new user becomes
    "verified". A real launch needs an accredited e-KYC provider and the national ID registry.
 
-4. **SMS Simulator is open.** In the demo anyone can open the simulator for any phone
-   number and read its SMS codes. This is only for showing the project. It is switched
-   off with `SMS_SIMULATOR_ENABLED=false`, and a real SMS gateway then delivers the codes.
+4. **Codes are shown in "SudaPay messages", not sent by a real SMS.** A logged-in user sees
+   only the messages of their own number. Without logging in, a number that has an account
+   shows only the verification codes of the last 10 minutes (balances and payments stay
+   private). So someone who knows a phone number could read a fresh code. That is why a
+   forgotten password needs the code AND the PIN. A real launch connects an SMS gateway and
+   sets `SMS_SIMULATOR_ENABLED=false`, so codes only reach the real phone.
 
 5. **Phone numbers can be checked.** Registration says "this number already has an
    account", and sending money shows the name of the receiver. Real wallets do the same

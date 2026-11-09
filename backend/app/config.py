@@ -51,6 +51,7 @@ class Settings:
     # The server token lives 15 minutes and the client renews it while the user is active.
     ACCESS_TOKEN_MINUTES: int = _int("ACCESS_TOKEN_MINUTES", 15)
     REG_TOKEN_MINUTES: int = 30  # time to finish registration after the OTP step
+    RESET_TOKEN_MINUTES: int = 10  # time to choose a new password after the SMS code
 
     # --- OTP ---
     OTP_VALID_MINUTES: int = 5

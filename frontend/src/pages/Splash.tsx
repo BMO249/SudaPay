@@ -31,7 +31,7 @@ export default function Splash() {
       <div className="splash-logo">
         <b>Suda</b>
         <i>Pay</i>
-        <s>SUDAN</s>
+        <s>E-WALLET</s>
       </div>
       <p className="tagline">{t("app.tagline")}</p>
     </main>

@@ -102,3 +102,43 @@ def check_pin(db: Session, user: User, pin: str) -> None:
 
     lockout_service.record_success(db, user, "pin")
     db.commit()
+
+
+# ---------- forgot password / change password / change PIN ----------
+def _security_notice(db: Session, user: User, key: str) -> None:
+    """Tell the owner of the account by SMS and in the app, so a stranger cannot do it quietly."""
+    notify(db, user, key)
+    db.add(SmsMessage(phone=user.phone_number, direction="out", body=t(key, user.language)))
+
+
+def reset_password(db: Session, reset_token: str, pin: str, new_password: str) -> None:
+    phone = decode_token(reset_token, "reset")
+    if phone is None:
+        raise AppError("REG_TOKEN_INVALID", "Your phone check has expired. Please start again.", 401)
+    user = db.scalar(select(User).where(User.phone_number == phone))
+    if user is None:
+        raise AppError("RECIPIENT_NOT_FOUND", "No SudaPay account uses this phone number.", 404)
+    check_pin(db, user, pin)  # wrong PIN 5 times = locked 15 minutes
+    user.password_hash = hash_secret(new_password)
+    lockout_service.record_success(db, user, "login")  # a locked login opens again
+    _security_notice(db, user, "password_changed")
+    db.commit()
+
+
+def change_password(db: Session, user: User, current_password: str, new_password: str) -> None:
+    lockout_service.ensure_not_locked(user, "login")
+    if not verify_secret(current_password, user.password_hash):
+        lockout_service.fail(db, user, "login", "WRONG_PASSWORD", "Your current password is not correct.")
+    lockout_service.record_success(db, user, "login")
+    user.password_hash = hash_secret(new_password)
+    _security_notice(db, user, "password_changed")
+    db.commit()
+
+
+def change_pin(db: Session, user: User, current_pin: str, new_pin: str) -> None:
+    check_pin(db, user, current_pin)
+    if current_pin == new_pin:
+        raise AppError("PIN_SAME", "The new PIN must be different from the current one.")
+    user.pin_hash = hash_secret(new_pin)
+    _security_notice(db, user, "pin_changed")
+    db.commit()

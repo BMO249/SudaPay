@@ -10,7 +10,7 @@ The live, clickable version is at `/docs` (Swagger UI) when the backend runs.
 - **Payments** accept an optional `client_ref` (8 to 64 characters). Sending the same
   `client_ref` again returns the first payment and moves no money.
 
-This file was made from the code (OpenAPI). Endpoint count: 44.
+This file was made from the code (OpenAPI). Endpoint count: 50.
 
 ## health
 
@@ -32,6 +32,11 @@ OTP, registration, login, token refresh and PIN.
 | POST | `/auth/login` | no | Log in with phone and password |
 | POST | `/auth/refresh` | yes | Get a new token while active |
 | POST | `/auth/pin/verify` | yes | Check the 6-digit PIN |
+| POST | `/auth/password/forgot` | no | Forgot password 1/3: send a code by SMS |
+| POST | `/auth/password/verify` | no | Forgot password 2/3: check the code |
+| POST | `/auth/password/reset` | no | Forgot password 3/3: PIN + new password |
+| POST | `/auth/password/change` | yes | Change my password |
+| POST | `/auth/pin/change` | yes | Change my PIN |
 
 ## users
 

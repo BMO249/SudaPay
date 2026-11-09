@@ -27,6 +27,16 @@ export const authApi = {
   login: (phone: string, password: string) => api<TokenOut>("/auth/login", { body: { phone, password } }),
   refresh: () => api<TokenOut>("/auth/refresh", { method: "POST" }),
   verifyPin: (pin: string) => api<{ valid: boolean }>("/auth/pin/verify", { body: { pin } }),
+  // forgot password: 1) code by SMS  2) check code  3) PIN + new password
+  forgot: (phone: string) => api<{ ok: boolean }>("/auth/password/forgot", { body: { phone } }),
+  forgotVerify: (phone: string, code: string) =>
+    api<{ reset_token: string; expires_in: number }>("/auth/password/verify", { body: { phone, code } }),
+  resetPassword: (reset_token: string, pin: string, new_password: string) =>
+    api<{ ok: boolean }>("/auth/password/reset", { body: { reset_token, pin, new_password } }),
+  changePassword: (current_password: string, new_password: string) =>
+    api<{ ok: boolean }>("/auth/password/change", { body: { current_password, new_password } }),
+  changePin: (current_pin: string, new_pin: string) =>
+    api<{ ok: boolean }>("/auth/pin/change", { body: { current_pin, new_pin } }),
 };
 
 export const usersApi = {

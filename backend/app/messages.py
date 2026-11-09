@@ -19,6 +19,14 @@ TEXTS: dict[str, dict[str, str]] = {
         "ar": "مرحباً بك في SudaPay يا {name}. محفظتك جاهزة. "
               "لمعرفة رصيدك عبر SMS أرسل: BAL <PIN> إلى {shortcode}.",
     },
+    "password_changed": {
+        "en": "SudaPay: your password was changed. If this was not you, contact SudaPay support now.",
+        "ar": "SudaPay: تم تغيير كلمة المرور الخاصة بك. إذا لم تكن أنت، تواصل مع دعم SudaPay فوراً.",
+    },
+    "pin_changed": {
+        "en": "SudaPay: your PIN was changed. If this was not you, contact SudaPay support now.",
+        "ar": "SudaPay: تم تغيير رقمك السري. إذا لم تكن أنت، تواصل مع دعم SudaPay فوراً.",
+    },
     "welcome_notification": {
         "en": "Welcome to SudaPay, {name}! Your identity is verified and a welcome balance "
               "of {amount} SDG was added to your wallet.",

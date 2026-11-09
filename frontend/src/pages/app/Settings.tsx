@@ -12,12 +12,14 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { initials, prettyPhone } from "../../lib/format";
 import { getTheme, setTheme } from "../../lib/theme";
 import type { Theme } from "../../lib/theme";
+import { ChangePasswordSheet, ChangePinSheet } from "./SecuritySheets";
 
 export default function Settings() {
   const { t, lang, setLang } = useI18n();
   const { user, logout } = useAuth();
   const [theme, setThemeState] = useState<Theme>(getTheme);
   const [askLogout, setAskLogout] = useState(false);
+  const [sheet, setSheet] = useState<"pin" | "password" | null>(null);
 
   const chooseTheme = (th: Theme) => {
     setTheme(th);
@@ -77,8 +79,18 @@ export default function Settings() {
             <div><div className="who">{t("settings.smsSim")}</div><div className="when">{t("settings.smsSimText")}</div></div>
             <span className="chev"><Icon name="chevr" className="flip-rtl" size={17} /></span>
           </Link>
-          <div className="tx" style={{ cursor: "default" }}>
+          <button type="button" className="tx row-btn" onClick={() => setSheet("pin")}>
+            <div className="av k"><Icon name="key" /></div>
+            <div><div className="who">{t("security.changePin")}</div><div className="when">{t("security.changePinText")}</div></div>
+            <span className="chev"><Icon name="chevr" className="flip-rtl" size={17} /></span>
+          </button>
+          <button type="button" className="tx row-btn" onClick={() => setSheet("password")}>
             <div className="av k"><Icon name="lock" /></div>
+            <div><div className="who">{t("security.changePassword")}</div><div className="when">{t("security.changePasswordText")}</div></div>
+            <span className="chev"><Icon name="chevr" className="flip-rtl" size={17} /></span>
+          </button>
+          <div className="tx" style={{ cursor: "default" }}>
+            <div className="av k"><Icon name="shield" /></div>
             <div><div className="who">{t("settings.security")}</div><div className="when">{t("settings.securityText")}</div></div>
           </div>
         </div>
@@ -91,6 +103,9 @@ export default function Settings() {
 
         <Button variant="ghost" icon="logout" onClick={() => setAskLogout(true)}>{t("session.logout")}</Button>
       </div>
+
+      <ChangePinSheet open={sheet === "pin"} onClose={() => setSheet(null)} />
+      <ChangePasswordSheet open={sheet === "password"} onClose={() => setSheet(null)} />
 
       <Sheet open={askLogout} onClose={() => setAskLogout(false)} label={t("session.logout")}>
         <div style={{ textAlign: "center" }}>

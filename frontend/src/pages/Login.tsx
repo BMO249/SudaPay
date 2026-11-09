@@ -73,7 +73,9 @@ export default function Login() {
         <PasswordField label={t("reg.personal.password")} value={password} autoComplete="current-password"
                        onChange={(e) => setPassword(e.target.value)} />
         <FieldError error={error} />
-        <p className="small muted" style={{ marginTop: 12, lineHeight: 1.6 }}>{t("login.forgot")}</p>
+        <p style={{ marginTop: 12, fontSize: 14 }}>
+          <Link to="/forgot" style={{ color: "var(--red)", fontWeight: 700 }}>{t("login.forgot")}</Link>
+        </p>
 
         <div className="bottom-actions">
           <Button type="submit" loading={busy}>{t("login.button")}</Button>

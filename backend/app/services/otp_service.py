@@ -24,9 +24,13 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def request_otp(db: Session, phone: str, language: str) -> None:
-    if db.scalar(select(User.user_id).where(User.phone_number == phone)):
+def request_otp(db: Session, phone: str, language: str, purpose: str = "register") -> None:
+    """purpose 'register': the number must be new. 'reset': the number must have an account."""
+    exists = db.scalar(select(User.user_id).where(User.phone_number == phone)) is not None
+    if purpose == "register" and exists:
         raise AppError("PHONE_TAKEN", "This phone number already has an account. Please log in.", 409)
+    if purpose == "reset" and not exists:
+        raise AppError("RECIPIENT_NOT_FOUND", "No SudaPay account uses this phone number.", 404)
 
     now = _now()
 
@@ -74,8 +78,8 @@ def request_otp(db: Session, phone: str, language: str) -> None:
     db.commit()
 
 
-def verify_otp(db: Session, phone: str, code: str) -> str:
-    """Check the code. Returns a short-lived registration token for this phone."""
+def verify_otp(db: Session, phone: str, code: str, purpose: str = "register") -> str:
+    """Check the code. Returns a short-lived token for this phone ('register' or 'reset')."""
     # FOR UPDATE: two requests at the same time cannot both use the code
     otp = db.scalar(
         select(OtpCode)
@@ -105,4 +109,5 @@ def verify_otp(db: Session, phone: str, code: str) -> str:
 
     otp.used = True
     db.commit()
-    return create_token(phone, "register", settings.REG_TOKEN_MINUTES)
+    minutes = settings.REG_TOKEN_MINUTES if purpose == "register" else settings.RESET_TOKEN_MINUTES
+    return create_token(phone, purpose, minutes)

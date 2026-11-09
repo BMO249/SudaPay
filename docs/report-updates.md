@@ -29,14 +29,17 @@ where the finished system is different, so the report can match the code.
 - Installable app (PWA) that opens offline, dark mode.
 - Malaysia mobile numbers (+60) next to Sudan numbers (+249): register, log in, send between the two countries, SMS, airtime for Maxis, CelcomDigi and U Mobile.
 - Fixed My QR (like a printed QR), one-time QR with an amount.
+- Forgot password: a code by SMS plus the PIN (two proofs), change PIN and change password in Settings.
+  The owner gets an SMS and a notification after every change.
+- Private messages: each user sees only the SMS of their own number.
 
 ## Numbers you can use in the report
 
 | Item | Value |
 |---|---|
-| API endpoints | 44 |
+| API endpoints | 50 |
 | Database tables | 10 |
-| Backend tests | 172, all passing (16 security tests, 21 Malaysia number tests) |
+| Backend tests | 188, all passing (security, Malaysia numbers, owner, account security) |
 | End-to-end test files | 4 (registration, app, services, PWA) |
 | Concurrency test | 10 payments of 300 SDG at the same moment from a wallet with 1,000 SDG: exactly 3 succeed, balance 100 SDG |
 | Deadlock test | 30 payments in opposite directions at the same moment: no deadlock, no money lost |

@@ -25,7 +25,8 @@ export default function SmsSimulator() {
   const [params, setParams] = useSearchParams();
   const fromUrl = params.get("phone") ?? "";
   const [draftPhone, setDraftPhone] = useState(fromUrl || user?.phone_local || "");
-  const phone = fromUrl && isMobile(fromUrl) ? fromUrl : "";
+  // messages are private: a logged-in user always sees their own number
+  const phone = user ? user.phone_local : fromUrl && isMobile(fromUrl) ? fromUrl : "";
   const [messages, setMessages] = useState<SmsMessage[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -107,7 +108,7 @@ export default function SmsSimulator() {
           <div className="feature-phone">
             <div className="fp-top">
               <span className="mono">{prettyPhone(phone)}</span>
-              <button type="button" className="fp-change" onClick={() => setParams({})}>{t("sms.change")}</button>
+              {!user && <button type="button" className="fp-change" onClick={() => setParams({})}>{t("sms.change")}</button>}
             </div>
             <div className="fp-to">{t("sms.to", { code: shortcode })} · <span className="fp-live">● {t("sms.live")}</span></div>
             <div className="fp-screen" aria-live="polite">

@@ -351,3 +351,6 @@ h2 { font-size: 17px; font-weight: 700; }
   display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .3px;
   background: var(--amber-soft); color: var(--amber-ink); padding: 4px 10px; border-radius: 10px;
 }
+
+/* a list row that is a button (same look as a link row) */
+.tx.row-btn { width: 100%; background: none; border: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }

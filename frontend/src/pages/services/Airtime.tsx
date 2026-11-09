@@ -11,7 +11,7 @@ import { Icon } from "../../components/Icon";
 import { PinConfirm } from "../../components/PinConfirm";
 import { Hero, Screen } from "../../components/Screen";
 import { useI18n } from "../../i18n/I18nProvider";
-import { isMobile, money, prettyPhone } from "../../lib/format";
+import { cleanAmount, isMobile, money, prettyPhone } from "../../lib/format";
 import { useLoad } from "../../lib/useLoad";
 
 const AMOUNTS = ["100", "200", "500", "1000", "2000"];
@@ -57,6 +57,11 @@ export default function Airtime() {
     <Screen>
       <Hero back="/home" title={t("air.title")} />
       <div className="pad-x grow">
+        <PhoneField label={t("air.phone")} value={phone} onChange={setPhone}
+                    error={phone.length >= 9 && !isMobile(phone) ? t("val.phone") : null} />
+        {user && phone !== user.phone_local && (
+          <button type="button" className="chip" style={{ marginTop: 8, fontFamily: "var(--font)" }} onClick={() => setPhone(user.phone_local)}>{t("air.myNumber")}</button>
+        )}
         <div className="field"><span className="label">{t("air.operator")}</span></div>
         <div className="operators">
           {shownOps.map((o) => (
@@ -67,17 +72,15 @@ export default function Airtime() {
             </button>
           ))}
         </div>
-        <PhoneField label={t("air.phone")} value={phone} onChange={setPhone}
-                    error={phone.length >= 9 && !isMobile(phone) ? t("val.phone") : null} />
-        {user && phone !== user.phone_local && (
-          <button type="button" className="chip" style={{ marginTop: 8, fontFamily: "var(--font)" }} onClick={() => setPhone(user.phone_local)}>{t("air.myNumber")}</button>
-        )}
         <div className="field"><span className="label">{t("tx.amount")}</span></div>
         <div className="chips" style={{ justifyContent: "flex-start" }}>
           {AMOUNTS.map((a) => (
             <button type="button" key={a} className={`chip ${amount === a ? "on" : ""}`} onClick={() => setAmount(a)}>{money(a).replace(".00", "")}</button>
           ))}
         </div>
+        <input className="input mono" inputMode="decimal" placeholder={t("air.custom")} aria-label={t("air.custom")}
+               style={{ marginTop: 10 }} value={AMOUNTS.includes(amount) ? "" : amount}
+               onChange={(e) => setAmount(cleanAmount(e.target.value))} />
         {wallet && <p className="small muted" style={{ marginTop: 10 }}>{t("send.available", { amount: money(wallet.balance) })}</p>}
         <FieldError error={tooMuch ? t("send.notEnough") : null} />
         <div className="bottom-actions">

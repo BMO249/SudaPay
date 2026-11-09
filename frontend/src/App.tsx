@@ -10,6 +10,7 @@ import { PageLoading, ToastProvider } from "./components/Feedback";
 import { I18nProvider } from "./i18n/I18nProvider";
 import Home from "./pages/app/Home";
 import Send from "./pages/app/Send";
+import Forgot from "./pages/Forgot";
 import Login from "./pages/Login";
 import Welcome from "./pages/onboarding/Welcome";
 import Splash from "./pages/Splash";
@@ -56,6 +57,7 @@ export default function App() {
                     <Route path="/language" element={<Language />} />
                     <Route path="/privacy" element={<Privacy />} />
                     <Route path="/login" element={<Login />} />
+                    <Route path="/forgot" element={<Forgot />} />
                     <Route path="/register/*" element={<RegisterFlow />} />
                   </Route>
 

@@ -13,13 +13,14 @@ sessions for this reason. We never store the PIN: it is replaced with ****
 before the message is saved.
 """
 import re
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.errors import AppError
-from app.messages import money, sms_error, t
+from app.messages import TEXTS, money, sms_error, t
 from app.models import SmsMessage, User
 from app.services import transaction_service, transfer_service
 from app.services.auth_service import check_pin
@@ -98,9 +99,16 @@ def _process(db: Session, phone: str, text: str) -> str:
         return sms_error(e.code, lang, **e.extra)
 
 
-def inbox(db: Session, phone: str, limit: int = 50) -> list[SmsMessage]:
-    """All messages of one phone, newest first (the simulator screen)."""
-    return list(db.scalars(
-        select(SmsMessage).where(SmsMessage.phone == phone)
-        .order_by(SmsMessage.created_at.desc()).limit(limit)
-    ))
+def inbox(db: Session, phone: str, limit: int = 50, codes_only: bool = False) -> list[SmsMessage]:
+    """Messages of one phone, newest first (the SudaPay messages screen).
+
+    codes_only: only verification codes from the last 10 minutes. Used when someone
+    who is not logged in opens the messages of a number that has an account
+    (for example to reset a forgotten password). Balances and payments stay private."""
+    q = select(SmsMessage).where(SmsMessage.phone == phone)
+    if codes_only:
+        since = datetime.now(timezone.utc) - timedelta(minutes=10)
+        starts = [TEXTS["otp_sms"][lang].split("{code}")[0] for lang in ("en", "ar")]
+        q = q.where(SmsMessage.direction == "out", SmsMessage.created_at > since,
+                    or_(*[SmsMessage.body.startswith(s) for s in starts]))
+    return list(db.scalars(q.order_by(SmsMessage.created_at.desc()).limit(limit)))

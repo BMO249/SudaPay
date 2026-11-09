@@ -58,7 +58,7 @@ try {
   await p.waitPath("/register/identity");
 
   step("identity");
-  await p.click("البطاقة القومية");
+  await p.click("بطاقة الهوية الوطنية");
   await p.shot("07_identity");
   await p.click("متابعة");
   await p.waitPath("/register/id-photo");

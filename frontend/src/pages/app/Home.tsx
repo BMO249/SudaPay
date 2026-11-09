@@ -66,7 +66,7 @@ export default function Home() {
             <button type="button" className="icon-btn" onClick={() => navigate("/notifications")}
                     aria-label={t("notif.title") + (unread ? ` (${t("notif.unread", { n: unread })})` : "")}>
               <Icon name="bell" />
-              {unread > 0 && <span className="dot">{unread > 9 ? "9+" : unread}</span>}
+              {unread > 0 && <span className="dot" dir="ltr">{unread > 9 ? "9+" : unread}</span>}
             </button>
             <button type="button" className="add-money" onClick={() => navigate("/reload")}>
               <Icon name="plus" size={15} /> {t("home.addMoney")}

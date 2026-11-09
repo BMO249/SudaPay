@@ -12,14 +12,15 @@ export default function IdentityStep() {
   const navigate = useNavigate();
   const { t } = useI18n();
   const { data, update } = useReg();
-  const isSudanese = data.nationality === "Sudanese";
-  const [sudanese, setSudanese] = useState(isSudanese);
-  const [other, setOther] = useState(isSudanese ? "" : data.nationality);
+  // common choices are one tap; any other nationality can be typed
+  const QUICK = ["Sudanese", "Malaysian"];
+  const [choice, setChoice] = useState(QUICK.includes(data.nationality) ? data.nationality : "other");
+  const [other, setOther] = useState(QUICK.includes(data.nationality) ? "" : data.nationality);
   const [idType, setIdType] = useState(data.idType);
   const [error, setError] = useState<string | null>(null);
 
   const submit = () => {
-    const nationality = sudanese ? "Sudanese" : other.trim();
+    const nationality = choice === "other" ? other.trim() : choice;
     if (nationality.length < 2 || !idType) {
       setError(t("val.required"));
       return;
@@ -38,11 +39,12 @@ export default function IdentityStep() {
         <div className="field">
           <span className="label">{t("reg.identity.nationality")}</span>
           <div className="seg" style={{ marginTop: 0 }}>
-            <button type="button" className={sudanese ? "on" : ""} onClick={() => setSudanese(true)}>{t("reg.identity.sudanese")}</button>
-            <button type="button" className={!sudanese ? "on" : ""} onClick={() => setSudanese(false)}>{t("reg.identity.other")}</button>
+            <button type="button" className={choice === "Sudanese" ? "on" : ""} onClick={() => setChoice("Sudanese")}>{t("reg.identity.sudanese")}</button>
+            <button type="button" className={choice === "Malaysian" ? "on" : ""} onClick={() => setChoice("Malaysian")}>{t("reg.identity.malaysian")}</button>
+            <button type="button" className={choice === "other" ? "on" : ""} onClick={() => setChoice("other")}>{t("reg.identity.other")}</button>
           </div>
         </div>
-        {!sudanese && (
+        {choice === "other" && (
           <Field label={t("reg.identity.otherName")} value={other} onChange={(e) => setOther(e.target.value)} maxLength={60} />
         )}
 

@@ -34,8 +34,13 @@ try {
   console.log("  offline banner:", /غير متصل|offline/.test(text));
   await p.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
 
-  step("SMS simulator");
-  await p.goto(BASE + "/sms?phone=0933333333");
+  step("SMS simulator (logged in as Sara: messages are private)");
+  await p.goto(BASE + "/login");
+  await p.fillSelector("input[type=tel]", "0933333333");
+  await p.fillSelector("input[type=password]", "Demo1234");
+  await p.evaluate("document.querySelector('form').requestSubmit()");
+  await p.waitPath("/home");
+  await p.goto(BASE + "/sms");
   await p.waitText("7000");
   await p.fillSelector(".fp-input input", "BAL 999990");
   await p.evaluate("document.querySelector('.fp-input').requestSubmit()");
@@ -49,6 +54,7 @@ try {
   if (pinShown) throw new Error("PIN is visible in the simulator inbox!");
 
   step("speed: dashboard < 3 s (NFR5), transfer < 5 s (NFR6)");
+  await p.evaluate("sessionStorage.clear()");
   await p.goto(BASE + "/login");
   await p.fillSelector("input[type=tel]", "0911111111");
   await p.fillSelector("input[type=password]", "Demo1234");

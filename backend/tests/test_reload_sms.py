@@ -149,7 +149,7 @@ def test_sms_from_unknown_number(client):
 def test_sms_inbox(client):
     setup_sms()
     sms(client, A, f"BAL {PIN}")
-    box = client.get("/sms/inbox", params={"phone": "0911111111"}).json()
+    box = client.get("/sms/inbox", params={"phone": "0911111111"}, headers=login_header(client, A)).json()
     assert [m["direction"] for m in box] == ["out", "in"]
 
 

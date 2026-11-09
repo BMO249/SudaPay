@@ -1,13 +1,18 @@
 from fastapi import APIRouter, Depends, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import get_current_user
 from app.models import User
-from app.rate_limit import LOGIN, REGISTER, per_ip
-from app.schemas.auth import LoginIn, PinIn, PinOkOut, RegisterIn, TokenOut
+from app.rate_limit import LOGIN, OTP, OTP_VERIFY, REGISTER, per_ip
+from app.config import settings
+from app.schemas.auth import (
+    ChangePasswordIn, ChangePinIn, DoneOut, ForgotIn, LoginIn, PinIn, PinOkOut, RegisterIn,
+    ResetPasswordIn, ResetTokenOut, ResetVerifyIn, TokenOut,
+)
 from app.schemas.user import UserOut
-from app.services import auth_service
+from app.services import auth_service, otp_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -46,3 +51,40 @@ def pin_verify(data: PinIn, user: User = Depends(get_current_user), db: Session 
     """Locks the PIN for 15 minutes after 5 wrong tries."""
     auth_service.check_pin(db, user, data.pin)
     return PinOkOut()
+
+
+# ---------- forgot password (3 steps) ----------
+@router.post("/password/forgot", response_model=DoneOut, dependencies=[Depends(per_ip(OTP))],
+             summary="Forgot password 1/3: send a code by SMS")
+def forgot(data: ForgotIn, db: Session = Depends(get_db)):
+    user = db.scalar(select(User).where(User.phone_number == data.phone))
+    otp_service.request_otp(db, data.phone, user.language if user else "en", purpose="reset")
+    return DoneOut()
+
+
+@router.post("/password/verify", response_model=ResetTokenOut, dependencies=[Depends(per_ip(OTP_VERIFY))],
+             summary="Forgot password 2/3: check the code")
+def forgot_verify(data: ResetVerifyIn, db: Session = Depends(get_db)):
+    token = otp_service.verify_otp(db, data.phone, data.code, purpose="reset")
+    return ResetTokenOut(reset_token=token, expires_in=settings.RESET_TOKEN_MINUTES * 60)
+
+
+@router.post("/password/reset", response_model=DoneOut, dependencies=[Depends(per_ip(LOGIN))],
+             summary="Forgot password 3/3: PIN + new password")
+def forgot_reset(data: ResetPasswordIn, db: Session = Depends(get_db)):
+    """The code proves the phone, the PIN proves the person."""
+    auth_service.reset_password(db, data.reset_token, data.pin, data.new_password)
+    return DoneOut()
+
+
+# ---------- change password / PIN (logged in) ----------
+@router.post("/password/change", response_model=DoneOut, summary="Change my password")
+def change_password(data: ChangePasswordIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    auth_service.change_password(db, user, data.current_password, data.new_password)
+    return DoneOut()
+
+
+@router.post("/pin/change", response_model=DoneOut, summary="Change my PIN")
+def change_pin(data: ChangePinIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    auth_service.change_pin(db, user, data.current_pin, data.new_pin)
+    return DoneOut()

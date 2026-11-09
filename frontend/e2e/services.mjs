@@ -148,6 +148,40 @@ try {
   if (blocked.error?.code !== "WALLET_FROZEN") throw new Error("freeze did not block: " + JSON.stringify(blocked));
   await p.click("Unfreeze");
   await p.waitText("Wallet active again");
+
+  step("settings: change PIN and change it back");
+  await p.goto(BASE + "/settings");
+  for (const [from, to] of [["246810", "135790"], ["135790", "246810"]]) {
+    await p.click("Change PIN");
+    await p.fill("Current PIN", from);
+    await p.fill("New PIN", to);
+    await p.fill("Confirm your PIN", to);
+    await p.click("Save");
+    await p.waitText("Your PIN was changed");
+    await sleep(600);
+  }
+
+  step("forgot password (code by SMS + PIN)");
+  await p.evaluate("sessionStorage.clear()");
+  await p.goto(BASE + "/login");
+  await p.click("Forgot your password?");
+  await p.waitPath("/forgot");
+  await p.fillSelector("input[type=tel]", "0944444444");
+  await p.click("Send code");
+  await p.waitText("Enter the code");
+  // not logged in: the messages of a registered number show only fresh codes
+  const box = await (await fetch(API + "/sms/inbox?phone=0944444444")).json();
+  if (box.some((m) => /balance|sent|received/i.test(m.body))) throw new Error("private SMS visible to a guest");
+  const code = box[0].body.match(/([0-9]{6})/)[1];
+  await p.fillSelector(".otp-row input", code);
+  await p.waitText("New password");
+  await p.shot("52_forgot_new");
+  await p.fill("Your PIN (6 digits)", "246810");
+  await p.fill("New password", "Demo1234");
+  await p.fill("Confirm password", "Demo1234");
+  await p.click("Save new password");
+  await p.waitPath("/login");
+  await p.waitText("Password changed");
   console.log("SERVICES OK");
 } catch (e) {
   console.log("FAILED:", e.message);

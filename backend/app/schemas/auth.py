@@ -32,6 +32,24 @@ class RegistrationTokenOut(BaseModel):
 
 
 # ---------- register ----------
+def password_rules(v: str) -> str:
+    """8+ characters, letters and numbers, at most 72 bytes (bcrypt)."""
+    if len(v) < 8:
+        raise ValueError("Password must be at least 8 characters")
+    if len(v.encode("utf-8")) > BCRYPT_MAX_BYTES:
+        raise ValueError("Password is too long")
+    if not re.search(r"[A-Za-z؀-ۿ]", v) or not re.search(r"\d", v):
+        raise ValueError("Password must contain letters and numbers")
+    return v
+
+
+def pin_rules(v: str) -> str:
+    """No PIN that is easy to guess, like 111111 or 123456."""
+    if len(set(v)) == 1 or v in "0123456789" or v in "9876543210":
+        raise ValueError("PIN is too easy to guess. Avoid 111111 or 123456")
+    return v
+
+
 def _age(born: date, today: date) -> int:
     return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
 
@@ -76,13 +94,7 @@ class RegisterIn(BaseModel):
     @field_validator("password")
     @classmethod
     def check_password(cls, v: str) -> str:
-        if len(v) < 8:
-            raise ValueError("Password must be at least 8 characters")
-        if len(v.encode("utf-8")) > BCRYPT_MAX_BYTES:
-            raise ValueError("Password is too long")
-        if not re.search(r"[A-Za-z؀-ۿ]", v) or not re.search(r"\d", v):
-            raise ValueError("Password must contain letters and numbers")
-        return v
+        return password_rules(v)
 
     @field_validator("nationality")
     @classmethod
@@ -92,9 +104,7 @@ class RegisterIn(BaseModel):
     @field_validator("pin")
     @classmethod
     def check_weak_pin(cls, v: str) -> str:
-        if len(set(v)) == 1 or v in "0123456789" or v in "9876543210":
-            raise ValueError("PIN is too easy to guess. Avoid 111111 or 123456")
-        return v
+        return pin_rules(v)
 
 
 # ---------- login / token ----------
@@ -116,3 +126,55 @@ class PinIn(BaseModel):
 
 class PinOkOut(BaseModel):
     valid: bool = True
+
+
+# ---------- forgot password, change password, change PIN ----------
+class ForgotIn(BaseModel):
+    phone: Phone
+
+
+class ResetVerifyIn(BaseModel):
+    phone: Phone
+    code: OtpCodeStr
+
+
+class ResetTokenOut(BaseModel):
+    reset_token: str
+    expires_in: int  # seconds
+
+
+class ResetPasswordIn(BaseModel):
+    """The SMS code alone is not enough: the PIN proves it is really the owner."""
+
+    reset_token: str
+    pin: Pin
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def check_password(cls, v: str) -> str:
+        return password_rules(v)
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=200)
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def check_password(cls, v: str) -> str:
+        return password_rules(v)
+
+
+class ChangePinIn(BaseModel):
+    current_pin: Pin
+    new_pin: Pin
+
+    @field_validator("new_pin")
+    @classmethod
+    def check_weak_pin(cls, v: str) -> str:
+        return pin_rules(v)
+
+
+class DoneOut(BaseModel):
+    ok: bool = True
