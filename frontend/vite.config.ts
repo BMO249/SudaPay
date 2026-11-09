@@ -12,6 +12,8 @@ export default defineConfig({
     // host: true lets a phone on the same Wi-Fi open the app (http://<pc-ip>:5173)
     host: true,
     port: 5173,
+    // a temporary HTTPS link (Cloudflare tunnel) to test the camera on a phone
+    allowedHosts: ['.trycloudflare.com'],
     // In development the browser calls /api on the Vite server, and Vite
     // forwards it to FastAPI. Same origin = no CORS problems, works from a phone too.
     proxy: {
