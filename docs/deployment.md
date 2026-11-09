@@ -100,6 +100,9 @@ In Render, open `sudapay-api`, then **Environment**, then add:
 | `MAINTENANCE_MODE` | `true` | Customers see "SudaPay is under maintenance". The owner can still log in. Set `false` (or delete it) to open again. |
 | `SUPPORT_EMAIL` | your support email | Shown in Settings as "Help and support". |
 
+| `BREVO_API_KEY` | the API key from Brevo | Sends the "reset your password" email. |
+| `EMAIL_FROM` | the sender address verified in Brevo | The email comes from this address. |
+
 Render restarts the service after you save (about one minute).
 
 ## Before the demo or the viva

@@ -32,6 +32,9 @@ export const authApi = {
   deleteAccount: (password: string, pin: string) => api<{ ok: boolean }>("/auth/account/delete", { body: { password, pin } }),
   appInfo: () => api<{ maintenance: boolean; support_email: string | null; version: string }>("/app/info"),
   // forgot password: 1) code by SMS  2) check code  3) PIN + new password
+  forgotEmail: (email: string) => api<{ ok: boolean }>("/auth/password/forgot-email", { body: { email } }),
+  emailVerify: (token: string) =>
+    api<{ reset_token: string; expires_in: number }>("/auth/password/email-verify", { body: { token } }),
   forgot: (phone: string) => api<{ ok: boolean }>("/auth/password/forgot", { body: { phone } }),
   forgotVerify: (phone: string, code: string) =>
     api<{ reset_token: string; expires_in: number }>("/auth/password/verify", { body: { phone, code } }),

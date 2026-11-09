@@ -14,6 +14,7 @@
 | Vouchers | 16 random digits, used once, row locked while redeeming, covered by the agent balance. |
 | Input | Every request is checked by pydantic on the server. The browser checks are only for quick feedback. |
 | Too many requests | Limits per IP address on login (20 per minute), SMS codes (10 per 10 minutes), registration, SMS endpoints and recipient lookup (also 60 per minute per user). More than 10 wrong voucher codes in 15 minutes stops voucher entry for that user. Answer: `429 RATE_LIMITED` with the wait time. |
+| Reset by email | A one-time link (32 random bytes) valid 15 minutes; only its SHA-256 hash is stored. The link alone is not enough: the PIN is also needed. The answer is the same for every email, so nobody can test which emails have an account. One email per minute. |
 | Remembered phone | After a password login the phone keeps a device token (90 days). Opening the app then needs this token AND the PIN (5 wrong PINs = locked 15 minutes). The token stops working after a password change, "Log out", or account deletion. |
 | Delete my account | Name, phone, email, password and PIN are removed; money records stay without personal data (financial law). The balance must be 0 first. |
 | Errors | One format with a code. No stack traces or database messages are sent to the browser. |

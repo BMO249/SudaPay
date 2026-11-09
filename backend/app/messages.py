@@ -19,6 +19,22 @@ TEXTS: dict[str, dict[str, str]] = {
         "ar": "مرحباً بك في SudaPay يا {name}. محفظتك جاهزة. "
               "لمعرفة رصيدك عبر SMS أرسل: BAL <PIN> إلى {shortcode}.",
     },
+    "reset_email_subject": {
+        "en": "Reset your SudaPay password",
+        "ar": "استعادة كلمة مرور SudaPay",
+    },
+    "reset_email_text": {
+        "en": "Hello {name},\n\nSomeone asked to reset the password of your SudaPay account. "
+              "Open this link within {minutes} minutes. It works once:\n{link}\n\n"
+              "You will also need your 6-digit PIN.\n\n"
+              "If this was not you, ignore this email. Your password stays the same. "
+              "SudaPay will never ask for your password or PIN.",
+        "ar": "مرحباً {name}،\n\nطلب شخص ما استعادة كلمة مرور حسابك في SudaPay. "
+              "افتح هذا الرابط خلال {minutes} دقيقة، وهو يعمل مرة واحدة:\n{link}\n\n"
+              "ستحتاج أيضاً إلى رقمك السري المكوّن من 6 أرقام.\n\n"
+              "إذا لم تكن أنت، تجاهل هذه الرسالة وستبقى كلمة المرور كما هي. "
+              "SudaPay لن يطلب منك كلمة المرور أو الرقم السري أبداً.",
+    },
     "password_changed": {
         "en": "SudaPay: your password was changed. If this was not you, contact SudaPay support now.",
         "ar": "SudaPay: تم تغيير كلمة المرور الخاصة بك. إذا لم تكن أنت، تواصل مع دعم SudaPay فوراً.",

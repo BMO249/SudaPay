@@ -133,6 +133,14 @@ class ForgotIn(BaseModel):
     phone: Phone
 
 
+class ForgotEmailIn(BaseModel):
+    email: EmailStr
+
+
+class EmailLinkIn(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+
+
 class ResetVerifyIn(BaseModel):
     phone: Phone
     code: OtpCodeStr

@@ -107,6 +107,13 @@ class Settings:
     MAINTENANCE_MODE: bool = os.getenv("MAINTENANCE_MODE", "false").lower() == "true"
     SUPPORT_EMAIL: str = os.getenv("SUPPORT_EMAIL", "")
 
+    # --- email (password reset by email, see app/services/email_service.py) ---
+    BREVO_API_KEY: str = os.getenv("BREVO_API_KEY", "")
+    EMAIL_FROM: str = os.getenv("EMAIL_FROM", "")
+    # the address of the website, used in the link inside the email
+    APP_URL: str = os.getenv("APP_URL", "https://suda-pay.vercel.app").rstrip("/")
+    EMAIL_LINK_MINUTES: int = 15
+
     # --- owner ---
     # The phone number of the SudaPay owner, e.g. +60123456789. When this number registers
     # (or at the next server start) the account becomes the owner (role admin).

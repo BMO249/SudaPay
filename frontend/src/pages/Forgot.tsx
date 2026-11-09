@@ -17,10 +17,10 @@ import { useI18n } from "../i18n/I18nProvider";
 import { useErrorText } from "../lib/errors";
 import { digitsOnly, isMobile } from "../lib/format";
 import { session } from "../lib/storage";
-import { checkPassword } from "../lib/validate";
+import { checkEmail, checkPassword } from "../lib/validate";
 
 const KEY = "sp.forgot";
-type State = { step: "phone" | "code" | "new"; phone: string; token: string };
+type State = { step: "phone" | "code" | "new" | "emailSent"; phone: string; token: string };
 
 function load(): State {
   try {
@@ -42,6 +42,8 @@ export default function Forgot() {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [method, setMethod] = useState<"sms" | "email">("sms");
+  const [email, setEmail] = useState("");
 
   useEffect(() => { session.set(KEY, JSON.stringify(st)); }, [st]);
 
@@ -83,6 +85,15 @@ export default function Forgot() {
     });
   };
 
+  const sendEmail = () => {
+    const bad = checkEmail(email);
+    if (bad) return setError(t(bad));
+    run(async () => {
+      await authApi.forgotEmail(email.trim());
+      setSt({ ...st, step: "emailSent" }); // same answer for every email (privacy)
+    });
+  };
+
   const restart = () => { setCode(""); setError(null); setSt({ step: "phone", phone: st.phone, token: "" }); };
 
   if (st.step === "code") {
@@ -104,6 +115,17 @@ export default function Forgot() {
             <Button variant="plain" onClick={restart}>{t("reg.otp.changePhone")}</Button>
           </div>
         </div>
+      </Screen>
+    );
+  }
+
+  if (st.step === "emailSent") {
+    return (
+      <Screen className="center pad-x">
+        <div className="icon-circle ok"><Icon name="check" /></div>
+        <h1>{t("forgot.emailSentTitle")}</h1>
+        <p className="sub" style={{ maxWidth: 330 }}>{t("forgot.emailSent")}</p>
+        <Button variant="plain" onClick={restart}>{t("common.back")}</Button>
       </Screen>
     );
   }
@@ -133,10 +155,20 @@ export default function Forgot() {
     <Screen>
       <Hero back="/login" title={t("forgot.title")} sub={t("forgot.phoneSub")} />
       <div className="pad-x grow">
-        <PhoneField label={t("reg.phone.label")} value={st.phone} autoFocus onEnter={sendCode}
-                    onChange={(v) => { setSt({ ...st, phone: v }); setError(null); }} error={error} />
+        <div className="seg" style={{ marginBottom: 14 }}>
+          <button type="button" className={method === "sms" ? "on" : ""} onClick={() => { setMethod("sms"); setError(null); }}>{t("forgot.bySms")}</button>
+          <button type="button" className={method === "email" ? "on" : ""} onClick={() => { setMethod("email"); setError(null); }}>{t("forgot.byEmail")}</button>
+        </div>
+        {method === "sms" ? (
+          <PhoneField label={t("reg.phone.label")} value={st.phone} autoFocus onEnter={sendCode}
+                      onChange={(v) => { setSt({ ...st, phone: v }); setError(null); }} error={error} />
+        ) : (
+          <Field label={t("reg.personal.email")} type="email" dir="ltr" autoComplete="email" value={email}
+                 onChange={(e) => { setEmail(e.target.value); setError(null); }}
+                 onKeyDown={(e) => e.key === "Enter" && sendEmail()} error={error} />
+        )}
         <div className="bottom-actions">
-          <Button loading={busy} onClick={sendCode}>{t("forgot.send")}</Button>
+          <Button loading={busy} onClick={method === "sms" ? sendCode : sendEmail}>{method === "sms" ? t("forgot.send") : t("forgot.sendEmail")}</Button>
         </div>
       </div>
     </Screen>

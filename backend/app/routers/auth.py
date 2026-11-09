@@ -8,7 +8,8 @@ from app.models import User
 from app.rate_limit import LOGIN, OTP, OTP_VERIFY, REGISTER, per_ip
 from app.config import settings
 from app.schemas.auth import (
-    ChangePasswordIn, ChangePinIn, DeleteAccountIn, DeviceTokenOut, DoneOut, ForgotIn, LoginIn, PinIn,
+    ChangePasswordIn, ChangePinIn, DeleteAccountIn, DeviceTokenOut, DoneOut, EmailLinkIn, ForgotEmailIn,
+    ForgotIn, LoginIn, PinIn,
     PinLoginIn, PinOkOut, RegisterIn, ResetPasswordIn, ResetTokenOut, ResetVerifyIn, TokenOut,
 )
 from app.schemas.user import UserOut
@@ -108,3 +109,19 @@ def pin_login(data: PinLoginIn, db: Session = Depends(get_db)):
 def delete_account(data: DeleteAccountIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     auth_service.delete_account(db, user, data.password, data.pin)
     return DoneOut()
+
+
+# ---------- forgot password by email ----------
+@router.post("/password/forgot-email", response_model=DoneOut, dependencies=[Depends(per_ip(OTP))],
+             summary="Forgot password: send a one-time link by email")
+def forgot_email(data: ForgotEmailIn, db: Session = Depends(get_db)):
+    """Always the same answer, so nobody can test which emails have an account."""
+    otp_service.request_reset_email(db, data.email)
+    return DoneOut()
+
+
+@router.post("/password/email-verify", response_model=ResetTokenOut, dependencies=[Depends(per_ip(OTP_VERIFY))],
+             summary="Forgot password: open the link from the email")
+def forgot_email_verify(data: EmailLinkIn, db: Session = Depends(get_db)):
+    token = otp_service.verify_reset_link(db, data.token)
+    return ResetTokenOut(reset_token=token, expires_in=settings.RESET_TOKEN_MINUTES * 60)

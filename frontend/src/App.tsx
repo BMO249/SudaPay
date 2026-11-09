@@ -14,6 +14,7 @@ import Send from "./pages/app/Send";
 import Forgot from "./pages/Forgot";
 import { PrivacyPolicy, Terms } from "./pages/Legal";
 import Unlock from "./pages/Unlock";
+import ResetLink from "./pages/ResetLink";
 import Login from "./pages/Login";
 import Welcome from "./pages/onboarding/Welcome";
 import Splash from "./pages/Splash";
@@ -67,6 +68,7 @@ export default function App() {
                     <Route path="/login" element={<Login />} />
                     <Route path="/forgot" element={<Forgot />} />
                     <Route path="/unlock" element={<Unlock />} />
+                    <Route path="/reset" element={<ResetLink />} />
                     <Route path="/register/*" element={<RegisterFlow />} />
                   </Route>
 
