@@ -1,6 +1,6 @@
 /* Page layout pieces: flag ribbon, gradient header (Hero), back button. */
 import type { ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 import { useI18n } from "../i18n/I18nProvider";
 import { Icon } from "./Icon";
@@ -23,12 +23,15 @@ export function Screen({ children, nav = false, className = "", ribbon = true }:
 
 export function BackButton({ to, dark = false, label }: { to?: string; dark?: boolean; label?: string }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useI18n();
+  // "default" = this is the first page of the tab (opened by a link or typed), so there is no page to go back to
+  const goBack = () => (location.key === "default" ? navigate("/", { replace: true }) : navigate(-1));
   return (
     <button
       type="button"
       className={`back ${dark ? "dark" : ""}`}
-      onClick={() => (to ? navigate(to) : navigate(-1))}
+      onClick={() => (to ? navigate(to) : goBack())}
     >
       <Icon name="arrl" className="flip-rtl" />
       <span>{label ?? t("common.back")}</span>
