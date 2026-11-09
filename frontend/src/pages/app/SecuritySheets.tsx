@@ -19,7 +19,7 @@ function PinField({ label, value, onChange }: { label: string; value: string; on
   );
 }
 
-export function ChangePinSheet({ open, onClose }: Props) {
+export function ChangePinSheet({ open, onClose, onForgot }: Props & { onForgot: () => void }) {
   const { t } = useI18n();
   const errText = useErrorText();
   const toast = useToast();
@@ -52,6 +52,7 @@ export function ChangePinSheet({ open, onClose }: Props) {
     <Sheet open={open} onClose={close} label={t("security.changePin")}>
       <h2>{t("security.changePin")}</h2>
       <PinField label={t("security.currentPin")} value={current} onChange={setCurrent} />
+      <button type="button" className="link" style={{ padding: "0 0 6px" }} onClick={() => { close(); onForgot(); }}>{t("security.forgotPin")}</button>
       <PinField label={t("security.newPin")} value={next} onChange={setNext} />
       <PinField label={t("reg.pin.confirmTitle")} value={again} onChange={setAgain} />
       <FieldError error={error} />
@@ -142,6 +143,80 @@ export function DeleteAccountSheet({ open, onClose, onDeleted }: Props & { onDel
       <PinField label={t("forgot.pin")} value={pin} onChange={setPin} />
       <FieldError error={error} />
       <Button loading={busy} onClick={remove} style={{ background: "var(--red)" }}>{t("delete.confirm")}</Button>
+      <Button variant="plain" onClick={close}>{t("common.cancel")}</Button>
+    </Sheet>
+  );
+}
+
+/* Forgot PIN: 1) the password  2) a 6-digit code (email + SudaPay messages)  3) a new PIN.
+   Two proofs, so someone holding an unlocked phone cannot change the PIN. */
+export function ForgotPinSheet({ open, onClose }: Props) {
+  const { t } = useI18n();
+  const errText = useErrorText();
+  const toast = useToast();
+  const [step, setStep] = useState<"password" | "code">("password");
+  const [password, setPassword] = useState("");
+  const [hint, setHint] = useState<{ sent: boolean; email: string } | null>(null);
+  const [code, setCode] = useState("");
+  const [next, setNext] = useState("");
+  const [again, setAgain] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const close = () => {
+    setStep("password"); setPassword(""); setHint(null); setCode(""); setNext(""); setAgain(""); setError(null);
+    onClose();
+  };
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try { await fn(); } catch (e) { setError(errText(e)); } finally { setBusy(false); }
+  };
+
+  const sendCode = () => {
+    if (!password) return setError(t("val.required"));
+    run(async () => {
+      const r = await authApi.pinForgot(password);
+      setHint({ sent: r.email_sent, email: r.email_hint });
+      setStep("code");
+    });
+  };
+
+  const save = () => {
+    if (code.length !== 6 || next.length !== 6) return setError(t("val.required"));
+    if (isWeakPin(next)) return setError(t("reg.pin.weak"));
+    if (next !== again) return setError(t("reg.pin.mismatch"));
+    run(async () => {
+      await authApi.pinReset(code, next);
+      toast(t("security.pinDone"), "ok");
+      close();
+    });
+  };
+
+  return (
+    <Sheet open={open} onClose={close} label={t("security.forgotPin")}>
+      <h2>{t("security.forgotPin")}</h2>
+      {step === "password" ? (
+        <>
+          <p className="small muted" style={{ lineHeight: 1.7, marginTop: 6 }}>{t("security.forgotPinText")}</p>
+          <PasswordField label={t("security.currentPassword")} value={password} autoComplete="current-password"
+                         onChange={(e) => setPassword(e.target.value)} />
+          <FieldError error={error} />
+          <Button loading={busy} onClick={sendCode}>{t("forgot.send")}</Button>
+        </>
+      ) : (
+        <>
+          <p className="small muted" style={{ lineHeight: 1.7, marginTop: 6 }}>
+            {hint?.sent ? t("security.codeSentEmail", { email: hint.email }) : t("security.codeSentSms")}
+          </p>
+          <PinField label={t("security.code")} value={code} onChange={setCode} />
+          <PinField label={t("security.newPin")} value={next} onChange={setNext} />
+          <PinField label={t("reg.pin.confirmTitle")} value={again} onChange={setAgain} />
+          <FieldError error={error} />
+          <Button loading={busy} onClick={save}>{t("security.save")}</Button>
+        </>
+      )}
       <Button variant="plain" onClick={close}>{t("common.cancel")}</Button>
     </Sheet>
   );

@@ -62,6 +62,7 @@ export default function Unlock() {
       <PinPad value={pin} onChange={(v) => { setPin(v); setError(null); }} onComplete={unlock} error={!!error} disabled={busy} />
       {error && <p className="field-error" role="alert" style={{ justifyContent: "center" }}>{error}</p>}
       <div className="unlock-links">
+        <button type="button" className="link" onClick={() => navigate("/login", { state: { from: "/settings#forgot-pin" } })}>{t("security.forgotPin")}</button>
         <button type="button" className="link" onClick={() => navigate("/login")}>{t("unlock.password")}</button>
         <button type="button" className="link" onClick={other}>{t("unlock.other")}</button>
       </div>

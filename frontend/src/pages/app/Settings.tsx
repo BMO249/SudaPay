@@ -13,14 +13,16 @@ import { initials, prettyPhone } from "../../lib/format";
 import { getTheme, setTheme } from "../../lib/theme";
 import type { Theme } from "../../lib/theme";
 import { authApi } from "../../api/endpoints";
-import { ChangePasswordSheet, ChangePinSheet, DeleteAccountSheet } from "./SecuritySheets";
+import { ChangePasswordSheet, ChangePinSheet, DeleteAccountSheet, ForgotPinSheet } from "./SecuritySheets";
 
 export default function Settings() {
   const { t, lang, setLang } = useI18n();
   const { user, logout } = useAuth();
   const [theme, setThemeState] = useState<Theme>(getTheme);
   const [askLogout, setAskLogout] = useState(false);
-  const [sheet, setSheet] = useState<"pin" | "password" | "delete" | null>(null);
+  // #forgot-pin in the address opens "Forgot PIN" (from the PIN screen, after logging in with the password)
+  const [sheet, setSheet] = useState<"pin" | "password" | "delete" | "forgotPin" | null>(
+    () => (window.location.hash === "#forgot-pin" ? "forgotPin" : null));
   const [supportEmail, setSupportEmail] = useState<string | null>(null);
   useEffect(() => { authApi.appInfo().then((i) => setSupportEmail(i.support_email)).catch(() => {}); }, []);
 
@@ -133,7 +135,8 @@ export default function Settings() {
         <Button variant="ghost" icon="logout" onClick={() => setAskLogout(true)}>{t("session.logout")}</Button>
       </div>
 
-      <ChangePinSheet open={sheet === "pin"} onClose={() => setSheet(null)} />
+      <ChangePinSheet open={sheet === "pin"} onClose={() => setSheet(null)} onForgot={() => setSheet("forgotPin")} />
+      <ForgotPinSheet open={sheet === "forgotPin"} onClose={() => { setSheet(null); if (window.location.hash) window.history.replaceState(null, "", "/settings"); }} />
       <ChangePasswordSheet open={sheet === "password"} onClose={() => setSheet(null)} />
       <DeleteAccountSheet open={sheet === "delete"} onClose={() => setSheet(null)} onDeleted={() => logout("user")} />
 

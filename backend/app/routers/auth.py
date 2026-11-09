@@ -10,7 +10,7 @@ from app.config import settings
 from app.schemas.auth import (
     ChangePasswordIn, ChangePinIn, DeleteAccountIn, DeviceTokenOut, DoneOut, EmailLinkIn, ForgotEmailIn,
     ForgotIn, LoginIn, PinIn,
-    PinLoginIn, PinOkOut, RegisterIn, ResetPasswordIn, ResetTokenOut, ResetVerifyIn, TokenOut,
+    PinForgotIn, PinForgotOut, PinLoginIn, PinOkOut, PinResetIn, RegisterIn, ResetPasswordIn, ResetTokenOut, ResetVerifyIn, TokenOut,
 )
 from app.schemas.user import UserOut
 from app.services import auth_service, otp_service
@@ -125,3 +125,16 @@ def forgot_email(data: ForgotEmailIn, db: Session = Depends(get_db)):
 def forgot_email_verify(data: EmailLinkIn, db: Session = Depends(get_db)):
     token = otp_service.verify_reset_link(db, data.token)
     return ResetTokenOut(reset_token=token, expires_in=settings.RESET_TOKEN_MINUTES * 60)
+
+
+# ---------- forgot PIN (logged in): password + code by email ----------
+@router.post("/pin/forgot", response_model=PinForgotOut, summary="Forgot PIN 1/2: password, then a code by email")
+def pin_forgot(data: PinForgotIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    sent, hint = auth_service.request_pin_reset(db, user, data.password)
+    return PinForgotOut(email_sent=sent, email_hint=hint)
+
+
+@router.post("/pin/reset", response_model=DoneOut, summary="Forgot PIN 2/2: the code + a new PIN")
+def pin_reset(data: PinResetIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    auth_service.reset_pin(db, user, data.code, data.new_pin)
+    return DoneOut()

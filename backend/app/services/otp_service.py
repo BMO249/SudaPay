@@ -86,7 +86,8 @@ def verify_otp(db: Session, phone: str, code: str, purpose: str = "register") ->
     # FOR UPDATE: two requests at the same time cannot both use the code
     otp = db.scalar(
         select(OtpCode)
-        .where(OtpCode.phone == phone, OtpCode.used.is_(False))
+        .where(OtpCode.phone == phone, OtpCode.used.is_(False),
+               ~OtpCode.code_hash.startswith("pin:"), ~OtpCode.code_hash.startswith("link:"))  # SMS codes only
         .order_by(OtpCode.created_at.desc())
         .limit(1)
         .with_for_update()

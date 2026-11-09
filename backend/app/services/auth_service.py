@@ -1,7 +1,9 @@
 """Registration, login, token refresh and PIN check."""
 import uuid
+from datetime import datetime, timedelta, timezone
+from html import escape as html_escape
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -9,10 +11,11 @@ from app.config import settings
 from app.errors import AppError
 from app.messages import money, t
 from app.models import MoneyRequest, Notification, OtpCode, SmsMessage, User, Wallet
+from app.services import email_service
 from app.schemas.auth import RegisterIn
 from app.security import (
-    DUMMY_HASH, create_token, decode_claims, decode_token, hash_secret, password_stamp, random_token,
-    verify_secret,
+    DUMMY_HASH, create_token, decode_claims, decode_token, hash_secret, password_stamp, random_digits,
+    random_token, verify_secret,
 )
 from app.services import lockout_service
 from app.services.notification_service import notify
@@ -199,4 +202,63 @@ def delete_account(db: Session, user: User, password: str, pin: str) -> None:
         MoneyRequest.status == "pending",
         (MoneyRequest.requester_id == user.user_id) | (MoneyRequest.payer_id == user.user_id),
     ).values(status="cancelled"))
+    db.commit()
+
+
+# ---------- forgot PIN: password + a code by email (and SudaPay messages) ----------
+PIN_CODE_PREFIX = "pin:"   # these rows in otp_codes are PIN reset codes, not registration codes
+PIN_CODE_MINUTES = 10
+
+
+def _mask_email(email: str) -> str:
+    name, _, domain = email.partition("@")
+    return (name[:1] + "***@" + domain) if domain else "***"
+
+
+def request_pin_reset(db: Session, user: User, password: str) -> tuple[bool, str]:
+    """Step 1: the password proves the person. A 6-digit code goes to the email and to SudaPay messages."""
+    lockout_service.ensure_not_locked(user, "login")
+    if not verify_secret(password, user.password_hash):
+        lockout_service.fail(db, user, "login", "WRONG_PASSWORD", "Your current password is not correct.")
+    lockout_service.record_success(db, user, "login")
+    now = datetime.now(timezone.utc)
+    last = db.scalar(select(func.max(OtpCode.created_at)).where(
+        OtpCode.phone == user.phone_number, OtpCode.code_hash.startswith(PIN_CODE_PREFIX)))
+    if last is not None and (now - last).total_seconds() < settings.OTP_RESEND_SECONDS:
+        wait = int(settings.OTP_RESEND_SECONDS - (now - last).total_seconds()) + 1
+        raise AppError("OTP_TOO_SOON", "Please wait before asking for a new code.", 429, {"retry_after": wait})
+    db.execute(update(OtpCode).where(OtpCode.phone == user.phone_number, OtpCode.used.is_(False),
+                                     OtpCode.code_hash.startswith(PIN_CODE_PREFIX)).values(used=True))
+    code = random_digits(6)
+    db.add(OtpCode(phone=user.phone_number, code_hash=PIN_CODE_PREFIX + hash_secret(code),
+                   expires_at=now + timedelta(minutes=PIN_CODE_MINUTES)))
+    text = t("pin_code_text", user.language, code=code, minutes=PIN_CODE_MINUTES)
+    db.add(SmsMessage(phone=user.phone_number, direction="out", body=text))
+    db.commit()
+    sent = email_service.send_email(user.email, t("pin_code_subject", user.language), text,
+                                    f"<p style=\"font-family:Arial,sans-serif;font-size:15px\">{html_escape(text)}</p>")
+    return sent, _mask_email(user.email)
+
+
+def reset_pin(db: Session, user: User, code: str, new_pin: str) -> None:
+    """Step 2: the code proves the email (or phone). Then the new PIN is saved."""
+    otp = db.scalar(select(OtpCode).where(
+        OtpCode.phone == user.phone_number, OtpCode.used.is_(False), OtpCode.code_hash.startswith(PIN_CODE_PREFIX),
+    ).order_by(OtpCode.created_at.desc()).limit(1).with_for_update())
+    if otp is None or otp.expires_at <= datetime.now(timezone.utc):
+        db.rollback()
+        raise AppError("OTP_EXPIRED", "This code has expired. Request a new code.", 400)
+    if not verify_secret(code, otp.code_hash.removeprefix(PIN_CODE_PREFIX)):
+        otp.attempts += 1
+        left = settings.MAX_WRONG_ATTEMPTS - otp.attempts
+        if left <= 0:
+            otp.used = True  # burn the code
+            db.commit()
+            raise AppError("OTP_LOCKED", "Too many wrong tries. Request a new code.", 429)
+        db.commit()
+        raise AppError("OTP_INVALID", "The code is not correct.", 400, {"attempts_left": left})
+    otp.used = True
+    user.pin_hash = hash_secret(new_pin)
+    lockout_service.record_success(db, user, "pin")  # a locked PIN opens again
+    _security_notice(db, user, "pin_changed")
     db.commit()

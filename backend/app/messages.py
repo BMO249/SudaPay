@@ -35,6 +35,16 @@ TEXTS: dict[str, dict[str, str]] = {
               "إذا لم تكن أنت، تجاهل هذه الرسالة وستبقى كلمة المرور كما هي. "
               "SudaPay لن يطلب منك كلمة المرور أو الرقم السري أبداً.",
     },
+    "pin_code_subject": {
+        "en": "Your SudaPay code to change your PIN",
+        "ar": "رمز SudaPay لتغيير الرقم السري",
+    },
+    "pin_code_text": {
+        "en": "SudaPay: your code to set a new PIN is {code}. It expires in {minutes} minutes. "
+              "If this was not you, change your password now.",
+        "ar": "SudaPay: رمز تعيين رقم سري جديد هو {code}. صالح لمدة {minutes} دقائق. "
+              "إذا لم تكن أنت، غيّر كلمة المرور فوراً.",
+    },
     "password_changed": {
         "en": "SudaPay: your password was changed. If this was not you, contact SudaPay support now.",
         "ar": "SudaPay: تم تغيير كلمة المرور الخاصة بك. إذا لم تكن أنت، تواصل مع دعم SudaPay فوراً.",

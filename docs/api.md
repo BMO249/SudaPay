@@ -10,7 +10,7 @@ The live, clickable version is at `/docs` (Swagger UI) when the backend runs.
 - **Payments** accept an optional `client_ref` (8 to 64 characters). Sending the same
   `client_ref` again returns the first payment and moves no money.
 
-This file was made from the code (OpenAPI). Endpoint count: 58.
+This file was made from the code (OpenAPI). Endpoint count: 60.
 
 ## health
 
@@ -43,6 +43,8 @@ OTP, registration, login, token refresh and PIN.
 | POST | `/auth/account/delete` | yes | Delete my account (password + PIN, balance 0) |
 | GET | `/app/info` | no | Maintenance status and support email |
 | POST | `/auth/pin/change` | yes | Change my PIN |
+| POST | `/auth/pin/forgot` | yes | Forgot PIN 1/2: password, then a 6-digit code by email and SudaPay messages |
+| POST | `/auth/pin/reset` | yes | Forgot PIN 2/2: the code + a new PIN (unlocks a locked PIN) |
 
 ## users
 

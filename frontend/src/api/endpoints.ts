@@ -42,6 +42,8 @@ export const authApi = {
     api<{ ok: boolean }>("/auth/password/reset", { body: { reset_token, pin, new_password } }),
   changePassword: (current_password: string, new_password: string) =>
     api<{ ok: boolean }>("/auth/password/change", { body: { current_password, new_password } }),
+  pinForgot: (password: string) => api<{ email_sent: boolean; email_hint: string }>("/auth/pin/forgot", { body: { password } }),
+  pinReset: (code: string, new_pin: string) => api<{ ok: boolean }>("/auth/pin/reset", { body: { code, new_pin } }),
   changePin: (current_pin: string, new_pin: string) =>
     api<{ ok: boolean }>("/auth/pin/change", { body: { current_pin, new_pin } }),
 };

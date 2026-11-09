@@ -161,6 +161,23 @@ try {
     await sleep(600);
   }
 
+  step("forgot PIN: password + code, then a new PIN (set back to 246810)");
+  await p.click("Change PIN");
+  await p.click("Forgot your PIN?");
+  await p.fill("Current password", "Demo1234");
+  await p.click("Send code");
+  await p.waitText("It works for 10 minutes");
+  const adminTk = await tokenOf("0900000000");
+  const pinBox = await (await fetch(API + "/sms/inbox?phone=0900000000", { headers: { Authorization: "Bearer " + adminTk } })).json();
+  const pinCode = pinBox[0].body.match(/([0-9]{6})/)[1];
+  await p.fill("Code (6 digits)", pinCode);
+  await p.fill("New PIN", "246810");
+  await p.fill("Confirm your PIN", "246810");
+  await p.shot("55_forgot_pin");
+  await p.click("Save");
+  await p.waitText("Your PIN was changed");
+  await sleep(600);
+
   step("forgot password (code by SMS + PIN)");
   await p.evaluate("sessionStorage.clear()");
   await p.goto(BASE + "/login");

@@ -199,5 +199,24 @@ class DeleteAccountIn(BaseModel):
     pin: Pin
 
 
+class PinForgotIn(BaseModel):
+    password: str = Field(min_length=1, max_length=200)
+
+
+class PinResetIn(BaseModel):
+    code: OtpCodeStr
+    new_pin: Pin
+
+    @field_validator("new_pin")
+    @classmethod
+    def check_weak_pin(cls, v: str) -> str:
+        return pin_rules(v)
+
+
+class PinForgotOut(BaseModel):
+    email_sent: bool
+    email_hint: str  # e.g. a***@gmail.com, so the user knows where to look
+
+
 class DoneOut(BaseModel):
     ok: bool = True
