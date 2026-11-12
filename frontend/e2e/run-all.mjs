@@ -4,7 +4,7 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const tests = ["register", "app", "services"];
+const tests = ["register", "otp", "app", "services"];
 if (process.argv.includes("pwa")) tests.push("pwa");
 
 let failed = 0;
