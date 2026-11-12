@@ -56,8 +56,10 @@ class Settings:
 
     # --- OTP ---
     OTP_VALID_MINUTES: int = 5
-    OTP_RESEND_SECONDS: int = 60
-    OTP_MAX_PER_HOUR: int = 5
+    OTP_RESEND_SECONDS: int = 30
+    # at most OTP_MAX_PER_WINDOW codes for one phone number in OTP_WINDOW_MINUTES (SMS and email codes count apart)
+    OTP_MAX_PER_WINDOW: int = 5
+    OTP_WINDOW_MINUTES: int = 15
 
     # --- lock after wrong tries (PIN, password, OTP) ---
     MAX_WRONG_ATTEMPTS: int = 5

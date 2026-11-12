@@ -36,6 +36,7 @@ def main(seed: bool) -> None:
         print("Tables already exist. Nothing to create.")
         print("(An old database from before v5 needs the files in docs/migrations.)")
     apply_migrations()
+    normalize_phones()
 
     import seed as data
 
@@ -49,6 +50,36 @@ def apply_migrations() -> None:
             with engine.begin() as conn:
                 conn.exec_driver_sql(f.read_text(encoding="utf-8-sig"))
             print(f"Migration {f.name}: up to date.")
+
+
+def normalize_phones() -> None:
+    """Every phone number must be in E.164 form (+249912345678, +60123456789).
+    Old rows in another form are rewritten. A row whose E.164 form is already used
+    by another account, or that is not a valid number, is only reported."""
+    from sqlalchemy import select, update
+
+    from app.models import User
+    from app.utils.phone import normalize_phone
+
+    fixed, problems = 0, []
+    with engine.begin() as conn:
+        rows = conn.execute(select(User.user_id, User.phone_number, User.role)).all()
+        used = {r.phone_number for r in rows}
+        for r in rows:
+            if r.role in ("system", "biller"):
+                continue  # internal accounts have no real phone number
+            good = normalize_phone(r.phone_number)
+            if good == r.phone_number:
+                continue
+            if good is None or good in used:
+                problems.append(str(r.user_id))
+                continue
+            conn.execute(update(User).where(User.user_id == r.user_id).values(phone_number=good))
+            used.add(good)
+            fixed += 1
+    print(f"Phone numbers: {len(rows)} checked, {fixed} changed to E.164, {len(problems)} need a manual check.")
+    for user_id in problems:
+        print(f"  check user {user_id}")
 
 
 def promote_owner() -> None:

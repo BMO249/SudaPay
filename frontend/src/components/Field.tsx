@@ -113,8 +113,22 @@ export function PhoneField({ label, value, onChange, error, hint, autoFocus, onE
   const shown = country === "MY" ? (value ? "0" + value.slice(3) : "") : value;
 
   const emit = (typed: string, c: Country) => {
-    const d = digitsOnly(typed, COUNTRIES[c].maxLocal);
-    if (c === "MY") onChange(d ? "+60" + d.replace(/^0/, "") : "");
+    let all = digitsOnly(typed, 16);
+    if (all.startsWith("00")) all = all.slice(2);          // 00249... / 0060...
+    // a number with the country code: Sudan local numbers never start with 2 or 6, Malaysia ones never with 2 or 6
+    if (all.startsWith("249") && all.length >= 12) {
+      setPicked("SD");
+      onChange("0" + all.slice(3).replace(/^0/, "").slice(0, 9)); // +249 0912... -> 0912...
+      return;
+    }
+    if (all.startsWith("60") && all.length >= 11) {
+      setPicked("MY");
+      onChange("+60" + all.slice(2).replace(/^0/, "").slice(0, 10));
+      return;
+    }
+    const intl = all.startsWith("2") || all.startsWith("6"); // still typing a country code
+    const d = intl ? all.slice(0, 14) : digitsOnly(typed, COUNTRIES[c].maxLocal);
+    if (c === "MY" && !intl) onChange(d ? "+60" + d.replace(/^0/, "") : "");
     else onChange(d);
   };
   const choose = (c: Country) => {

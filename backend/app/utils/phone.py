@@ -21,6 +21,9 @@ _SUDAN_MOBILE = re.compile(r"^\+249[19]\d{8}$")
 _MALAYSIA_MOBILE = re.compile(r"^\+60(11\d{8}|1[02-9]\d{7})$")
 
 
+_ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
+
 def _valid(phone: str) -> bool:
     return bool(_SUDAN_MOBILE.match(phone) or _MALAYSIA_MOBILE.match(phone))
 
@@ -29,9 +32,16 @@ def normalize_phone(raw: str, default_country: str = SUDAN) -> str | None:
     """Return the number in +<country><number> form, or None if it is not a valid mobile."""
     if raw is None:
         return None
-    d = re.sub(r"[\s\-().]", "", str(raw))
+    d = str(raw).translate(_ARABIC_DIGITS)
+    d = re.sub(r"[\s\-().\u200e\u200f\u202a-\u202e]", "", d)  # spaces, dashes, brackets, direction marks
     if d.startswith("00"):
         d = "+" + d[2:]
+    # a 0 typed after the country code: +2490912345678 -> +249912345678, 600123456789 -> 60123456789
+    for cc in ("249", "60"):
+        for lead in ("+" + cc + "0", cc + "0"):
+            if d.startswith(lead):
+                d = d[: len(lead) - 1] + d[len(lead):]
+                break
 
     if d.startswith("+"):
         pass                                        # already has a country code

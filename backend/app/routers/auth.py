@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -117,13 +117,13 @@ def delete_account(data: DeleteAccountIn, user: User = Depends(get_current_user)
 # ---------- forgot password by email (a 6-digit code + the PIN) ----------
 @router.post("/password/forgot-email", response_model=DoneOut, dependencies=[Depends(per_ip(OTP))],
              summary="Forgot password: send a 6-digit code to the account email")
-def forgot_email(data: ForgotEmailIn, db: Session = Depends(get_db)):
+def forgot_email(data: ForgotEmailIn, background: BackgroundTasks, db: Session = Depends(get_db)):
     """Always the same answer, so nobody can test which emails have an account."""
     user = db.scalar(select(User).where(User.email == data.email.lower(), User.role.in_(["customer", "agent", "admin"])))
     if user is not None:
         try:
             email_code_service.issue_code(db, phone=user.phone_number, email=user.email, kind="pwmail",
-                                          language=user.language)
+                                          language=user.language, background=background)
         except AppError:
             pass  # one code per minute; the answer looks the same
     return DoneOut()
@@ -150,11 +150,12 @@ def _reg_phone(token: str) -> str:
 
 @router.post("/email/request", response_model=EmailSentOut, dependencies=[Depends(per_ip(OTP))],
              summary="Registration: send a 6-digit code to the email")
-def reg_email_request(data: RegEmailRequestIn, db: Session = Depends(get_db)):
+def reg_email_request(data: RegEmailRequestIn, background: BackgroundTasks, db: Session = Depends(get_db)):
     phone = _reg_phone(data.registration_token)
     if db.scalar(select(User.user_id).where(User.email == data.email.lower())):
         raise AppError("EMAIL_TAKEN", "This email is already used by another account.", 409)
-    sent = email_code_service.issue_code(db, phone=phone, email=data.email, kind="regmail", language=data.language)
+    sent = email_code_service.issue_code(db, phone=phone, email=data.email, kind="regmail", language=data.language,
+                                         background=background)
     return EmailSentOut(email_sent=sent, expires_in=settings.EMAIL_CODE_MINUTES * 60)
 
 
@@ -169,8 +170,9 @@ def reg_email_verify(data: RegEmailVerifyIn, db: Session = Depends(get_db)):
 
 # ---------- forgot PIN (logged in): password + code by email ----------
 @router.post("/pin/forgot", response_model=PinForgotOut, summary="Forgot PIN 1/2: password, then a code by email")
-def pin_forgot(data: PinForgotIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    sent, hint = auth_service.request_pin_reset(db, user, data.password)
+def pin_forgot(data: PinForgotIn, background: BackgroundTasks, user: User = Depends(get_current_user),
+               db: Session = Depends(get_db)):
+    sent, hint = auth_service.request_pin_reset(db, user, data.password, background)
     return PinForgotOut(email_sent=sent, email_hint=hint)
 
 

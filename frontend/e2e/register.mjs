@@ -12,9 +12,9 @@ const phone = process.env.PHONE || "09" + String(Math.floor(10000000 + Math.rand
 const p = await launch();
 const step = (s) => console.log("•", s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// a number typed with its country code (+60 12-345 6789) picks Malaysia by itself
 const typePhone = async () => {
-  if (phone.startsWith("+60")) await p.selectValue(".cc select", "MY");
-  await p.fillSelector("input[type=tel]", phone.startsWith("+60") ? "0" + phone.slice(3) : phone);
+  await p.fillSelector("input[type=tel]", phone.startsWith("+60") ? "+60 " + phone.slice(3, 5) + "-" + phone.slice(5) : phone);
 };
 
 try {

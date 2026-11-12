@@ -16,7 +16,7 @@ import { mmss, useCountdown } from "../../lib/useCountdown";
 import { useReg } from "./RegisterFlow";
 
 const CODE_SECONDS = 600;
-const RESEND_SECONDS = 60;
+const RESEND_SECONDS = 30;
 
 export default function EmailStep() {
   const navigate = useNavigate();
@@ -91,16 +91,13 @@ export default function EmailStep() {
         <p className="small muted" style={{ textAlign: "center", marginTop: 10 }}>
           {expiresLeft > 0 ? t("reg.otp.expiresIn", { time: mmss(expiresLeft) }) : t("reg.otp.expired")}
         </p>
-        {delivered ? (
-          <Notice>{t("reg.email.spam")}</Notice>
-        ) : (
-          <Notice>
-            {t("reg.email.notSent")}{" "}
-            <Link to={`/sms?phone=${encodeURIComponent(data.phone)}`} style={{ fontWeight: 700 }}>
-              {t("reg.otp.openSim")} <Icon name="sms" size={14} className="inline" />
-            </Link>
-          </Notice>
-        )}
+        {/* the same code is always in SudaPay messages too: nobody waits for an email */}
+        <Notice>
+          {delivered ? `${t("reg.email.spam")} ${t("reg.email.inMessages")}` : t("reg.email.notSent")}{" "}
+          <Link to={`/sms?phone=${encodeURIComponent(data.phone)}`} style={{ fontWeight: 700 }}>
+            {t("reg.otp.openSim")} <Icon name="sms" size={14} className="inline" />
+          </Link>
+        </Notice>
         <div className="bottom-actions">
           <Button loading={busy} onClick={() => verify()} disabled={code.length !== 6}>{t("reg.otp.verify")}</Button>
           <Button variant="ghost" loading={sending} disabled={resendLeft > 0} onClick={send}>

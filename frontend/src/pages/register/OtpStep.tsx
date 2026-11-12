@@ -14,7 +14,7 @@ import { mmss, useCountdown } from "../../lib/useCountdown";
 import { useReg } from "./RegisterFlow";
 
 const OTP_SECONDS = 300;
-const RESEND_SECONDS = 60;
+const RESEND_SECONDS = 30;
 
 /** 0912345678 -> "+249 91• ••• •678", +601160714902 -> "+60 11• ••• •902" (hide the middle) */
 function maskPhone(phone: string) {

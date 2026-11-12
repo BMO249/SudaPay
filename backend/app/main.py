@@ -7,6 +7,7 @@ Docs: http://127.0.0.1:8000/docs
 All API routes are under /api/v1. A future mobile app keeps working
 when we add /api/v2, because old app versions still call /api/v1.
 """
+import logging
 import uuid
 
 from fastapi import FastAPI
@@ -23,6 +24,13 @@ from app.routers import (
     admin, auth, bills, notifications, otp, qr, reload, requests, sms, transactions, transfers,
     users, wallet,
 )
+
+_log = logging.getLogger("sudapay")
+if not _log.handlers:  # email results etc. appear in the Render log
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+    _log.addHandler(_handler)
+    _log.setLevel(logging.INFO)
 
 TAGS = [
     {"name": "health", "description": "Check that the API and database are running."},

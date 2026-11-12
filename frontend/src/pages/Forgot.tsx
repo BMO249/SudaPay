@@ -108,7 +108,14 @@ export default function Forgot() {
           <OtpInput value={code} error={!!error}
                     onChange={(v) => { setCode(v); setError(null); if (v.length === 6 && !busy) verify(v); }} />
           <FieldError error={error} />
-          {!byEmail && (
+          {byEmail ? (
+            <Notice>
+              {t("reg.email.spam")} {t("reg.email.inMessages")}{" "}
+              <Link to="/sms" style={{ fontWeight: 700 }}>
+                {t("reg.otp.openSim")} <Icon name="sms" size={14} className="inline" />
+              </Link>
+            </Notice>
+          ) : (
             <Notice>
               {t("reg.otp.simHint")}{" "}
               <Link to={`/sms?phone=${encodeURIComponent(st.phone)}`} style={{ fontWeight: 700 }}>

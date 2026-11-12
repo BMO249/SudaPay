@@ -79,7 +79,9 @@ def client_ip(request: Request) -> str:
 
 # name, hits, seconds. Normal users never reach these numbers.
 LOGIN = SlidingWindow("login", 20, 60)
-OTP = SlidingWindow("otp", 10, 600)
+# Codes (SMS and email). Per IP it is higher than per phone (5 in 15 min), because people on the
+# same Wi-Fi or the same mobile network often share ONE address. 10 in 10 min blocked groups of testers.
+OTP = SlidingWindow("otp", 20, 900)
 OTP_VERIFY = SlidingWindow("otp_verify", 30, 600)
 REGISTER = SlidingWindow("register", 10, 600)
 LOOKUP = SlidingWindow("lookup", 60, 60)

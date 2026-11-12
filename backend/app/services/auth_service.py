@@ -222,7 +222,7 @@ def _mask_email(email: str) -> str:
     return (name[:1] + "***@" + domain) if domain else "***"
 
 
-def request_pin_reset(db: Session, user: User, password: str) -> tuple[bool, str]:
+def request_pin_reset(db: Session, user: User, password: str, background=None) -> tuple[bool, str]:
     """Step 1: the password proves the person. A 6-digit code goes to the email and to SudaPay messages."""
     lockout_service.ensure_not_locked(user, "login")
     if not verify_secret(password, user.password_hash):
@@ -242,8 +242,9 @@ def request_pin_reset(db: Session, user: User, password: str) -> tuple[bool, str
     text = t("pin_code_text", user.language, code=code, minutes=PIN_CODE_MINUTES)
     db.add(SmsMessage(phone=user.phone_number, direction="out", body=text))
     db.commit()
-    sent = email_service.send_email(user.email, t("pin_code_subject", user.language), text,
-                                    f"<p style=\"font-family:Arial,sans-serif;font-size:15px\">{html_escape(text)}</p>")
+    sent = email_service.queue_email(background, user.email, t("pin_code_subject", user.language), text,
+                                     f"<p style=\"font-family:Arial,sans-serif;font-size:15px\">{html_escape(text)}</p>",
+                                     tag="pin")
     return sent, _mask_email(user.email)
 
 

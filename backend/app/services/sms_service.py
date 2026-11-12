@@ -108,7 +108,7 @@ def inbox(db: Session, phone: str, limit: int = 50, codes_only: bool = False) ->
     q = select(SmsMessage).where(SmsMessage.phone == phone)
     if codes_only:
         since = datetime.now(timezone.utc) - timedelta(minutes=10)
-        starts = [TEXTS["otp_sms"][lang].split("{code}")[0] for lang in ("en", "ar")]
+        starts = [TEXTS["otp_sms"][lang].split("{code}")[0] for lang in ("en", "ar")] + ["[email] "]
         q = q.where(SmsMessage.direction == "out", SmsMessage.created_at > since,
                     or_(*[SmsMessage.body.startswith(s) for s in starts]))
     return list(db.scalars(q.order_by(SmsMessage.created_at.desc()).limit(limit)))

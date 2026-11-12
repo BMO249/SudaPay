@@ -4,7 +4,7 @@ Rules:
 - 6 random digits, valid for 5 minutes, stored only as a bcrypt hash
 - single use: a correct code is marked used
 - a new request cancels older codes for the same phone
-- wait 60 seconds between requests, at most 5 requests per hour
+- wait 30 seconds between requests, at most 5 requests in 15 minutes per number
 - 5 wrong tries burn the code: the user must request a new one
 - the code is "sent" as an SMS that appears in the SMS Simulator inbox
 """
@@ -22,6 +22,21 @@ from app.security import create_token, hash_secret, random_digits, verify_secret
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def check_window(db: Session, phone: str, kind_filter, now: datetime) -> None:
+    """OTP_LIMIT if this number already got OTP_MAX_PER_WINDOW codes of this kind in the window."""
+    window = timedelta(minutes=settings.OTP_WINDOW_MINUTES)
+    recent = db.scalars(
+        select(OtpCode.created_at)
+        .where(OtpCode.phone == phone, OtpCode.created_at > now - window, kind_filter)
+        .order_by(OtpCode.created_at)
+    ).all()
+    if len(recent) >= settings.OTP_MAX_PER_WINDOW:
+        retry = int((recent[0] + window - now).total_seconds()) + 1
+        raise AppError(
+            "OTP_LIMIT", "Too many codes for this number. Try again later.", 429, {"retry_after": retry}
+        )
 
 
 def request_otp(db: Session, phone: str, language: str, purpose: str = "register") -> None:
@@ -46,18 +61,8 @@ def request_otp(db: Session, phone: str, language: str, purpose: str = "register
                 {"retry_after": int(settings.OTP_RESEND_SECONDS - waited) + 1},
             )
 
-    # 2. limit per hour
-    hour_ago = now - timedelta(hours=1)
-    recent = db.scalars(
-        select(OtpCode.created_at)
-        .where(OtpCode.phone == phone, OtpCode.created_at > hour_ago, ~OtpCode.code_hash.contains(":"))
-        .order_by(OtpCode.created_at)
-    ).all()
-    if len(recent) >= settings.OTP_MAX_PER_HOUR:
-        retry = int((recent[0] + timedelta(hours=1) - now).total_seconds()) + 1
-        raise AppError(
-            "OTP_LIMIT", "Too many codes requested. Try again later.", 429, {"retry_after": retry}
-        )
+    # 2. at most 5 codes in 15 minutes for one number
+    check_window(db, phone, ~OtpCode.code_hash.contains(":"), now)
 
     # 3. cancel older codes, create the new one
     db.execute(  # only older SMS codes; email and PIN codes stay

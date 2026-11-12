@@ -5,7 +5,7 @@
 | Area | What SudaPay does |
 |---|---|
 | Passwords and PINs | Stored only as bcrypt hashes (cost 12). The real value is never saved or logged. |
-| SMS codes (OTP) | 6 random digits, bcrypt hash, valid 5 minutes, used once, 60 seconds between requests, at most 5 per hour, burned after 5 wrong tries. |
+| SMS codes (OTP) | 6 random digits, bcrypt hash, valid 5 minutes, used once, 30 seconds between requests, at most 5 per number in 15 minutes, burned after 5 wrong tries. Email codes are also saved in SudaPay messages at once; the email is sent in the background (3 tries, every result logged without the address). |
 | Wrong tries | Login and PIN lock for 15 minutes after 5 wrong tries. The counters are in the database, so a server restart does not reset them. |
 | Sessions | JWT (PyJWT, HS256) signed with a secret key of at least 32 characters (the server does not start with a weak key). Tokens must have an expiry and the right purpose. Valid 15 minutes, renewed only while the user is active. The app logs out after 10 minutes without activity, also after a page reload. Tokens are kept in `sessionStorage` (gone when the tab closes). |
 | Login timing | A wrong phone number takes the same time as a wrong password, so attackers cannot test numbers by timing. |
@@ -13,7 +13,7 @@
 | QR codes | Contain only a random code, no name or amount. The server looks it up. My QR is fixed so it can be printed; codes with an amount work once and end after 15 minutes. A fixed QR only lets someone pay you, never take money. |
 | Vouchers | 16 random digits, used once, row locked while redeeming, covered by the agent balance. |
 | Input | Every request is checked by pydantic on the server. The browser checks are only for quick feedback. |
-| Too many requests | Limits per IP address on login (20 per minute), SMS codes (10 per 10 minutes), registration, SMS endpoints and recipient lookup (also 60 per minute per user). More than 10 wrong voucher codes in 15 minutes stops voucher entry for that user. Answer: `429 RATE_LIMITED` with the wait time. |
+| Too many requests | Limits per IP address on login (20 per minute), codes (20 per 15 minutes, higher than per number because people on one Wi-Fi share an address), registration, SMS endpoints and recipient lookup (also 60 per minute per user). More than 10 wrong voucher codes in 15 minutes stops voucher entry for that user. Answer: `429 RATE_LIMITED` with the wait time. |
 | Forgot PIN | Needs the password AND a 6-digit code (email + SudaPay messages), valid 10 minutes, 5 tries, one code per minute. The code is stored only as a bcrypt hash. A locked PIN opens again. The owner gets a security notice. |
 | Email codes | Registration confirms the email with a 6-digit code; forgot password sends a code to the account email (the PIN is also needed). Codes are bound to the email, stored as bcrypt hashes, valid 10 minutes, work once, 5 wrong tries, one per minute. The forgot answer is the same for every email, so nobody can test which emails have an account. |
 | Remembered phone | After a password login the phone keeps a device token (90 days). Opening the app then needs this token AND the PIN (5 wrong PINs = locked 15 minutes). The token stops working after a password change, "Log out", or account deletion. |

@@ -7,7 +7,10 @@ Kinds:
 
 Rules for every code: 6 random digits, stored only as a bcrypt hash together with a
 fingerprint of the email it was sent to, valid 10 minutes, works once, 5 wrong tries
-burn it, one new code per minute.
+burn it, one new code every 30 seconds, at most 5 codes in 15 minutes per number.
+
+Delivery: the code is saved in SudaPay messages at once (the user never waits for an
+email), then the email is sent after the HTTP answer, with 3 tries.
 
 The rows live in otp_codes. Their code_hash starts with "<kind>:" so they never mix
 with SMS codes (an SMS code hash is a plain bcrypt hash without ":").
@@ -17,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 from html import escape as html_escape
 
 from sqlalchemy import func, select, update
+from fastapi import BackgroundTasks
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -25,6 +29,7 @@ from app.messages import t
 from app.models import OtpCode, SmsMessage
 from app.security import hash_secret, random_digits, verify_secret
 from app.services import email_service
+from app.services.otp_service import check_window
 
 KINDS = ("regmail", "pwmail")
 
@@ -41,8 +46,12 @@ def _prefix(kind: str, email: str) -> str:
     return f"{kind}:{_email_fp(email)}:"
 
 
-def issue_code(db: Session, *, phone: str, email: str, kind: str, language: str) -> bool:
-    """Send a new code. Returns True if the email was sent."""
+EMAIL_TAG = "[email] "  # how an email code starts in SudaPay messages
+
+
+def issue_code(db: Session, *, phone: str, email: str, kind: str, language: str,
+               background: BackgroundTasks | None = None) -> bool:
+    """Make a new code. Returns True if an email service is set up (the email is on its way)."""
     assert kind in KINDS
     now = _now()
     last = db.scalar(select(func.max(OtpCode.created_at)).where(
@@ -50,6 +59,7 @@ def issue_code(db: Session, *, phone: str, email: str, kind: str, language: str)
     if last is not None and (now - last).total_seconds() < settings.OTP_RESEND_SECONDS:
         wait = int(settings.OTP_RESEND_SECONDS - (now - last).total_seconds()) + 1
         raise AppError("OTP_TOO_SOON", "Please wait before asking for a new code.", 429, {"retry_after": wait})
+    check_window(db, phone, OtpCode.code_hash.startswith(kind + ":"), now)
     # older codes of this kind stop working
     db.execute(update(OtpCode).where(OtpCode.phone == phone, OtpCode.used.is_(False),
                                      OtpCode.code_hash.startswith(kind + ":")).values(used=True))
@@ -60,13 +70,10 @@ def issue_code(db: Session, *, phone: str, email: str, kind: str, language: str)
     html = (f'<div dir="{"rtl" if language == "ar" else "ltr"}" '
             f'style="font-family:Arial,sans-serif;font-size:15px;line-height:1.8">'
             + html_escape(text).replace("\n", "<br>") + "</div>")
+    # the same code in SudaPay messages, at the same moment: email is a second channel, never the only one
+    db.add(SmsMessage(phone=phone, direction="out", body=EMAIL_TAG + text))
     db.commit()
-    sent = email_service.send_email(email, t(f"{kind}_subject", language), text, html)
-    if not sent and settings.ENV != "production":
-        # development without an email service: show the code in SudaPay messages instead
-        db.add(SmsMessage(phone=phone, direction="out", body="[email] " + text))
-        db.commit()
-    return sent
+    return email_service.queue_email(background, email, t(f"{kind}_subject", language), text, html, tag=kind)
 
 
 def check_code(db: Session, *, phone: str, email: str, kind: str, code: str) -> None:
