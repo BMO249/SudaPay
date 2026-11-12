@@ -50,7 +50,7 @@ export default function PersonalStep() {
       dob: form.dob,
       password: form.password,
     });
-    navigate("/register/identity");
+    navigate("/register/email"); // confirm the email with a code first
   };
 
   const err = (k: keyof Errors) => (errors[k] ? t(errors[k]!) : null);

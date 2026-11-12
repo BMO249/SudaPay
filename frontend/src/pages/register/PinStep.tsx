@@ -36,6 +36,7 @@ export default function PinStep() {
     try {
       const res = await authApi.register({
         registration_token: data.registrationToken,
+        email_token: data.emailToken,
         full_name: data.fullName,
         email: data.email,
         date_of_birth: data.dob,

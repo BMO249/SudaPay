@@ -76,7 +76,7 @@ h2 { font-size: 17px; font-weight: 700; }
 .btn {
   width: 100%; padding: 15px; border: none; border-radius: 28px; background: var(--btn-grad); color: #fff;
   font-size: 15.5px; font-weight: 600; margin-top: 16px;
-  box-shadow: 0 6px 16px rgba(210,16,52,.26), 0 3px 10px rgba(0,114,41,.16);
+  box-shadow: 0 6px 16px rgba(0,114,41,.28), 0 3px 10px rgba(210,16,52,.12);
   transition: filter .15s, transform .15s, opacity .15s;
   display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
   min-height: 52px;
@@ -325,7 +325,8 @@ h2 { font-size: 17px; font-weight: 700; }
   background: conic-gradient(from 210deg, var(--red) 0 55%, var(--green) 55% 78%, var(--black) 78% 100%);
   box-shadow: 0 8px 18px rgba(210,16,52,.4); display: flex; align-items: center; justify-content: center;
 }
-.bnav .scanfab::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--btn-grad); }
+/* the scan button stays red, so red and green are balanced on every screen */
+.bnav .scanfab::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: linear-gradient(135deg, #E01238, #A50D29); }
 .bnav .scanfab .ic { position: relative; width: 24px; height: 24px; }
 
 /* ===== Toast ===== */

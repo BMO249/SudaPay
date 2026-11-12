@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router";
 
 import { session } from "../../lib/storage";
+import EmailStep from "./EmailStep";
 import IdPhotoStep from "./IdPhotoStep";
 import IdentityStep from "./IdentityStep";
 import OtpStep from "./OtpStep";
@@ -30,11 +31,15 @@ export type RegData = {
   idType: "national_id" | "passport" | "";
   photosDone: boolean;
   selfieDone: boolean;
+  emailToken: string;          // the email was confirmed with the code
+  emailFor: string;            // the email the code / token is for
+  emailSentAt: number;         // ms, for the countdowns
 };
 
 const EMPTY: RegData = {
   phone: "", registrationToken: "", otpSentAt: 0, fullName: "", email: "", dob: "", password: "",
   nationality: "Sudanese", idType: "", photosDone: false, selfieDone: false,
+  emailToken: "", emailFor: "", emailSentAt: 0,
 };
 const KEY = "sp.register";
 
@@ -78,13 +83,15 @@ function Steps() {
   const hasPhone = !!d.phone && !!d.otpSentAt;
   const verified = !!d.registrationToken;
   const personal = verified && !!d.fullName && !!d.email && !!d.dob && !!d.password;
-  const identity = personal && !!d.idType;
+  const emailOk = personal && !!d.emailToken && d.emailFor === d.email;
+  const identity = emailOk && !!d.idType;
   return (
     <Routes>
       <Route path="phone" element={<PhoneStep />} />
       <Route path="otp" element={<Need ok={hasPhone} to="/register/phone"><OtpStep /></Need>} />
       <Route path="personal" element={<Need ok={verified} to="/register/phone"><PersonalStep /></Need>} />
-      <Route path="identity" element={<Need ok={personal} to="/register/personal"><IdentityStep /></Need>} />
+      <Route path="email" element={<Need ok={personal} to="/register/personal"><EmailStep /></Need>} />
+      <Route path="identity" element={<Need ok={emailOk} to="/register/email"><IdentityStep /></Need>} />
       <Route path="id-photo" element={<Need ok={identity} to="/register/identity"><IdPhotoStep /></Need>} />
       <Route path="selfie" element={<Need ok={identity && d.photosDone} to="/register/id-photo"><SelfieStep /></Need>} />
       <Route path="verifying" element={<Need ok={d.selfieDone} to="/register/selfie"><Verifying /></Need>} />

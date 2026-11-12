@@ -41,6 +41,10 @@ def register_user(db: Session, data: RegisterIn) -> User:
         raise AppError("PHONE_TAKEN", "This phone number already has an account. Please log in.", 409)
     if db.scalar(select(User.user_id).where(User.email == data.email)):
         raise AppError("EMAIL_TAKEN", "This email is already used by another account.", 409)
+    if settings.EMAIL_CODE_REQUIRED:
+        claims = decode_claims(data.email_token or "", "email")
+        if not claims or claims.get("sub") != phone or claims.get("em") != data.email.lower():
+            raise AppError("EMAIL_NOT_VERIFIED", "Confirm your email with the code we sent first.", 400)
 
     user = User(
         phone_number=phone,

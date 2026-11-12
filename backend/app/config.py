@@ -112,7 +112,9 @@ class Settings:
     EMAIL_FROM: str = os.getenv("EMAIL_FROM", "")
     # the address of the website, used in the link inside the email
     APP_URL: str = os.getenv("APP_URL", "https://suda-pay.vercel.app").rstrip("/")
-    EMAIL_LINK_MINUTES: int = 15
+    EMAIL_CODE_MINUTES: int = 10
+    # registration needs a code sent to the email (tests switch it off unless they test it)
+    EMAIL_CODE_REQUIRED: bool = os.getenv("EMAIL_CODE_REQUIRED", "true").lower() == "true"
 
     # --- owner ---
     # The phone number of the SudaPay owner, e.g. +60123456789. When this number registers

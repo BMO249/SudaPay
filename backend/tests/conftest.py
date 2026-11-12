@@ -23,6 +23,7 @@ TEST_URL = DEV_URL.set(database=f"{DEV_URL.database}_test")
 os.environ["DATABASE_URL"] = TEST_URL.render_as_string(hide_password=False)
 os.environ["BCRYPT_ROUNDS"] = "4"  # fast hashing in tests only
 os.environ["RATE_LIMIT_ENABLED"] = "false"  # test_security.py turns it on where needed
+os.environ["EMAIL_CODE_REQUIRED"] = "false"  # test_email_codes.py turns it on
 
 
 def _create_test_database() -> None:

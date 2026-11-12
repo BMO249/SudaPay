@@ -35,7 +35,9 @@ where the finished system is different, so the report can match the code.
 - Pay at shop (like Touch 'n Go): the customer enters the PIN and shows a one-time code (2 minutes);
   the shop types the amount and scans it. The code pays once, even if scanned twice at the same moment.
 - Forgot PIN: password + a code by email, then a new PIN (from Settings or the PIN screen).
-- Forgot password by email (Brevo): a one-time link for 15 minutes, plus the PIN.
+- Email codes (Brevo): confirm the email at registration; forgot password by a code to the email (plus the PIN).
+- Faster: the app wakes the server when it opens and loads the other screens in the background.
+- Design: header with red and green in balance, green main buttons; Android dark mode fixed (no browser auto darkening).
 - Open with the PIN: after the first login the phone is remembered; next time only the 6-digit PIN is needed.
 - Maintenance mode: the owner sets `MAINTENANCE_MODE=true` and customers see a clear maintenance screen.
 - Store rules (Google Play and App Store): privacy policy and terms pages, delete my account in Settings,
@@ -48,7 +50,7 @@ where the finished system is different, so the report can match the code.
 
 | Item | Value |
 |---|---|
-| API endpoints | 60 |
+| API endpoints | 62 |
 | Database tables | 10 |
 | Backend tests | 213, all passing (security, owner, account security, pay at shop, PIN login, account deletion, maintenance) |
 | End-to-end test files | 4 (registration, app, services, PWA) |

@@ -20,7 +20,7 @@ import { session } from "../lib/storage";
 import { checkEmail, checkPassword } from "../lib/validate";
 
 const KEY = "sp.forgot";
-type State = { step: "phone" | "code" | "new" | "emailSent"; phone: string; token: string };
+type State = { step: "phone" | "code" | "new" | "emailCode"; phone: string; token: string; email?: string };
 
 function load(): State {
   try {
@@ -68,7 +68,9 @@ export default function Forgot() {
   };
 
   const verify = (c = code) => run(async () => {
-    const r = await authApi.forgotVerify(st.phone, c);
+    const r = st.step === "emailCode"
+      ? await authApi.forgotEmailVerify(st.email ?? "", c)
+      : await authApi.forgotVerify(st.phone, c);
     setSt({ ...st, step: "new", token: r.reset_token });
   });
 
@@ -90,42 +92,35 @@ export default function Forgot() {
     if (bad) return setError(t(bad));
     run(async () => {
       await authApi.forgotEmail(email.trim());
-      setSt({ ...st, step: "emailSent" }); // same answer for every email (privacy)
+      setCode("");
+      setSt({ ...st, step: "emailCode", email: email.trim() }); // same answer for every email (privacy)
     });
   };
 
   const restart = () => { setCode(""); setError(null); setSt({ step: "phone", phone: st.phone, token: "" }); };
 
-  if (st.step === "code") {
+  if (st.step === "code" || st.step === "emailCode") {
+    const byEmail = st.step === "emailCode";
     return (
       <Screen>
-        <Hero title={t("forgot.codeTitle")} sub={t("forgot.codeSub")} />
+        <Hero title={t("forgot.codeTitle")} sub={byEmail ? t("forgot.emailCodeSub", { email: st.email ?? "" }) : t("forgot.codeSub")} />
         <div className="pad-x grow">
           <OtpInput value={code} error={!!error}
                     onChange={(v) => { setCode(v); setError(null); if (v.length === 6 && !busy) verify(v); }} />
           <FieldError error={error} />
-          <Notice>
-            {t("reg.otp.simHint")}{" "}
-            <Link to={`/sms?phone=${encodeURIComponent(st.phone)}`} style={{ fontWeight: 700 }}>
-              {t("reg.otp.openSim")} <Icon name="sms" size={14} className="inline" />
-            </Link>
-          </Notice>
+          {!byEmail && (
+            <Notice>
+              {t("reg.otp.simHint")}{" "}
+              <Link to={`/sms?phone=${encodeURIComponent(st.phone)}`} style={{ fontWeight: 700 }}>
+                {t("reg.otp.openSim")} <Icon name="sms" size={14} className="inline" />
+              </Link>
+            </Notice>
+          )}
           <div className="bottom-actions">
             <Button loading={busy} disabled={code.length !== 6} onClick={() => verify()}>{t("forgot.verify")}</Button>
             <Button variant="plain" onClick={restart}>{t("reg.otp.changePhone")}</Button>
           </div>
         </div>
-      </Screen>
-    );
-  }
-
-  if (st.step === "emailSent") {
-    return (
-      <Screen className="center pad-x">
-        <div className="icon-circle ok"><Icon name="check" /></div>
-        <h1>{t("forgot.emailSentTitle")}</h1>
-        <p className="sub" style={{ maxWidth: 330 }}>{t("forgot.emailSent")}</p>
-        <Button variant="plain" onClick={restart}>{t("common.back")}</Button>
       </Screen>
     );
   }

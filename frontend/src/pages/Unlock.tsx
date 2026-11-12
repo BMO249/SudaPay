@@ -13,6 +13,7 @@ import { useI18n } from "../i18n/I18nProvider";
 import { forgetDevice, getDevice } from "../lib/device";
 import { useErrorText } from "../lib/errors";
 import { initials, prettyPhone } from "../lib/format";
+import { serverIsAwake, wakeServer } from "../lib/warmup";
 
 export default function Unlock() {
   const navigate = useNavigate();
@@ -23,6 +24,7 @@ export default function Unlock() {
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false); // the server is still waking up
 
   if (!device) return <Navigate to="/login" replace />;
 
@@ -34,7 +36,9 @@ export default function Unlock() {
   const unlock = async (value: string) => {
     setBusy(true);
     setError(null);
+    const timer = window.setTimeout(() => !serverIsAwake() && setSlow(true), 1500);
     try {
+      await wakeServer();
       signIn(await authApi.pinLogin(device.token, value), false); // GuestOnly then opens the home page
     } catch (e) {
       if (e instanceof ApiError && e.code === "DEVICE_EXPIRED") {
@@ -45,6 +49,8 @@ export default function Unlock() {
       setError(errText(e));
       setPin("");
     } finally {
+      window.clearTimeout(timer);
+      setSlow(false);
       setBusy(false);
     }
   };
@@ -61,6 +67,9 @@ export default function Unlock() {
       {logoutReason === "idle" && <Notice>{t("session.loggedOutIdle")}</Notice>}
       <PinPad value={pin} onChange={(v) => { setPin(v); setError(null); }} onComplete={unlock} error={!!error} disabled={busy} />
       {error && <p className="field-error" role="alert" style={{ justifyContent: "center" }}>{error}</p>}
+      {busy && <p className="small muted" role="status" style={{ textAlign: "center", marginTop: 8 }}>
+        <span className="spin sm" style={{ display: "inline-block", verticalAlign: "middle" }} /> {slow ? t("unlock.waking") : t("unlock.checking")}
+      </p>}
       <div className="unlock-links">
         <button type="button" className="link" onClick={() => navigate("/login", { state: { from: "/settings#forgot-pin" } })}>{t("security.forgotPin")}</button>
         <button type="button" className="link" onClick={() => navigate("/login")}>{t("unlock.password")}</button>

@@ -8,12 +8,15 @@ from app.models import User
 from app.rate_limit import LOGIN, OTP, OTP_VERIFY, REGISTER, per_ip
 from app.config import settings
 from app.schemas.auth import (
-    ChangePasswordIn, ChangePinIn, DeleteAccountIn, DeviceTokenOut, DoneOut, EmailLinkIn, ForgotEmailIn,
+    ChangePasswordIn, ChangePinIn, DeleteAccountIn, DeviceTokenOut, DoneOut, EmailCodeVerifyIn, EmailSentOut,
+    EmailTokenOut, ForgotEmailIn, RegEmailRequestIn, RegEmailVerifyIn,
     ForgotIn, LoginIn, PinIn,
     PinForgotIn, PinForgotOut, PinLoginIn, PinOkOut, PinResetIn, RegisterIn, ResetPasswordIn, ResetTokenOut, ResetVerifyIn, TokenOut,
 )
 from app.schemas.user import UserOut
-from app.services import auth_service, otp_service
+from app.errors import AppError
+from app.security import create_token, decode_token
+from app.services import auth_service, email_code_service, otp_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -111,20 +114,57 @@ def delete_account(data: DeleteAccountIn, user: User = Depends(get_current_user)
     return DoneOut()
 
 
-# ---------- forgot password by email ----------
+# ---------- forgot password by email (a 6-digit code + the PIN) ----------
 @router.post("/password/forgot-email", response_model=DoneOut, dependencies=[Depends(per_ip(OTP))],
-             summary="Forgot password: send a one-time link by email")
+             summary="Forgot password: send a 6-digit code to the account email")
 def forgot_email(data: ForgotEmailIn, db: Session = Depends(get_db)):
     """Always the same answer, so nobody can test which emails have an account."""
-    otp_service.request_reset_email(db, data.email)
+    user = db.scalar(select(User).where(User.email == data.email.lower(), User.role.in_(["customer", "agent", "admin"])))
+    if user is not None:
+        try:
+            email_code_service.issue_code(db, phone=user.phone_number, email=user.email, kind="pwmail",
+                                          language=user.language)
+        except AppError:
+            pass  # one code per minute; the answer looks the same
     return DoneOut()
 
 
 @router.post("/password/email-verify", response_model=ResetTokenOut, dependencies=[Depends(per_ip(OTP_VERIFY))],
-             summary="Forgot password: open the link from the email")
-def forgot_email_verify(data: EmailLinkIn, db: Session = Depends(get_db)):
-    token = otp_service.verify_reset_link(db, data.token)
+             summary="Forgot password: check the code from the email")
+def forgot_email_verify(data: EmailCodeVerifyIn, db: Session = Depends(get_db)):
+    user = db.scalar(select(User).where(User.email == data.email.lower()))
+    if user is None:
+        raise AppError("OTP_EXPIRED", "This code has expired. Request a new code.", 400)
+    email_code_service.check_code(db, phone=user.phone_number, email=user.email, kind="pwmail", code=data.code)
+    token = create_token(user.phone_number, "reset", settings.RESET_TOKEN_MINUTES)
     return ResetTokenOut(reset_token=token, expires_in=settings.RESET_TOKEN_MINUTES * 60)
+
+
+# ---------- registration: confirm the email with a code ----------
+def _reg_phone(token: str) -> str:
+    phone = decode_token(token, "register")
+    if phone is None:
+        raise AppError("REGISTRATION_EXPIRED", "Your phone check has expired. Please verify your phone again.", 401)
+    return phone
+
+
+@router.post("/email/request", response_model=EmailSentOut, dependencies=[Depends(per_ip(OTP))],
+             summary="Registration: send a 6-digit code to the email")
+def reg_email_request(data: RegEmailRequestIn, db: Session = Depends(get_db)):
+    phone = _reg_phone(data.registration_token)
+    if db.scalar(select(User.user_id).where(User.email == data.email.lower())):
+        raise AppError("EMAIL_TAKEN", "This email is already used by another account.", 409)
+    sent = email_code_service.issue_code(db, phone=phone, email=data.email, kind="regmail", language=data.language)
+    return EmailSentOut(email_sent=sent, expires_in=settings.EMAIL_CODE_MINUTES * 60)
+
+
+@router.post("/email/verify", response_model=EmailTokenOut, dependencies=[Depends(per_ip(OTP_VERIFY))],
+             summary="Registration: check the email code")
+def reg_email_verify(data: RegEmailVerifyIn, db: Session = Depends(get_db)):
+    phone = _reg_phone(data.registration_token)
+    email_code_service.check_code(db, phone=phone, email=data.email, kind="regmail", code=data.code)
+    token = create_token(phone, "email", settings.REG_TOKEN_MINUTES, extra={"em": data.email.lower()})
+    return EmailTokenOut(email_token=token, expires_in=settings.REG_TOKEN_MINUTES * 60)
 
 
 # ---------- forgot PIN (logged in): password + code by email ----------

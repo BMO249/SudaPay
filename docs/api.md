@@ -10,7 +10,7 @@ The live, clickable version is at `/docs` (Swagger UI) when the backend runs.
 - **Payments** accept an optional `client_ref` (8 to 64 characters). Sending the same
   `client_ref` again returns the first payment and moves no money.
 
-This file was made from the code (OpenAPI). Endpoint count: 60.
+This file was made from the code (OpenAPI). Endpoint count: 62.
 
 ## health
 
@@ -35,8 +35,10 @@ OTP, registration, login, token refresh and PIN.
 | POST | `/auth/password/forgot` | no | Forgot password 1/3: send a code by SMS |
 | POST | `/auth/password/verify` | no | Forgot password 2/3: check the code |
 | POST | `/auth/password/reset` | no | Forgot password 3/3: PIN + new password |
-| POST | `/auth/password/forgot-email` | no | Forgot password: one-time link by email (same answer for every email) |
-| POST | `/auth/password/email-verify` | no | Open the email link (works once, 15 minutes) |
+| POST | `/auth/email/request` | no | Registration: send a 6-digit code to the email |
+| POST | `/auth/email/verify` | no | Registration: check the email code (gives the email token) |
+| POST | `/auth/password/forgot-email` | no | Forgot password: a 6-digit code to the account email (same answer for every email) |
+| POST | `/auth/password/email-verify` | no | Forgot password: check the email code (the PIN is still needed) |
 | POST | `/auth/password/change` | yes | Change my password |
 | POST | `/auth/device` | yes | Remember this phone (open later with the PIN) |
 | POST | `/auth/pin-login` | no | Open the app on a remembered phone with the PIN |

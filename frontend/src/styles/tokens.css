@@ -20,11 +20,13 @@
   --line: #E8EAF0;
   --grey-soft: #EBEBEB;
 
+  /* header: the flag colours in balance, red from the top corner, green from the bottom corner */
   --grad:
-    radial-gradient(150% 130% at 100% 0%, rgba(0,160,58,.42) 0%, rgba(0,120,45,.18) 34%, transparent 58%),
-    radial-gradient(130% 110% at 0% 105%, rgba(12,12,12,.60) 0%, rgba(12,12,12,.22) 40%, transparent 65%),
-    linear-gradient(150deg, #E01238 0%, #B00E2C 46%, #5E1224 76%, #3A1216 100%);
-  --btn-grad: linear-gradient(135deg, #E01238, #A50D29);
+    radial-gradient(120% 120% at 100% 0%, rgba(232,24,62,.95) 0%, rgba(200,16,46,.55) 32%, transparent 60%),
+    radial-gradient(120% 120% at 0% 100%, rgba(0,170,64,.95) 0%, rgba(0,128,48,.55) 34%, transparent 62%),
+    linear-gradient(135deg, #B80F2D 0%, #6E1426 40%, #1F3A28 62%, #006B2E 100%);
+  /* main buttons green (go), red stays for links, back and warnings */
+  --btn-grad: linear-gradient(135deg, #00A03A, #006B2E);
   --green-grad: linear-gradient(135deg, #00A03A, #00662A);
   --tab-grad: linear-gradient(90deg, var(--red-hi), #FFFFFF 50%, var(--green-hi));
   --full-grad:

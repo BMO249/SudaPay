@@ -10,6 +10,7 @@ const IMG = process.env.IMG || fileURLToPath(new URL("../public/icons/icon-512.p
 const phone = "09" + String(Math.floor(10000000 + Math.random() * 89999999));
 const p = await launch();
 const step = (s) => console.log("•", s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 try {
   await p.goto(BASE + "/welcome");
@@ -55,6 +56,18 @@ try {
   await p.fill("تأكيد كلمة المرور", "Sara2026x");
   await p.shot("06b_personal");
   await p.click("متابعة");
+  await p.waitPath("/register/email");
+
+  step("email code (no email service locally: the code is in SudaPay messages)");
+  await p.waitText("تأكيد البريد الإلكتروني");
+  let mail = null;
+  for (let i = 0; i < 20 && !mail; i++) {
+    const box = await (await fetch(`${BASE}/api/v1/sms/inbox?phone=${phone}`)).json();
+    mail = box.find((m) => m.body.startsWith("[email]"));
+    if (!mail) await sleep(300);
+  }
+  await p.shot("06c_email_code");
+  await p.fillSelector(".otp-row input", mail.body.match(/([0-9]{6})/)[1]);
   await p.waitPath("/register/identity");
 
   step("identity");

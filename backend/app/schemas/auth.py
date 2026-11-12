@@ -64,6 +64,7 @@ class RegisterIn(BaseModel):
     id_type: Literal["passport", "national_id"]
     pin: Pin
     language: Language = "ar"
+    email_token: str | None = None  # from POST /auth/email/verify (the email code step)
 
     @field_validator("full_name")
     @classmethod
@@ -137,8 +138,31 @@ class ForgotEmailIn(BaseModel):
     email: EmailStr
 
 
-class EmailLinkIn(BaseModel):
-    token: str = Field(min_length=20, max_length=200)
+class EmailCodeVerifyIn(BaseModel):
+    email: EmailStr
+    code: OtpCodeStr
+
+
+class RegEmailRequestIn(BaseModel):
+    registration_token: str
+    email: EmailStr = Field(max_length=120)
+    language: Language = "ar"
+
+
+class RegEmailVerifyIn(BaseModel):
+    registration_token: str
+    email: EmailStr = Field(max_length=120)
+    code: OtpCodeStr
+
+
+class EmailTokenOut(BaseModel):
+    email_token: str
+    expires_in: int
+
+
+class EmailSentOut(BaseModel):
+    email_sent: bool
+    expires_in: int
 
 
 class ResetVerifyIn(BaseModel):

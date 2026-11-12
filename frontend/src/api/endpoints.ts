@@ -16,6 +16,7 @@ export type RegisterBody = {
   id_type: "passport" | "national_id";
   pin: string;
   language: "ar" | "en";
+  email_token?: string;
 };
 
 export const authApi = {
@@ -33,8 +34,14 @@ export const authApi = {
   appInfo: () => api<{ maintenance: boolean; support_email: string | null; version: string }>("/app/info"),
   // forgot password: 1) code by SMS  2) check code  3) PIN + new password
   forgotEmail: (email: string) => api<{ ok: boolean }>("/auth/password/forgot-email", { body: { email } }),
-  emailVerify: (token: string) =>
-    api<{ reset_token: string; expires_in: number }>("/auth/password/email-verify", { body: { token } }),
+  // registration: a code to the email
+  emailRequest: (registration_token: string, email: string, language: "ar" | "en") =>
+    api<{ email_sent: boolean; expires_in: number }>("/auth/email/request", { body: { registration_token, email, language } }),
+  emailVerify: (registration_token: string, email: string, code: string) =>
+    api<{ email_token: string; expires_in: number }>("/auth/email/verify", { body: { registration_token, email, code } }),
+  // forgot password: the code from the email
+  forgotEmailVerify: (email: string, code: string) =>
+    api<{ reset_token: string; expires_in: number }>("/auth/password/email-verify", { body: { email, code } }),
   forgot: (phone: string) => api<{ ok: boolean }>("/auth/password/forgot", { body: { phone } }),
   forgotVerify: (phone: string, code: string) =>
     api<{ reset_token: string; expires_in: number }>("/auth/password/verify", { body: { phone, code } }),

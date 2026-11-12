@@ -19,18 +19,26 @@ TEXTS: dict[str, dict[str, str]] = {
         "ar": "مرحباً بك في SudaPay يا {name}. محفظتك جاهزة. "
               "لمعرفة رصيدك عبر SMS أرسل: BAL <PIN> إلى {shortcode}.",
     },
-    "reset_email_subject": {
+    "regmail_subject": {
+        "en": "Your SudaPay email code",
+        "ar": "رمز تأكيد بريدك في SudaPay",
+    },
+    "regmail_text": {
+        "en": "SudaPay: your code to confirm this email is {code}. It expires in {minutes} minutes.\n\n"
+              "If you did not create a SudaPay account, ignore this email.",
+        "ar": "SudaPay: رمز تأكيد بريدك الإلكتروني هو {code}. صالح لمدة {minutes} دقائق.\n\n"
+              "إذا لم تنشئ حساباً في SudaPay، تجاهل هذه الرسالة.",
+    },
+    "pwmail_subject": {
         "en": "Reset your SudaPay password",
         "ar": "استعادة كلمة مرور SudaPay",
     },
-    "reset_email_text": {
-        "en": "Hello {name},\n\nSomeone asked to reset the password of your SudaPay account. "
-              "Open this link within {minutes} minutes. It works once:\n{link}\n\n"
+    "pwmail_text": {
+        "en": "SudaPay: your code to reset your password is {code}. It expires in {minutes} minutes. "
               "You will also need your 6-digit PIN.\n\n"
               "If this was not you, ignore this email. Your password stays the same. "
               "SudaPay will never ask for your password or PIN.",
-        "ar": "مرحباً {name}،\n\nطلب شخص ما استعادة كلمة مرور حسابك في SudaPay. "
-              "افتح هذا الرابط خلال {minutes} دقيقة، وهو يعمل مرة واحدة:\n{link}\n\n"
+        "ar": "SudaPay: رمز استعادة كلمة المرور هو {code}. صالح لمدة {minutes} دقائق. "
               "ستحتاج أيضاً إلى رقمك السري المكوّن من 6 أرقام.\n\n"
               "إذا لم تكن أنت، تجاهل هذه الرسالة وستبقى كلمة المرور كما هي. "
               "SudaPay لن يطلب منك كلمة المرور أو الرقم السري أبداً.",
