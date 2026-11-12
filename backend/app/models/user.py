@@ -17,6 +17,7 @@ class User(Base):
         CheckConstraint(
             "role IN ('customer', 'agent', 'admin', 'system', 'biller')", name="users_role_check"
         ),
+        CheckConstraint("kyc_status IN ('verified', 'skipped')", name="users_kyc_status_check"),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), **PK)
@@ -41,5 +42,8 @@ class User(Base):
 
     # customer | agent (cash reload) | admin (owner dashboard) | system (revenue) | biller
     role: Mapped[str] = mapped_column(String(10), server_default="customer")  # migration 003
+
+    # verified | skipped ("Skip for now" on the ID photo / selfie step, migration 006)
+    kyc_status: Mapped[str] = mapped_column(String(10), server_default="verified")
 
     wallet: Mapped["Wallet"] = relationship(back_populates="user", uselist=False)  # noqa: F821

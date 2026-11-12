@@ -6,6 +6,7 @@ import { Notice } from "../../components/Feedback";
 import { FieldError } from "../../components/Field";
 import { Hero, Screen, Steps } from "../../components/Screen";
 import { useI18n } from "../../i18n/I18nProvider";
+import { useAppInfo } from "../../lib/appInfo";
 import { PhotoSlot } from "./PhotoSlot";
 import { useReg } from "./RegisterFlow";
 
@@ -13,6 +14,7 @@ export default function IdPhotoStep() {
   const navigate = useNavigate();
   const { t } = useI18n();
   const { data, update } = useReg();
+  const info = useAppInfo();
   const isPassport = data.idType === "passport";
   const [front, setFront] = useState(false);
   const [back, setBack] = useState(false);
@@ -25,7 +27,11 @@ export default function IdPhotoStep() {
       setError(t("val.photos"));
       return;
     }
-    update({ photosDone: true });
+    update({ photosDone: true, kycSkipped: false });
+    navigate("/register/selfie");
+  };
+  const skip = () => {
+    update({ photosDone: true, kycSkipped: true });
     navigate("/register/selfie");
   };
 
@@ -46,6 +52,7 @@ export default function IdPhotoStep() {
         <Notice>{t("reg.idphoto.privacy")}</Notice>
         <div className="bottom-actions">
           <Button onClick={submit} disabled={!ready}>{t("common.continue")}</Button>
+          {info?.allow_kyc_skip && <Button variant="plain" onClick={skip}>{t("reg.kyc.skip")}</Button>}
         </div>
       </div>
     </Screen>

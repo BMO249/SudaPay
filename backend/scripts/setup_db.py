@@ -21,6 +21,9 @@ from sqlalchemy import inspect  # noqa: E402
 from app.database import engine  # noqa: E402
 
 SCHEMA = BACKEND.parent / "docs" / "sudapay_schema.sql"
+MIGRATIONS = BACKEND.parent / "docs" / "migrations"
+# From 006 on, every migration can run many times (IF NOT EXISTS), so it runs on each start.
+REPEATABLE_FROM = 6
 
 
 def main(seed: bool) -> None:
@@ -32,11 +35,20 @@ def main(seed: bool) -> None:
     else:
         print("Tables already exist. Nothing to create.")
         print("(An old database from before v5 needs the files in docs/migrations.)")
+    apply_migrations()
 
     import seed as data
 
     data.main(demo=seed)  # without --seed: no demo people, only system accounts
     promote_owner()
+
+
+def apply_migrations() -> None:
+    for f in sorted(MIGRATIONS.glob("*.sql")):
+        if int(f.name[:3]) >= REPEATABLE_FROM:
+            with engine.begin() as conn:
+                conn.exec_driver_sql(f.read_text(encoding="utf-8-sig"))
+            print(f"Migration {f.name}: up to date.")
 
 
 def promote_owner() -> None:

@@ -1,5 +1,5 @@
 -- ============================================================
--- SudaPay - PostgreSQL Schema (v5)
+-- SudaPay - PostgreSQL Schema (v6)
 -- Stack: FastAPI + PostgreSQL
 -- 10 tables: users, wallets, transactions, qr_codes, notifications,
 --            otp_codes, sms_messages, reload_vouchers, billers, money_requests
@@ -33,7 +33,11 @@ CREATE TABLE users (
     login_locked_until    TIMESTAMPTZ,
     role           VARCHAR(10)  NOT NULL DEFAULT 'customer'
                    CONSTRAINT users_role_check
-                   CHECK (role IN ('customer', 'agent', 'admin', 'system', 'biller'))
+                   CHECK (role IN ('customer', 'agent', 'admin', 'system', 'biller')),
+    -- migration 006: 'skipped' = the user used "Skip for now" on the ID photo / selfie step
+    kyc_status     VARCHAR(10)  NOT NULL DEFAULT 'verified'
+                   CONSTRAINT users_kyc_status_check
+                   CHECK (kyc_status IN ('verified', 'skipped'))
 );
 
 -- Table 2: wallets (one-to-one with users)

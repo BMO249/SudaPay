@@ -19,6 +19,7 @@ class UserOut(BaseModel):
     id_type: str
     language: str
     is_verified: bool
+    kyc_status: str = "verified"
     is_merchant: bool
     role: str
     created_at: datetime

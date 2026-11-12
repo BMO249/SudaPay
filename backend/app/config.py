@@ -116,6 +116,11 @@ class Settings:
     # registration needs a code sent to the email (tests switch it off unless they test it)
     EMAIL_CODE_REQUIRED: bool = os.getenv("EMAIL_CODE_REQUIRED", "true").lower() == "true"
 
+    # --- identity step ---
+    # ALLOW_KYC_SKIP=true shows "Skip for now" on the ID photo and selfie steps (for testers
+    # without an ID). false: the step is required again. The app reads it from /app/info.
+    ALLOW_KYC_SKIP: bool = os.getenv("ALLOW_KYC_SKIP", "false").lower() == "true"
+
     # --- owner ---
     # The phone number of the SudaPay owner, e.g. +60123456789. When this number registers
     # (or at the next server start) the account becomes the owner (role admin).

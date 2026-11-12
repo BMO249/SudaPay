@@ -110,7 +110,7 @@ for r in (otp, auth, users, wallet, transfers, transactions, notifications,
 def app_info():
     """The app asks this on start: is SudaPay under maintenance, and where to get help."""
     return {"maintenance": settings.MAINTENANCE_MODE, "support_email": settings.SUPPORT_EMAIL or None,
-            "version": app.version}
+            "allow_kyc_skip": settings.ALLOW_KYC_SKIP, "version": app.version}
 
 
 @app.get("/", include_in_schema=False)

@@ -41,6 +41,8 @@ def register_user(db: Session, data: RegisterIn) -> User:
         raise AppError("PHONE_TAKEN", "This phone number already has an account. Please log in.", 409)
     if db.scalar(select(User.user_id).where(User.email == data.email)):
         raise AppError("EMAIL_TAKEN", "This email is already used by another account.", 409)
+    if data.kyc_skipped and not settings.ALLOW_KYC_SKIP:
+        raise AppError("KYC_REQUIRED", "Take the ID photos and the selfie to finish.", 400)
     if settings.EMAIL_CODE_REQUIRED:
         claims = decode_claims(data.email_token or "", "email")
         if not claims or claims.get("sub") != phone or claims.get("em") != data.email.lower():
@@ -58,7 +60,8 @@ def register_user(db: Session, data: RegisterIn) -> User:
         language=data.language,
         # Identity check is SIMULATED: the ID photos and selfie are checked in the
         # browser only and never sent or stored. See docs/security-limitations.md.
-        is_verified=True,
+        is_verified=not data.kyc_skipped,
+        kyc_status="skipped" if data.kyc_skipped else "verified",
         # the owner's number is set on the server (OWNER_PHONE), never from the website
         role="admin" if settings.OWNER_PHONE and phone == settings.OWNER_PHONE else "customer",
     )

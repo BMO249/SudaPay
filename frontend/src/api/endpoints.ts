@@ -17,6 +17,7 @@ export type RegisterBody = {
   pin: string;
   language: "ar" | "en";
   email_token?: string;
+  kyc_skipped?: boolean;
 };
 
 export const authApi = {
@@ -31,7 +32,7 @@ export const authApi = {
   device: () => api<{ device_token: string; expires_in: number }>("/auth/device", { method: "POST" }),
   pinLogin: (device_token: string, pin: string) => api<TokenOut>("/auth/pin-login", { body: { device_token, pin } }),
   deleteAccount: (password: string, pin: string) => api<{ ok: boolean }>("/auth/account/delete", { body: { password, pin } }),
-  appInfo: () => api<{ maintenance: boolean; support_email: string | null; version: string }>("/app/info"),
+  appInfo: () => api<{ maintenance: boolean; support_email: string | null; allow_kyc_skip: boolean; version: string }>("/app/info"),
   // forgot password: 1) code by SMS  2) check code  3) PIN + new password
   forgotEmail: (email: string) => api<{ ok: boolean }>("/auth/password/forgot-email", { body: { email } }),
   // registration: a code to the email

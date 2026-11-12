@@ -65,6 +65,7 @@ class RegisterIn(BaseModel):
     pin: Pin
     language: Language = "ar"
     email_token: str | None = None  # from POST /auth/email/verify (the email code step)
+    kyc_skipped: bool = False  # "Skip for now" on the ID photo / selfie step (only if ALLOW_KYC_SKIP)
 
     @field_validator("full_name")
     @classmethod

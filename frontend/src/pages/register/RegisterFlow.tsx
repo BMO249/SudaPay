@@ -31,6 +31,7 @@ export type RegData = {
   idType: "national_id" | "passport" | "";
   photosDone: boolean;
   selfieDone: boolean;
+  kycSkipped: boolean;         // "Skip for now" on the ID photo or selfie step
   emailToken: string;          // the email was confirmed with the code
   emailFor: string;            // the email the code / token is for
   emailSentAt: number;         // ms, for the countdowns
@@ -38,7 +39,7 @@ export type RegData = {
 
 const EMPTY: RegData = {
   phone: "", registrationToken: "", otpSentAt: 0, fullName: "", email: "", dob: "", password: "",
-  nationality: "Sudanese", idType: "", photosDone: false, selfieDone: false,
+  nationality: "Sudanese", idType: "", photosDone: false, selfieDone: false, kycSkipped: false,
   emailToken: "", emailFor: "", emailSentAt: 0,
 };
 const KEY = "sp.register";

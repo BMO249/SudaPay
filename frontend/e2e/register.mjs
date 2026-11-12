@@ -7,10 +7,15 @@ import { launch } from "./cdp.mjs";
 const BASE = process.env.BASE || "http://localhost:5173";
 // any picture works as the ID photo and selfie (identity check is simulated)
 const IMG = process.env.IMG || fileURLToPath(new URL("../public/icons/icon-512.png", import.meta.url));
-const phone = "09" + String(Math.floor(10000000 + Math.random() * 89999999));
+// PHONE=+60... tests a Malaysian number; by default a random Sudan number
+const phone = process.env.PHONE || "09" + String(Math.floor(10000000 + Math.random() * 89999999));
 const p = await launch();
 const step = (s) => console.log("•", s);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const typePhone = async () => {
+  if (phone.startsWith("+60")) await p.selectValue(".cc select", "MY");
+  await p.fillSelector("input[type=tel]", phone.startsWith("+60") ? "0" + phone.slice(3) : phone);
+};
 
 try {
   await p.goto(BASE + "/welcome");
@@ -26,14 +31,14 @@ try {
   await p.waitPath("/register/phone");
 
   step("phone " + phone);
-  await p.fillSelector("input[type=tel]", phone);
+  await typePhone();
   await p.shot("04_phone");
   await p.click("إرسال الرمز");
   await p.waitPath("/register/otp");
   await p.shot("05_otp");
 
   step("read OTP from the SMS simulator");
-  const inbox = await (await fetch(`${BASE}/api/v1/sms/inbox?phone=${phone}`)).json();
+  const inbox = await (await fetch(`${BASE}/api/v1/sms/inbox?phone=${encodeURIComponent(phone)}`)).json();
   const code = inbox[0].body.match(/\b(\d{6})\b/)[1];
   // a wrong code first
   await p.fillSelector(".otp-row input", code === "000000" ? "111111" : "000000");
@@ -62,7 +67,7 @@ try {
   await p.waitText("تأكيد البريد الإلكتروني");
   let mail = null;
   for (let i = 0; i < 20 && !mail; i++) {
-    const box = await (await fetch(`${BASE}/api/v1/sms/inbox?phone=${phone}`)).json();
+    const box = await (await fetch(`${BASE}/api/v1/sms/inbox?phone=${encodeURIComponent(phone)}`)).json();
     mail = box.find((m) => m.body.startsWith("[email]"));
     if (!mail) await sleep(300);
   }
@@ -76,6 +81,14 @@ try {
   await p.click("متابعة");
   await p.waitPath("/register/id-photo");
 
+  if (process.env.KYC === "skip") {
+    step("ID photo and selfie: Skip for now (needs ALLOW_KYC_SKIP=true on the server)");
+    await p.click("تخطي الآن");
+    await p.waitPath("/register/selfie");
+    await p.shot("09_selfie_skip");
+    await p.click("تخطي الآن");
+    await p.waitPath("/register/pin");
+  } else {
   step("ID photos");
   await p.shot("08_idphoto_empty");
   const n = await p.setFiles("input[type=file]", [IMG]);
@@ -93,6 +106,7 @@ try {
   await p.shot("11_verified");
   await p.click("تعيين الرقم السري");
   await p.waitPath("/register/pin");
+  }
 
   step("PIN: weak, mismatch, then good");
   for (const d of "123456") await p.click(d);
@@ -119,11 +133,12 @@ try {
   await p.evaluate("sessionStorage.clear(); localStorage.setItem('sp.lang','en')");
   await p.goto(BASE + "/login");
   await p.waitText("Welcome back");
-  await p.fillSelector("input[type=tel]", phone);
+  await typePhone();
   await p.fillSelector("input[type=password]", "WrongPass1");
   await p.click("Log in");
   await p.waitText("4 tries left");
   await p.shot("14_login_wrong");
+  await p.selectValue(".cc select", "SD");
   await p.fillSelector("input[type=tel]", "0911111111");
   await p.fillSelector("input[type=password]", "Demo1234");
   await p.click("Log in");

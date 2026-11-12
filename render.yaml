@@ -30,3 +30,5 @@ services:
         value: "true"            # demo: keep the SMS Simulator. Set "false" for a real launch.
       - key: MERCHANT_FEE_PERCENT
         value: "0"
+      - key: ALLOW_KYC_SKIP
+        value: "true"            # testers can "Skip for now" on the ID photo / selfie step. "false" = required.
