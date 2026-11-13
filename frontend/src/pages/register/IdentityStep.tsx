@@ -32,8 +32,8 @@ export default function IdentityStep() {
 
   return (
     <Screen>
-      <Hero back="/register/personal" title={t("reg.identity.title")}>
-        <Steps step={4} />
+      <Hero back="/register/email" title={t("reg.identity.title")}>
+        <Steps step={5} />
       </Hero>
       <div className="pad-x grow">
         <div className="field">

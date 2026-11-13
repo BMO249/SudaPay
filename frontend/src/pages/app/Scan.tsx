@@ -18,6 +18,7 @@ import { useErrorText } from "../../lib/errors";
 import { money } from "../../lib/format";
 import { useLoad } from "../../lib/useLoad";
 import { AmountInput } from "./Send";
+import { useHistoryStep } from "../../lib/useHistoryStep";
 
 export default function Scan() {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ export default function Scan() {
   const [info, setInfo] = useState<QrResolveOut | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
-  const [step, setStep] = useState<"scan" | "confirm" | "pin">("scan");
+  const [step, setStep] = useHistoryStep(["scan", "confirm", "pin"] as const); // the phone's Back button = one step back
   const clientRef = useRef(newClientRef());
   const { data: wallet } = useLoad(() => walletApi.get(), []);
 
@@ -43,7 +44,7 @@ export default function Scan() {
     } catch (e) {
       setError(errText(e));
     }
-  }, [errText]);
+  }, [errText, setStep]);
 
   const pay = async (pin: string) => {
     const tx = await qrApi.pay({ payload: payload!, amount: info?.amount ? null : amount, pin }, clientRef.current);

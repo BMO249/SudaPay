@@ -16,9 +16,12 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { useErrorText } from "../../lib/errors";
 import { cleanAmount, initials, isMobile, money, prettyPhone } from "../../lib/format";
 import { useLoad } from "../../lib/useLoad";
+import { useHistoryStep } from "../../lib/useHistoryStep";
 import { RecipientSearch } from "./RecipientSearch";
 
 const QUICK_AMOUNTS = ["500", "1000", "2000", "5000"];
+type Step = "phone" | "amount" | "pin";
+const STEPS: Step[] = ["phone", "amount", "pin"];
 
 export function AmountInput({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   const { t } = useI18n();
@@ -44,7 +47,6 @@ export default function Send() {
   const errText = useErrorText();
   const initialPhone = (location.state as { phone?: string } | null)?.phone ?? "";
 
-  const [step, setStep] = useState<"phone" | "amount" | "pin">("phone");
   const [phone, setPhone] = useState(initialPhone);
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [looking, setLooking] = useState(false);
@@ -53,6 +55,10 @@ export default function Send() {
   const [note, setNote] = useState("");
   const [amountError, setAmountError] = useState<string | null>(null);
   const clientRef = useRef(newClientRef()); // same id for retries of this payment
+
+  // the phone's Back button (or gesture) also goes ONE step back: PIN -> amount -> recipient
+  const [step, setStep] = useHistoryStep(STEPS);
+  const current: Step = recipient ? step : "phone";
 
   const { data: wallet } = useLoad(() => walletApi.get(), []);
 
@@ -95,7 +101,7 @@ export default function Send() {
   };
 
   // ---------- step 3: PIN ----------
-  if (step === "pin" && recipient) {
+  if (current === "pin" && recipient) {
     return (
       <Screen className="pad-x flow">
         <button type="button" className="back dark" onClick={() => setStep("amount")}>
@@ -118,7 +124,7 @@ export default function Send() {
   }
 
   // ---------- step 2: amount ----------
-  if (step === "amount" && recipient) {
+  if (current === "amount" && recipient) {
     return (
       <Screen className="pad-x flow">
         <button type="button" className="back dark" onClick={() => setStep("phone")}>

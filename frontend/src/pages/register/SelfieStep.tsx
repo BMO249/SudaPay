@@ -20,7 +20,7 @@ export default function SelfieStep() {
   return (
     <Screen>
       <Hero back="/register/id-photo" title={t("reg.selfie.title")} sub={t("reg.selfie.sub")}>
-        <Steps step={6} />
+        <Steps step={7} />
       </Hero>
       <div className="pad-x grow">
         <div className="photo-grid single">

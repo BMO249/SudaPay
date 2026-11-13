@@ -393,3 +393,11 @@ h2 { font-size: 17px; font-weight: 700; }
 .person-main .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .person .star.on { color: #E8A100; }
 .person .star.on .ic { fill: currentColor; }
+
+/* SudaPay messages sheet (codes without leaving the step) */
+.inbox-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; max-height: 55vh; overflow-y: auto; }
+.inbox-msg { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.inbox-msg p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.6; }
+.inbox-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.inbox-row .chip { font-family: var(--font); }
+button.link { background: none; border: none; padding: 0; color: var(--red); font: inherit; cursor: pointer; text-decoration: underline; }

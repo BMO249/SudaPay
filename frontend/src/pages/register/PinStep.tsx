@@ -1,5 +1,5 @@
 /* Step 7: create the PIN, type it again, then create the account (step 8). */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { ApiError } from "../../api/client";
@@ -23,6 +23,11 @@ export default function PinStep() {
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  // a page reload forgot the password (it is never stored): type it again on the details step
+  useEffect(() => {
+    if (!data.password) navigate("/register/personal", { replace: true, state: { needPassword: true } });
+  }, [data.password, navigate]);
 
   const fail = (msg: string) => {
     setError(msg);
@@ -78,11 +83,12 @@ export default function PinStep() {
   return (
     <Screen>
       <Hero
-        back={confirming ? undefined : "/register/verified"}
+        back={data.kycSkipped ? "/register/selfie" : "/register/verified"}
+        onBack={confirming ? () => { setFirst(null); setPin(""); setError(null); } : undefined}
         title={confirming ? t("reg.pin.confirmTitle") : t("reg.pin.title")}
         sub={confirming ? t("reg.pin.confirmSub") : t("reg.pin.sub")}
       >
-        <Steps step={busy ? 8 : 7} />
+        <Steps step={8} />
       </Hero>
       <div className="pad-x grow">
         {busy ? (

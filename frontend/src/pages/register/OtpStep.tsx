@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { authApi } from "../../api/endpoints";
 import { Button } from "../../components/Button";
 import { Notice, useToast } from "../../components/Feedback";
 import { FieldError } from "../../components/Field";
 import { Icon } from "../../components/Icon";
+import { InboxSheet } from "../../components/InboxSheet";
 import { OtpInput } from "../../components/OtpInput";
 import { Hero, Screen, Steps } from "../../components/Screen";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -37,6 +38,8 @@ export default function OtpStep() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
+  const [inbox, setInbox] = useState(false);
+  const confirmed = !!data.registrationToken; // came back to this step after it was done
 
   const verify = async (value = code) => {
     if (value.length !== 6) {
@@ -80,6 +83,17 @@ export default function OtpStep() {
         <Steps step={2} />
       </Hero>
       <div className="pad-x grow">
+        {confirmed ? (
+          <>
+            <Notice kind="ok">{t("reg.otp.confirmed")}</Notice>
+            <div className="bottom-actions">
+              <Button onClick={() => navigate("/register/personal")}>{t("common.continue")}</Button>
+              <Button variant="plain" onClick={() => { update({ registrationToken: "" }); navigate("/register/phone"); }}>
+                {t("reg.otp.changePhone")}
+              </Button>
+            </div>
+          </>
+        ) : (<>
         <OtpInput
           value={code}
           error={!!error}
@@ -96,9 +110,9 @@ export default function OtpStep() {
 
         <Notice>
           {t("reg.otp.simHint")}{" "}
-          <Link to={`/sms?phone=${encodeURIComponent(data.phone)}`} style={{ fontWeight: 700 }}>
+          <button type="button" className="link" onClick={() => setInbox(true)} style={{ fontWeight: 700 }}>
             {t("reg.otp.openSim")} <Icon name="sms" size={14} className="inline" />
-          </Link>
+          </button>
         </Notice>
 
         <div className="bottom-actions">
@@ -108,7 +122,10 @@ export default function OtpStep() {
           </Button>
           <Button variant="plain" onClick={() => navigate("/register/phone")}>{t("reg.otp.changePhone")}</Button>
         </div>
+        </>)}
       </div>
+      <InboxSheet open={inbox} onClose={() => setInbox(false)} phone={data.phone}
+                  onCode={(c) => { setCode(c); setError(null); verify(c); }} />
     </Screen>
   );
 }

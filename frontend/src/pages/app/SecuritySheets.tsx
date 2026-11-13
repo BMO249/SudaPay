@@ -1,7 +1,8 @@
 /* Settings: change the PIN and change the password (bottom sheets). */
 import { useState } from "react";
 
-import { authApi } from "../../api/endpoints";
+import { authApi, smsApi } from "../../api/endpoints";
+import { useAuth } from "../../auth/AuthProvider";
 import { Button } from "../../components/Button";
 import { Sheet, useToast } from "../../components/Feedback";
 import { Field, FieldError, PasswordField } from "../../components/Field";
@@ -162,6 +163,16 @@ export function ForgotPinSheet({ open, onClose }: Props) {
   const [again, setAgain] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { user } = useAuth();
+
+  // the same code is in SudaPay messages: bring it here without leaving the sheet
+  const codeFromMessages = () => run(async () => {
+    if (!user) return;
+    const list = await smsApi.inbox(user.phone_local);
+    const found = list.find((m) => m.direction === "out" && /\b\d{6}\b/.test(m.body));
+    const c = found?.body.match(/\b(\d{6})\b/)?.[1];
+    if (c) setCode(c); else setError(t("inbox.empty"));
+  });
 
   const close = () => {
     setStep("password"); setPassword(""); setHint(null); setCode(""); setNext(""); setAgain(""); setError(null);
@@ -211,10 +222,12 @@ export function ForgotPinSheet({ open, onClose }: Props) {
             {hint?.sent ? t("security.codeSentEmail", { email: hint.email }) : t("security.codeSentSms")}
           </p>
           <PinField label={t("security.code")} value={code} onChange={setCode} />
+          <button type="button" className="link" style={{ padding: "6px 0" }} onClick={codeFromMessages}>{t("security.codeFromMessages")}</button>
           <PinField label={t("security.newPin")} value={next} onChange={setNext} />
           <PinField label={t("reg.pin.confirmTitle")} value={again} onChange={setAgain} />
           <FieldError error={error} />
           <Button loading={busy} onClick={save}>{t("security.save")}</Button>
+          <Button variant="ghost" onClick={() => { setStep("password"); setCode(""); setError(null); }}>{t("common.back")}</Button>
         </>
       )}
       <Button variant="plain" onClick={close}>{t("common.cancel")}</Button>

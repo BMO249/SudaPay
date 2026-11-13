@@ -21,7 +21,7 @@ export function Screen({ children, nav = false, className = "", ribbon = true }:
   );
 }
 
-export function BackButton({ to, dark = false, label }: { to?: string; dark?: boolean; label?: string }) {
+export function BackButton({ to, dark = false, label, onClick }: { to?: string; dark?: boolean; label?: string; onClick?: () => void }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useI18n();
@@ -31,7 +31,7 @@ export function BackButton({ to, dark = false, label }: { to?: string; dark?: bo
     <button
       type="button"
       className={`back ${dark ? "dark" : ""}`}
-      onClick={() => (to ? navigate(to) : goBack())}
+      onClick={() => (onClick ? onClick() : to ? navigate(to) : goBack())}
     >
       <Icon name="arrl" className="flip-rtl" />
       <span>{label ?? t("common.back")}</span>
@@ -43,18 +43,20 @@ type HeroProps = {
   title?: ReactNode;
   sub?: ReactNode;
   back?: boolean | string; // true = go back, string = go to this path
+  onBack?: () => void;     // a step inside the same page: go one step back
   tall?: boolean;
   end?: ReactNode; // something on the right (left in Arabic)
   children?: ReactNode;
 };
 
 /** Red gradient header used on most screens */
-export function Hero({ title, sub, back, tall, end, children }: HeroProps) {
+export function Hero({ title, sub, back, onBack, tall, end, children }: HeroProps) {
+  back = back || !!onBack;
   return (
     <header className={`hero ${tall ? "tall" : ""}`}>
       {(back || end) && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 40 }}>
-          {back ? <BackButton to={typeof back === "string" ? back : undefined} /> : <span />}
+          {back ? <BackButton to={typeof back === "string" ? back : undefined} onClick={onBack} /> : <span />}
           {end}
         </div>
       )}

@@ -4,13 +4,14 @@
    3 PIN + new password (the code proves the phone, the PIN proves the person)
    The steps are kept in sessionStorage, so opening "SudaPay messages" and coming back keeps them. */
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { authApi } from "../api/endpoints";
 import { Button } from "../components/Button";
 import { Notice, useToast } from "../components/Feedback";
 import { Field, FieldError, PasswordField, PhoneField } from "../components/Field";
 import { Icon } from "../components/Icon";
+import { InboxSheet } from "../components/InboxSheet";
 import { OtpInput } from "../components/OtpInput";
 import { Hero, Screen } from "../components/Screen";
 import { useI18n } from "../i18n/I18nProvider";
@@ -37,6 +38,7 @@ export default function Forgot() {
   const toast = useToast();
   const [st, setSt] = useState<State>(load);
   const [code, setCode] = useState("");
+  const [inbox, setInbox] = useState(false);
   const [pin, setPin] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -111,16 +113,16 @@ export default function Forgot() {
           {byEmail ? (
             <Notice>
               {t("reg.email.spam")} {t("reg.email.inMessages")}{" "}
-              <Link to="/sms" style={{ fontWeight: 700 }}>
+              <button type="button" className="link" onClick={() => setInbox(true)} style={{ fontWeight: 700 }}>
                 {t("reg.otp.openSim")} <Icon name="sms" size={14} className="inline" />
-              </Link>
+              </button>
             </Notice>
           ) : (
             <Notice>
               {t("reg.otp.simHint")}{" "}
-              <Link to={`/sms?phone=${encodeURIComponent(st.phone)}`} style={{ fontWeight: 700 }}>
+              <button type="button" className="link" onClick={() => setInbox(true)} style={{ fontWeight: 700 }}>
                 {t("reg.otp.openSim")} <Icon name="sms" size={14} className="inline" />
-              </Link>
+              </button>
             </Notice>
           )}
           <div className="bottom-actions">
@@ -128,6 +130,8 @@ export default function Forgot() {
             <Button variant="plain" onClick={restart}>{t("reg.otp.changePhone")}</Button>
           </div>
         </div>
+        <InboxSheet open={inbox} onClose={() => setInbox(false)} phone={byEmail ? undefined : st.phone}
+                    onCode={(c) => { setCode(c); setError(null); verify(c); }} />
       </Screen>
     );
   }

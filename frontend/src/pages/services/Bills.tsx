@@ -17,6 +17,7 @@ import type { TKey } from "../../i18n/en";
 import { digitsOnly, money } from "../../lib/format";
 import { useLoad } from "../../lib/useLoad";
 import { AmountInput } from "../app/Send";
+import { useHistoryStep } from "../../lib/useHistoryStep";
 
 const CATS: { key: Biller["category"]; icon: IconName; label: TKey }[] = [
   { key: "electricity", icon: "bolt", label: "bills.cat.electricity" },
@@ -34,7 +35,7 @@ export default function Bills() {
   const [reference, setReference] = useState("");
   const [amount, setAmount] = useState("");
   const [refError, setRefError] = useState<string | null>(null);
-  const [step, setStep] = useState<"list" | "form" | "pin">("list");
+  const [step, setStep] = useHistoryStep(["list", "form", "pin"] as const); // the phone's Back button = one step back
   const clientRef = useRef(newClientRef());
   const { data: billers, loading } = useLoad(() => billsApi.billers(), []);
   const { data: wallet } = useLoad(() => walletApi.get(), []);

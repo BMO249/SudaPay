@@ -38,7 +38,7 @@ export default function IdPhotoStep() {
   return (
     <Screen>
       <Hero back="/register/identity" title={t("reg.idphoto.title")} sub={t("reg.idphoto.sub")}>
-        <Steps step={5} />
+        <Steps step={6} />
       </Hero>
       <div className="pad-x grow">
         <div className="photo-grid">

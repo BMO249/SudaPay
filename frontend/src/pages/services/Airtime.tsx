@@ -13,6 +13,7 @@ import { Hero, Screen } from "../../components/Screen";
 import { useI18n } from "../../i18n/I18nProvider";
 import { cleanAmount, isMobile, money, prettyPhone } from "../../lib/format";
 import { useLoad } from "../../lib/useLoad";
+import { useHistoryStep } from "../../lib/useHistoryStep";
 
 const AMOUNTS = ["100", "200", "500", "1000", "2000"];
 const OPERATOR_COLORS: Record<string, string> = {
@@ -26,7 +27,7 @@ export default function Airtime() {
   const [operator, setOperator] = useState<string | null>(null);
   const [phone, setPhone] = useState(user?.phone_local ?? "");
   const [amount, setAmount] = useState("");
-  const [step, setStep] = useState<"form" | "pin">("form");
+  const [step, setStep] = useHistoryStep(["form", "pin"] as const); // the phone's Back button = one step back
   const clientRef = useRef(newClientRef());
   const { data: operators } = useLoad(() => billsApi.billers("telecom"), []);
   const { data: wallet } = useLoad(() => walletApi.get(), []);

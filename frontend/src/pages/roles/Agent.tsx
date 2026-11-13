@@ -14,6 +14,7 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { fullDate, money } from "../../lib/format";
 import { useLoad } from "../../lib/useLoad";
 import { AmountInput } from "../app/Send";
+import { useHistoryStep } from "../../lib/useHistoryStep";
 
 export default function Agent() {
   const { t, lang } = useI18n();
@@ -21,7 +22,7 @@ export default function Agent() {
   const { user } = useAuth();
   const { data, loading, reload } = useLoad(() => reloadApi.agentSummary(), [], 15_000);
   const [amount, setAmount] = useState("");
-  const [step, setStep] = useState<"idle" | "amount" | "pin">("idle");
+  const [step, setStep] = useHistoryStep(["idle", "amount", "pin"] as const); // the phone's Back button = one step back
   const [issued, setIssued] = useState<Voucher | null>(null);
 
   const copy = async (code: string) => {

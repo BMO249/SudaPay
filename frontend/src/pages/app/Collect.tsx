@@ -13,13 +13,14 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { useErrorText } from "../../lib/errors";
 import { money } from "../../lib/format";
 import { AmountInput } from "./Send";
+import { useHistoryStep } from "../../lib/useHistoryStep";
 
 export default function Collect() {
   const navigate = useNavigate();
   const { t } = useI18n();
   const errText = useErrorText();
   const [amount, setAmount] = useState("");
-  const [step, setStep] = useState<"amount" | "scan">("amount");
+  const [step, setStep] = useHistoryStep(["amount", "scan"] as const); // the phone's Back button = one step back
   const [error, setError] = useState<string | null>(null);
   const clientRef = useRef(newClientRef());
 

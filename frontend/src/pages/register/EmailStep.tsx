@@ -1,13 +1,14 @@
 /* Registration: confirm the email with a 6-digit code sent to it.
    The server gives back an email token; the last step sends it with the new account. */
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { authApi } from "../../api/endpoints";
 import { Button } from "../../components/Button";
 import { Notice, useToast } from "../../components/Feedback";
 import { FieldError } from "../../components/Field";
 import { Icon } from "../../components/Icon";
+import { InboxSheet } from "../../components/InboxSheet";
 import { OtpInput } from "../../components/OtpInput";
 import { Hero, Screen, Steps } from "../../components/Screen";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -33,6 +34,9 @@ export default function EmailStep() {
   const [busy, setBusy] = useState(false);
   const [sending, setSending] = useState(false);
   const [delivered, setDelivered] = useState(true);
+  const [inbox, setInbox] = useState(false);
+  // came back to this step after the email was confirmed: no new code, just continue
+  const confirmed = !!data.emailToken && data.emailFor === data.email;
   const started = useRef(false);   // after the first send, a new send shows "code sent"
   const requested = useRef(false); // the first send happens once, even if React runs the effect twice
 
@@ -59,7 +63,7 @@ export default function EmailStep() {
   useEffect(() => {
     if (requested.current) return;
     requested.current = true;
-    if (!sentForThisEmail) void send();
+    if (!sentForThisEmail && !confirmed) void send();
     else started.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -82,9 +86,18 @@ export default function EmailStep() {
   return (
     <Screen>
       <Hero back="/register/personal" title={t("reg.email.title")} sub={t("reg.email.sub", { email: data.email })}>
-        <Steps step={3} />
+        <Steps step={4} />
       </Hero>
       <div className="pad-x grow">
+        {confirmed ? (
+          <>
+            <Notice kind="ok">{t("reg.email.confirmed")}</Notice>
+            <div className="bottom-actions">
+              <Button onClick={() => navigate("/register/identity")}>{t("common.continue")}</Button>
+              <Button variant="plain" onClick={() => navigate("/register/personal")}>{t("reg.email.change")}</Button>
+            </div>
+          </>
+        ) : (<>
         <OtpInput value={code} error={!!error}
                   onChange={(v) => { setCode(v); setError(null); if (v.length === 6 && !busy) verify(v); }} />
         <FieldError error={error} />
@@ -94,9 +107,9 @@ export default function EmailStep() {
         {/* the same code is always in SudaPay messages too: nobody waits for an email */}
         <Notice>
           {delivered ? `${t("reg.email.spam")} ${t("reg.email.inMessages")}` : t("reg.email.notSent")}{" "}
-          <Link to={`/sms?phone=${encodeURIComponent(data.phone)}`} style={{ fontWeight: 700 }}>
+          <button type="button" className="link" onClick={() => setInbox(true)} style={{ fontWeight: 700 }}>
             {t("reg.otp.openSim")} <Icon name="sms" size={14} className="inline" />
-          </Link>
+          </button>
         </Notice>
         <div className="bottom-actions">
           <Button loading={busy} onClick={() => verify()} disabled={code.length !== 6}>{t("reg.otp.verify")}</Button>
@@ -105,7 +118,10 @@ export default function EmailStep() {
           </Button>
           <Button variant="plain" onClick={() => navigate("/register/personal")}>{t("reg.email.change")}</Button>
         </div>
+        </>)}
       </div>
+      <InboxSheet open={inbox} onClose={() => setInbox(false)} phone={data.phone}
+                  onCode={(c) => { setCode(c); setError(null); verify(c); }} />
     </Screen>
   );
 }

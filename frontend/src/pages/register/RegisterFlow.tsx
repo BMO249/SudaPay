@@ -1,8 +1,9 @@
 /* Registration: 8 steps that share one state.
-   1 phone, 2 OTP, 3 personal info, 4 identity, 5 ID photo, 6 selfie,
-   (simulated verification), 7 PIN, 8 create account.
+   1 phone, 2 SMS code, 3 personal info, 4 email code, 5 identity, 6 ID photo, 7 selfie
+   (or "Skip for now"), (simulated verification), 8 PIN, then the account is created.
+   "Back" always goes ONE step back; a step that is already done shows "confirmed".
    The state is saved in sessionStorage so a page reload does not lose it,
-   EXCEPT the password, which stays in memory only. */
+   EXCEPT the password, which stays in memory only (asked again after a reload). */
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router";
@@ -43,6 +44,9 @@ const EMPTY: RegData = {
   emailToken: "", emailFor: "", emailSentAt: 0,
 };
 const KEY = "sp.register";
+// The password is never written to storage. It stays here (memory) while the app is open,
+// so leaving the steps and coming back does not lose it. A page reload forgets it.
+let passwordMemory = "";
 
 type Ctx = { data: RegData; update: (patch: Partial<RegData>) => void; reset: () => void };
 const RegContext = createContext<Ctx | null>(null);
@@ -56,7 +60,7 @@ export function useReg(): Ctx {
 function RegProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<RegData>(() => {
     try {
-      return { ...EMPTY, ...JSON.parse(session.get(KEY) ?? "{}"), password: "" };
+      return { ...EMPTY, ...JSON.parse(session.get(KEY) ?? "{}"), password: passwordMemory };
     } catch {
       return EMPTY;
     }
@@ -68,8 +72,11 @@ function RegProvider({ children }: { children: ReactNode }) {
     session.set(KEY, JSON.stringify(safe));
   }, [data]);
 
-  const update = useCallback((patch: Partial<RegData>) => setData((d) => ({ ...d, ...patch })), []);
-  const reset = useCallback(() => { session.remove(KEY); setData(EMPTY); }, []);
+  const update = useCallback((patch: Partial<RegData>) => {
+    if (patch.password !== undefined) passwordMemory = patch.password;
+    setData((d) => ({ ...d, ...patch }));
+  }, []);
+  const reset = useCallback(() => { session.remove(KEY); passwordMemory = ""; setData(EMPTY); }, []);
   const value: Ctx = { data, update, reset };
   return <RegContext.Provider value={value}>{children}</RegContext.Provider>;
 }
@@ -83,7 +90,8 @@ function Steps() {
   const { data: d } = useReg();
   const hasPhone = !!d.phone && !!d.otpSentAt;
   const verified = !!d.registrationToken;
-  const personal = verified && !!d.fullName && !!d.email && !!d.dob && !!d.password;
+  // the password is asked again at the PIN step if a page reload forgot it
+  const personal = verified && !!d.fullName && !!d.email && !!d.dob;
   const emailOk = personal && !!d.emailToken && d.emailFor === d.email;
   const identity = emailOk && !!d.idType;
   return (

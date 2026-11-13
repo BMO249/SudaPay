@@ -1,8 +1,9 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 import { Button } from "../../components/Button";
+import { Notice } from "../../components/Feedback";
 import { Field, PasswordField } from "../../components/Field";
 import { Hero, Screen, Steps } from "../../components/Screen";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -16,6 +17,7 @@ export default function PersonalStep() {
   const navigate = useNavigate();
   const { t } = useI18n();
   const { data, update } = useReg();
+  const needPassword = !!(useLocation().state as { needPassword?: boolean } | null)?.needPassword;
   const [form, setForm] = useState({
     fullName: data.fullName, email: data.email, dob: data.dob, password: data.password, confirm: data.password,
   });
@@ -61,6 +63,7 @@ export default function PersonalStep() {
         <Steps step={3} />
       </Hero>
       <form className="pad-x grow" onSubmit={submit} noValidate>
+        {needPassword && <Notice>{t("reg.personal.passwordAgain")}</Notice>}
         <Field label={t("reg.personal.name")} value={form.fullName} onChange={set("fullName")}
                placeholder={t("reg.personal.namePh")} autoComplete="name" error={err("fullName")} maxLength={100} />
         <Field label={t("reg.personal.email")} type="email" dir="ltr" value={form.email} onChange={set("email")}
