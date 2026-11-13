@@ -19,6 +19,8 @@ They use only Node.js. No test library is installed.
 ## How to run
 
 1. Start the backend: `cd backend` then `.venv\Scripts\python.exe -m uvicorn app.main:app`
+   (for the whole set, set `RATE_LIMIT_ENABLED=false` first: all tests come from one IP address
+   and would hit the limit of 20 codes per 15 minutes)
 2. Use a database with the demo data: `.venv\Scripts\python.exe seed.py`.
    Do not run these tests on a database with real accounts: they create test users.
 3. Start the frontend: `cd frontend` then `npm run dev`
