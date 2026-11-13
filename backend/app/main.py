@@ -21,7 +21,7 @@ from app.models import User
 from app.security import decode_token
 from app.errors import register_error_handlers
 from app.routers import (
-    admin, auth, bills, notifications, otp, qr, reload, requests, sms, transactions, transfers,
+    admin, auth, bills, contacts, notifications, otp, qr, reload, requests, sms, transactions, transfers,
     users, wallet,
 )
 
@@ -109,7 +109,7 @@ async def security_headers(request, call_next):
         response.headers["Cache-Control"] = "no-store"  # money data must never be cached
     return response
 
-for r in (otp, auth, users, wallet, transfers, transactions, notifications,
+for r in (otp, auth, users, contacts, wallet, transfers, transactions, notifications,
           qr, reload, bills, requests, sms, admin):
     app.include_router(r.router, prefix=settings.API_PREFIX)
 

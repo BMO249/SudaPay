@@ -10,7 +10,7 @@ The live, clickable version is at `/docs` (Swagger UI) when the backend runs.
 - **Payments** accept an optional `client_ref` (8 to 64 characters). Sending the same
   `client_ref` again returns the first payment and moves no money.
 
-This file was made from the code (OpenAPI). Endpoint count: 62.
+This file was made from the code (OpenAPI). Endpoint count: 68.
 
 ## health
 
@@ -57,6 +57,21 @@ Profile, settings and recipient lookup.
 | GET | `/users/me` | yes | My profile |
 | PATCH | `/users/me/language` | yes | Change my language |
 | GET | `/users/lookup` | yes | Find who owns a phone number |
+
+## contacts (Transfer screen)
+
+Search, phone contacts and favourites. Privacy: names are searched only in my own contacts,
+favourites and recent people; a stranger is found only by the FULL number; at most 10 results;
+`/contacts/match` returns and saves only numbers of active SudaPay users (10 calls per hour).
+
+| Method | Path | Login | What it does |
+|---|---|---|---|
+| GET | `/contacts` | yes | Favourites, saved contacts and recent people |
+| GET | `/contacts/search?q=` | yes | Search by name or number (max 10, empty query refused) |
+| POST | `/contacts/match` | yes | Picked phone contacts -> only SudaPay users (saved with my name for them) |
+| DELETE | `/contacts/{user_id}` | yes | Remove a saved contact |
+| PUT | `/contacts/{user_id}/favourite` | yes | Star (favourite) |
+| DELETE | `/contacts/{user_id}/favourite` | yes | Remove the star |
 
 ## wallet
 

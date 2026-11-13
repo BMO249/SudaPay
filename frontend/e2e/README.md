@@ -11,6 +11,7 @@ They use only Node.js. No test library is installed.
 | `register.mjs` | Full registration in Arabic: phone, OTP read from the SMS Simulator, wrong code, personal info with errors, ID photos, selfie, PIN (weak, mismatch, good), wallet ready. Then login in English with a wrong password. |
 | `otp.mjs` | The 6 code boxes: typing, typing over a digit, Backspace, arrows, left-to-right in Arabic, paste with other text into box 4 fills the code in order and submits. |
 | `app.mjs` | Demo customer: dashboard, hide balance, send money (wrong PIN first), receipt, history, My QR, pay a QR, notifications, English + dark mode, logout after 10 minutes without activity. |
+| `contacts.mjs` | Transfer screen: new user, search by name and number (no listing of strangers), star a favourite, import from contacts (Contact Picker simulated), search by the saved name, send money, remove a contact, English, no sideways scroll at 375 px. |
 | `services.mjs` | Cash Reload, electricity bill with token, airtime, pay a request, new request, split bill, agent issues a voucher, admin freezes and unfreezes a wallet. |
 | `pwa.mjs` | Production build: installable, service worker active, app opens offline, SMS transfer. |
 

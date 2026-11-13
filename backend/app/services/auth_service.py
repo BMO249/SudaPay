@@ -209,6 +209,8 @@ def delete_account(db: Session, user: User, password: str, pin: str) -> None:
         MoneyRequest.status == "pending",
         (MoneyRequest.requester_id == user.user_id) | (MoneyRequest.payer_id == user.user_id),
     ).values(status="cancelled"))
+    from app.services import contact_service
+    contact_service.forget_user(db, user)  # contacts and favourites, both ways
     db.commit()
 
 

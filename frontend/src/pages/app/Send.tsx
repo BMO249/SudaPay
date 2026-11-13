@@ -8,7 +8,7 @@ import { transferApi, usersApi, walletApi } from "../../api/endpoints";
 import type { Recipient } from "../../api/types";
 import { Button } from "../../components/Button";
 import { Notice } from "../../components/Feedback";
-import { Field, FieldError, PhoneField } from "../../components/Field";
+import { Field, FieldError } from "../../components/Field";
 import { Icon } from "../../components/Icon";
 import { PinConfirm } from "../../components/PinConfirm";
 import { Hero, Screen } from "../../components/Screen";
@@ -16,6 +16,7 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { useErrorText } from "../../lib/errors";
 import { cleanAmount, initials, isMobile, money, prettyPhone } from "../../lib/format";
 import { useLoad } from "../../lib/useLoad";
+import { RecipientSearch } from "./RecipientSearch";
 
 const QUICK_AMOUNTS = ["500", "1000", "2000", "5000"];
 
@@ -53,10 +54,10 @@ export default function Send() {
   const [amountError, setAmountError] = useState<string | null>(null);
   const clientRef = useRef(newClientRef()); // same id for retries of this payment
 
-  const { data: recents } = useLoad(() => transferApi.recentRecipients(), []);
   const { data: wallet } = useLoad(() => walletApi.get(), []);
 
   const lookup = async (p = phone) => {
+    p = p.trim();
     if (!isMobile(p)) {
       setPhoneError(t("val.phone"));
       return;
@@ -158,28 +159,12 @@ export default function Send() {
         </div>
       </Hero>
       <div className="pad-x grow">
-        <PhoneField label={t("send.toPhone")} value={phone} onChange={(v) => { setPhone(v); setPhoneError(null); }}
-                    error={phoneError} onEnter={() => lookup()} autoFocus={!initialPhone} />
-
-        {recents && recents.length > 0 && (
-          <>
-            <div className="sec-title" style={{ margin: "22px 0 8px" }}><h2>{t("send.recent")}</h2></div>
-            <div className="list">
-              {recents.map((r) => (
-                <button type="button" key={r.phone_local} className="tx" onClick={() => lookup(r.phone_local)} disabled={looking}>
-                  <div className="av g">{initials(r.full_name)}</div>
-                  <div>
-                    <div className="who">{r.full_name}</div>
-                    <div className="when mono">{prettyPhone(r.phone_local)}</div>
-                  </div>
-                  <span className="chev"><Icon name="chevr" className="flip-rtl" size={17} /></span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+        <RecipientSearch query={phone} onQuery={(v) => { setPhone(v); setPhoneError(null); }}
+                         onPick={(p) => lookup(p)} onEnter={() => lookup()} error={phoneError} busy={looking}
+                         autoFocus={!initialPhone} />
         <div className="bottom-actions">
-          <Button loading={looking} onClick={() => lookup()} disabled={phone.length < 9}>{t("common.continue")}</Button>
+          {/* a typed full number (no need to pick a result) */}
+          <Button loading={looking} onClick={() => lookup()} disabled={!isMobile(phone)}>{t("common.continue")}</Button>
           <p className="small muted" style={{ textAlign: "center", marginTop: 10 }}>
             <Link to="/requests" style={{ color: "var(--red)", fontWeight: 600 }}>{t("svc.request")}</Link>
           </p>

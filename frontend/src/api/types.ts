@@ -57,6 +57,12 @@ export type TransactionPage = { items: TransactionItem[]; next_before: string | 
 export type Overview = { wallet: Wallet; recent_transactions: TransactionItem[]; unread_notifications: number };
 export type Recipient = { full_name: string; phone_local: string; is_merchant: boolean };
 export type RecentRecipient = { full_name: string; phone_local: string; last_sent_at: string };
+/** A person on the Transfer screen. name = as saved in my phone, or the SudaPay name. */
+export type Contact = {
+  user_id: string; name: string; phone_local: string; phone_masked: string;
+  is_merchant: boolean; is_contact: boolean; is_favourite: boolean;
+};
+export type ContactsOverview = { favourites: Contact[]; contacts: Contact[]; recent: Contact[] };
 
 export type Notification = {
   notification_id: string;

@@ -82,8 +82,9 @@ export const COUNTRIES: Record<Country, { code: string; example: string; maxLoca
 /** Same rules as the server (app/utils/phone.py). Returns +2499... / +601... or null.
     A local number without a code is read as Sudan, like on the server. */
 export function toE164(raw: string): string | null {
-  let d = raw.replace(/[\s\-().]/g, "");
+  let d = raw.replace(/[٠-٩]/g, (x) => String("٠١٢٣٤٥٦٧٨٩".indexOf(x))).replace(/[\s\-().\u200e\u200f]/g, "");
   if (d.startsWith("00")) d = "+" + d.slice(2);
+  d = d.replace(/^(\+?)(249|60)0/, "$1$2"); // +2490912... -> +249912...
   if (!d.startsWith("+")) {
     if (d.startsWith("249") && d.length === 12) d = "+" + d;
     else if (d.startsWith("601") && (d.length === 11 || d.length === 12)) d = "+" + d;

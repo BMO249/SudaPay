@@ -42,10 +42,10 @@ try {
   await p.waitPath("/send");
   await sleep(500);
   await p.shot("21_send_phone");
-  await p.fillSelector("input[type=tel]", "0999999999");
+  await p.fillSelector("#who", "0999999999");
   await p.click("متابعة");
   await p.waitText("لا يوجد حساب SudaPay بهذا الرقم");
-  await p.fillSelector("input[type=tel]", "0922222222");
+  await p.fillSelector("#who", "0922222222");
   await p.click("متابعة");
   await p.waitText("تم العثور على المستلم");
   await p.fillSelector("#amount", "150");

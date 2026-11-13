@@ -3,7 +3,7 @@ import { api, newClientRef } from "./client";
 import type {
   AdminStats, AdminUser, AgentSummary, Biller, MoneyRequest, NotificationPage, Notification, OtpRequestOut,
   Overview, QrOut, QrResolveOut, RecentRecipient, Recipient, RegistrationTokenOut, SmsMessage, TokenOut,
-  TransactionDetail, TransactionItem, TransactionPage, TxType, User, Voucher, Wallet,
+  TransactionDetail, TransactionItem, TransactionPage, TxType, User, Voucher, Wallet, Contact, ContactsOverview,
 } from "./types";
 
 export type RegisterBody = {
@@ -60,6 +60,16 @@ export const usersApi = {
   me: () => api<User>("/users/me"),
   setLanguage: (language: "ar" | "en") => api<User>("/users/me/language", { method: "PATCH", body: { language } }),
   lookup: (phone: string) => api<Recipient>("/users/lookup", { query: { phone } }),
+};
+
+/** Transfer screen: search, phone contacts (only SudaPay users are saved), favourites */
+export const contactsApi = {
+  overview: () => api<ContactsOverview>("/contacts"),
+  search: (q: string) => api<Contact[]>("/contacts/search", { query: { q } }),
+  match: (contacts: { name: string; phones: string[] }[]) => api<Contact[]>("/contacts/match", { body: { contacts } }),
+  remove: (userId: string) => api<{ ok: boolean }>(`/contacts/${userId}`, { method: "DELETE" }),
+  star: (userId: string) => api<{ ok: boolean }>(`/contacts/${userId}/favourite`, { method: "PUT" }),
+  unstar: (userId: string) => api<{ ok: boolean }>(`/contacts/${userId}/favourite`, { method: "DELETE" }),
 };
 
 export const walletApi = {

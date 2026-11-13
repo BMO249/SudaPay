@@ -88,8 +88,10 @@ LOOKUP = SlidingWindow("lookup", 60, 60)
 SMS_IN = SlidingWindow("sms_inbound", 30, 60)
 SMS_INBOX = SlidingWindow("sms_inbox", 120, 60)  # the simulator page asks every 3 s
 VOUCHER_WRONG = SlidingWindow("voucher_wrong", 10, 900)  # per user, wrong codes only
+# contacts check (up to 200 numbers each time): per user and per IP, so numbers cannot be tested in bulk
+CONTACT_MATCH = SlidingWindow("contact_match", 10, 3600)
 
-ALL = (LOGIN, OTP, OTP_VERIFY, REGISTER, LOOKUP, SMS_IN, SMS_INBOX, VOUCHER_WRONG)
+ALL = (LOGIN, OTP, OTP_VERIFY, REGISTER, LOOKUP, SMS_IN, SMS_INBOX, VOUCHER_WRONG, CONTACT_MATCH)
 
 
 def per_ip(window: SlidingWindow):

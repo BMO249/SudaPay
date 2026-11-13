@@ -1,8 +1,9 @@
 -- ============================================================
 -- SudaPay - PostgreSQL Schema (v6)
 -- Stack: FastAPI + PostgreSQL
--- 10 tables: users, wallets, transactions, qr_codes, notifications,
---            otp_codes, sms_messages, reload_vouchers, billers, money_requests
+-- 12 tables: users, wallets, transactions, qr_codes, notifications,
+--            otp_codes, sms_messages, reload_vouchers, billers, money_requests,
+--            saved_contacts, favourite_recipients (v6: migrations 006 and 007)
 -- v4 = v2 + migrations/002_lockout_and_cash_reload.sql
 --           + migrations/003_roles_fees_ledger.sql
 --           + migrations/004_bills_requests.sql
@@ -190,3 +191,24 @@ CREATE INDEX idx_req_requester ON money_requests(requester_id, status, created_a
 CREATE INDEX idx_req_group     ON money_requests(group_id);
 CREATE UNIQUE INDEX uq_tx_client_ref ON transactions(sender_wallet_id, client_ref)
     WHERE client_ref IS NOT NULL;
+
+-- Table 11: saved_contacts (migration 007)
+-- SudaPay users the owner picked from the phone's contacts, with the name saved in the owner's phone.
+-- Numbers that are not SudaPay users are never stored.
+CREATE TABLE saved_contacts (
+    owner_user_id   UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    contact_user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    display_name    VARCHAR(100) NOT NULL,
+    created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (owner_user_id, contact_user_id),
+    CONSTRAINT saved_contacts_not_self CHECK (owner_user_id <> contact_user_id)
+);
+
+-- Table 12: favourite_recipients (migration 007)
+CREATE TABLE favourite_recipients (
+    owner_user_id   UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    contact_user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (owner_user_id, contact_user_id),
+    CONSTRAINT favourite_recipients_not_self CHECK (owner_user_id <> contact_user_id)
+);
