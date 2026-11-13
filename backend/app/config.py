@@ -120,8 +120,8 @@ class Settings:
 
     # --- identity step ---
     # ALLOW_KYC_SKIP=true shows "Skip for now" on the ID photo and selfie steps (for testers
-    # without an ID). false: the step is required again. The app reads it from /app/info.
-    ALLOW_KYC_SKIP: bool = os.getenv("ALLOW_KYC_SKIP", "false").lower() == "true"
+    # without an ID). Set ALLOW_KYC_SKIP=false in Render to make the step required again. The app reads it from /app/info.
+    ALLOW_KYC_SKIP: bool = os.getenv("ALLOW_KYC_SKIP", "true").lower() == "true"  # on by default for testers
 
     # --- owner ---
     # The phone number of the SudaPay owner, e.g. +60123456789. When this number registers
